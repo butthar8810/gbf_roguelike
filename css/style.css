@@ -237,7 +237,6 @@ body{
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	z-index: 2000;
 }
 
 
@@ -320,7 +319,6 @@ body{
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	z-index: 2000;
 }
 .close-information-modal-btn{
 	position: absolute;
@@ -1583,7 +1581,7 @@ header{
 	background: rgba(0,0,0,0.8);
 	visibility: hidden;
 	opacity: 0;
-	z-index: 3000;
+
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -2124,7 +2122,6 @@ header{
 	height: 80vh;
 	background-color: #eee9d8;
 	border: 3px solid #432d23;
-	z-index: 2000;
 }
 .result-title{
 	width: 100%;
@@ -2212,11 +2209,27 @@ header{
 /* card-select: カード報酬選択の要素
 /*****************************************************************************/
 .card-select{
-	width: 1000px;
-	height: 600px;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	text-align: center;
+	background: rgba(0,0,0,0.8);
+	visibility: hidden;
+	opacity: 0;
+	
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}
+.card-select.active{
+	visibility: visible;
+	opacity: 1;
 }
 .card-select-title{
-	width: 100%;
+	width: 1000px;
 	height: 90px;
 	display: flex;
 	justify-content: center;
@@ -2231,7 +2244,7 @@ header{
 }
 
 .select-cards-area{
-	width: 100%;
+	width: 1000px;
 	height: 500px;
 	display: flex;
 	justify-content: space-between;
@@ -2295,12 +2308,22 @@ header{
 /* artifact-select: アーティファクト報酬選択の要素
 /*****************************************************************************/
 .artifact-select{
+	position: fixed;
+	top: 0;
+	left: 0;
 	width: 900px;
 	height: 600px;
+	background: rgba(0,0,0,0.8);
+	visibility: hidden;
+	opacity: 0;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
+}
+.artifact-select.active{
+	visibility: visible;
+	opacity: 1;
 }
 .artifact-select-title{
 	width: 100%;

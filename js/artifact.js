@@ -1293,6 +1293,7 @@ const normalArtifact = {
 		dedicated: artifactdedicated.common,
 		effect: 'カードを5枚選んでデッキに追加する。', 
 		image: 'images/artifact/MysticalGolemKiln.png', 
+		getFunc: 'effectChoosefiveCards',
 	},
 	playAbnormal: {
 		name: '翆玉の耳飾り', 
@@ -1347,6 +1348,7 @@ const normalArtifact = {
 		effect: '敵のブロックを破るたび、弱体化2を与える。', 
 		image: 'images/artifact/Maul.png', 
 	},
+	//未実装
 	fivePotion: {
 		name: 'ヘルメスの実験器具', 
 		rarity: artifactRarity.shop,
@@ -1392,7 +1394,7 @@ function setupArtifact(){
 		} else if (selectChara === selectCharacter.djeeta.name){
 			getArtifact(normalArtifact.startDraw);
 			getArtifact(normalArtifact.eye);
-			getArtifact(normalArtifact.prism);
+			getArtifact(normalArtifact.restDraw);
 			getArtifact(normalArtifact.XPlus);
 		}
 		setLocalStorage(keyContinueArtifact, myArtifacts);
@@ -2012,25 +2014,6 @@ function effectDrawBelowThreePlay(amount){
 	return true;
 }
 
-/*******************************************************/
-/* カードを1枚獲得する。
-/*******************************************************/
-function effectChooseCards(amount){
-	console.log('effectChooseCards');
-	const lastReward = getLocalStorage(keyContinueReward);
-	rewards = [];
-	if (lastReward) {
-		rewards = lastReward;
-	} else {
-		const selectCards = decideCardReward(stageLevel.normal);
-		rewards.push(selectCards);
-		setLocalStorage(keyContinueReward, rewards);
-	}
-	selectCardRewardForArtifactDom(rewards[0]);
-	$('.result-modal').addClass('active');
-	endAction();
-	return true;
-}
 
 /*******************************************************/
 /* このターンの間手札のランダムなカード1枚のコストが0になる。
@@ -2134,6 +2117,52 @@ function effectAddRandomCard(amount){
 /* アーティファクト効果(アウトゲーム)
 /*****************************************************************************/
 /*******************************************************/
+/* カードを1枚獲得する。
+/*******************************************************/
+function effectChooseCards(amount){
+	console.log('effectChooseCards');
+	const lastReward = getLocalStorage(keyContinueReward);
+	rewards = [];
+	if (lastReward) {
+		rewards = lastReward;
+	} else {
+		const selectCards = decideCardReward(stageLevel.normal);
+		rewards.push(selectCards);
+		setLocalStorage(keyContinueReward, rewards);
+	}
+	selectCardRewardForArtifactDom(rewards[0]);
+	$('.result-modal').addClass('active');
+	return true;
+}
+/*******************************************************/
+/* カードを5枚選んでデッキに追加する。
+/*******************************************************/
+function effectChoosefiveCards(amount){
+	console.log('effectChoosefiveCards');
+	const lastReward = getLocalStorage(keyContinueReward);
+	rewards = [];
+	if (lastReward) {
+		console.log(lastReward);
+		rewards = lastReward;
+	} else {
+		for(i = 0; i < 5; i++){
+			const selectCards = decideCardReward(stageLevel.normal);
+			rewards.push(selectCards);
+		}
+		setLocalStorage(keyContinueReward, rewards);
+	}
+	updateResultContentDom();
+	$('.result-title').html('GET CARDS');
+	$('.skip-btn').off()
+	.click((e) => {
+		$('.result-modal').removeClass('active');
+		rewards = [];
+		removeLocalStorage(keyContinueReward);
+	});
+	$('.result-modal').addClass('active');
+	return true;
+}
+/*******************************************************/
 /* 獲得時に、ランダムな2枚の「〇〇」をアップグレードする。
 /*******************************************************/
 function effectRandomUpgrade(amount){
@@ -2166,7 +2195,6 @@ function effectRandomUpgrade(amount){
 		});
 		setupOriginalDeckBtnDom();
 	}
-	endAction();
 	return true;
 }
 /*******************************************************/

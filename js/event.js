@@ -52,7 +52,7 @@ function selectRestAction(){
 				setLocalStorage(keyContinuePlayerStatus, playerStatus);
 				setLocalStorage(keyContinueOriginalDeck, myOriginalDeck);
 				setLocalStorage(keyContinueArtifact, myArtifacts);
-				removeLocalStorage(keyContinueReward);
+				removeLocalStorage(keyContinueArtifactReward);
 				climbTowerContinue();
 			});
 			// アーティファクトの効果を発動
@@ -284,7 +284,12 @@ function shopCardList(){
 		//共通（無色）カードのラインナップ
 		const selectCommonCards = decideShopCommonCardLineup();
 		//アーティファクトのラインナップ
-		const selectArtifacts = decideArtifactLineup();
+//		const selectArtifacts = decideArtifactLineup();
+		const selectArtifacts = [
+			{id: 1, stock: true, artifact: normalArtifact.insertDeck, originPrice: 100, price: 100,},
+			{id: 1, stock: true, artifact: normalArtifact.insertDeck, originPrice: 100, price: 100,},
+			{id: 1, stock: true, artifact: normalArtifact.insertDeck, originPrice: 100, price: 100,},
+		]
 		//カード削除サービスのラインナップ
 		let deletePrice = 75 + (25 * playerStatus.Count.deleteServiceCount);
 		const deleteService = {

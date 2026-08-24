@@ -168,6 +168,7 @@ const keyContinueShopLineup = 'Babu.Continue.Shop.Lineup';
 const keyContinueTreasure = 'Babu.Continue.Treasure';
 const keyContinueTemporary = 'Babu.Continue.Temporary';
 const keyContinueArtifactPhase = 'Babu.Continue.Artifact.Phase';
+const keyContinueArtifactReward = 'Babu.Continue.Artifact.Reward';
 // 戦闘用ストレージキー
 const keyContinueDeck = 'Babu.Continue.Deck';
 const keyContinueHand = 'Babu.Continue.Hand';
@@ -254,6 +255,7 @@ const playerStatus = {
 		playCardPerTurn: 0,
 		playAttackPerTurn: 0,
 		playSkillPerTurn: 0,
+		playPowerPerTurn: 0,
 	}
 };
 let myDeck = [];

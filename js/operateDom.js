@@ -361,18 +361,18 @@ function updateArtifactDom(){
 function setupOriginalDeckBtnDom(){
 	$('.original-deck-count')
 		.html(myOriginalDeck.length);
+	$('.card-list').html('');
+	myOriginalDeck.forEach((card) => {
+		const CardDiv = createCardDom(card);
+		CardDiv
+			.addClass('show-card');
+		$('.card-list').append(CardDiv);
+	});
 	$('.deck-space')
 		.off()
 		.click(() => {
-			$('.list-back-area').addClass('active');
-			$('.list-area').addClass('active');
-			$('.card-list').html('');
-			myOriginalDeck.forEach((card) => {
-				const CardDiv = createCardDom(card);
-				CardDiv
-					.addClass('show-card');
-				$('.card-list').append(CardDiv);
-			});
+			$('.list-back-area').toggleClass('active');
+			$('.list-area').toggleClass('active');
 		});
 	$('.close-list-btn')
 		.off()
@@ -1225,7 +1225,7 @@ function createChoiceCardDom(){
 		$(`.choice-card-list`).append(selectCardDiv);
 	});
 	
-	$('.card-select').removeClass('hidden');
+	$('.card-select').addClass('active');
 }
 /*******************************************************/
 /* disabledMyHand：手札のdisabled化
@@ -1427,8 +1427,7 @@ function selectCardRewardDom(rewardCards){
 				setLocalStorage(keyContinueOriginalDeck, myOriginalDeck);
 				setLocalStorage(keyContinueReward, rewards);
 				updateResultContentDom();
-				$('.card-select').addClass('hidden');
-				$('.result-modal-body').removeClass('hidden');
+				$('.card-select').removeClass('active');
 			});
 		$(`.select-cards-area`).append(selectCardDiv);
 	});
@@ -1442,8 +1441,7 @@ function selectCardRewardDom(rewardCards){
 		.append(skipParagraph)
 		.click((e) => {
 			updateResultContentDom();
-			$('.card-select').addClass('hidden');
-			$('.result-modal-body').removeClass('hidden');
+			$('.card-select').removeClass('active');
 		});
 	$(`.select-skip`).append(selectSkipBtnDiv);
 	const skipBonus = myArtifacts.find((artifact) => 
@@ -1465,16 +1463,14 @@ function selectCardRewardDom(rewardCards){
 			setLocalStorage(keyContinueReward, rewards);
 			setLocalStorage(keyContinuePlayerStatus, playerStatus);
 			updateResultContentDom();
-			$('.card-select').addClass('hidden');
-			$('.result-modal-body').removeClass('hidden');
+			$('.card-select').removeClass('active');
 		});
 		$(`.select-skip`).append(selectBonusBtnDiv);
 	}
-	$('.result-modal-body').addClass('hidden');
-	$('.card-select').removeClass('hidden');
+	$('.card-select').addClass('active');
 }
 /*****************************************************/
-/* カード報酬選択関数(コーデックス用)
+/* カード報酬選択関数(アーティファクト用)
 /*****************************************************/
 function selectCardRewardForArtifactDom(rewardCards){
 	$(`.select-cards-area`).html('');
@@ -1488,8 +1484,9 @@ function selectCardRewardForArtifactDom(rewardCards){
 				addCardToOriginalDeck(card);
 				rewardCards.getFlag = false;
 				setupOriginalDeckBtnDom();
-				$('.card-select').addClass('hidden');
+				removeLocalStorage(keyContinueReward);
 				$('.result-modal').removeClass('active');
+				$('.card-select').removeClass('active');
 			});
 		$(`.select-cards-area`).append(selectCardDiv);
 	});
@@ -1502,12 +1499,37 @@ function selectCardRewardForArtifactDom(rewardCards){
 		.append(btnImage)
 		.append(skipParagraph)
 		.click((e) => {
-			$('.card-select').addClass('hidden');
+			removeLocalStorage(keyContinueReward);
 			$('.result-modal').removeClass('active');
+			$('.card-select').removeClass('active');
 		});
 	$(`.select-skip`).append(selectSkipBtnDiv);
-	$('.result-modal-body').addClass('hidden');
-	$('.card-select').removeClass('hidden');
+	const skipBonus = myArtifacts.find((artifact) => 
+		artifact.name === normalArtifact.skipBonus.name);
+	if(skipBonus){
+		const bonusBtnImage = $('<img>')
+			.attr('src', 'images/btn2.png');
+		const bonusParagraph = $('<p>')
+			.html('MaxHP+2');
+		const selectBonusBtnDiv = $('<div>')
+		.addClass('select-skip-btn')
+		.append(bonusBtnImage)
+		.append(bonusParagraph)
+		.click((e) => {
+			playerStatus.maxHP += 2;
+			recoveryHP(2);
+			updateHPDom();
+			rewardCards.getFlag = false;
+			setLocalStorage(keyContinueReward, rewards);
+			setLocalStorage(keyContinuePlayerStatus, playerStatus);
+			updateResultContentDom();
+			removeLocalStorage(keyContinueReward);
+			$('.result-modal').removeClass('active');
+			$('.card-select').removeClass('active');
+		});
+		$(`.select-skip`).append(selectBonusBtnDiv);
+	}
+	$('.card-select').addClass('active');
 }
 /*****************************************************/
 /* アーティファクト報酬DOM生成
@@ -1570,7 +1592,7 @@ function selectArtifactRewardDom(rewardArtifacts){
 				setLocalStorage(keyContinueArtifact, myArtifacts);
 				setLocalStorage(keyContinueReward, rewards);
 				updateResultContentDom();
-				$('.artifact-select').addClass('hidden');
+				$('.artifact-select').removeClass('active');
 				$('.result-modal-body').removeClass('hidden');
 			});
 		$(`.select-artifacts-area`).append(selectCardDiv);
@@ -1585,10 +1607,10 @@ function selectArtifactRewardDom(rewardArtifacts){
 		.append(skipParagraph)
 		.click((e) => {
 			updateResultContentDom();
-			$('.artifact-select').addClass('hidden');
+			$('.artifact-select').removeClass('active');
 			$('.result-modal-body').removeClass('hidden');
 		});
 	$(`.artifact-select-skip`).append(selectSkipBtnDiv);
 	$('.result-modal-body').addClass('hidden');
-	$('.artifact-select').removeClass('hidden');
+	$('.artifact-select').addClass('active');
 }

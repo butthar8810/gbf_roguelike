@@ -341,9 +341,6 @@ function setupBtn(){
 		}
 		createDiscardListDom();
 	});
-	$('.skip-btn').click((e) => {
-		endBattle();
-	});
 	$('.hand-decide-btn').click((e) => {
 		switch(currentPhase){
 			case phase.trash:
@@ -1069,6 +1066,7 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 	playerInfo.Count.playCardPerTurn = 0;
 	playerInfo.Count.playAttackPerTurn = 0;
 	playerInfo.Count.playSkillPerTurn = 0;
+	playerInfo.Count.playPowerPerTurn = 0;
 }
 /*******************************************************/
 /* startTurnProcess：ターン開始時の処理を行う
@@ -1511,6 +1509,8 @@ function playEffectCard(card, useCost = true){
 	}
 	// パワーカードプレイの場合
 	if(card.type === type.power){
+		//スキルカードのカウント
+		playerStatus.Count.playPowerPerTurn++;
 		// アーティファクトの効果を発動
 		myArtifacts.forEach((artifact) => {
 			if('powerFunc' in artifact){
@@ -1603,6 +1603,13 @@ function endAction(){
 			ret = storedFunc(cardInfo.amount);
 		} 
 	}
+	// 同じターン内で「パワー」「アタック」「スキル」を1枚ずつプレイした時、
+	// 自分にかかっているすべてのデバフを取り除く。
+	const clear = myArtifacts.find((artifact) => 
+		artifact.name === normalArtifact.clear.name);
+	if(clear){
+	}
+
 	checkEnemyDefeated(currentEnemies, playerStatus);
 	setLocalStorage(keyContinueDeck, myDeck);
 	setLocalStorage(keyContinueHand, myHand);
@@ -2274,7 +2281,6 @@ function omenText(omenAction, totalAttack = 0){
 function allEnemiesDefeated(){
 	console.log('allEnemiesDefeated');
 	const lastReward = getLocalStorage(keyContinueReward);
-	$('result-content').html('');
 	if (lastReward) {
 		rewards = lastReward;
 		continueArtifactPhase();
@@ -2316,7 +2322,7 @@ function allEnemiesDefeated(){
 				const Artifact = {
 					type: rewardType.artifact, 
 					getFlag: true, 
-					amount: normalArtifact.reproduction
+					amount: normalArtifact.insertDeck
 				};
 				rewards.push(Artifact);
 				break;
@@ -2326,7 +2332,11 @@ function allEnemiesDefeated(){
 		setLocalStorage(keyContinueReward, rewards);
 	}
 	updateResultContentDom();
-	
+	$('.result-title').html('QUEST RESULT');
+	$('.skip-btn').off()
+	.click((e) => {
+		endBattle();
+	});
 	$('.result-modal').addClass('active');
 }
 /*******************************************************/
