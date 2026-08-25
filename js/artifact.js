@@ -1320,6 +1320,9 @@ const normalArtifact = {
 		dedicated: artifactdedicated.common,
 		effect: '同じターン内で「パワー」「アタック」「スキル」を1枚ずつプレイした時、自分にかかっているすべてのデバフを取り除く。', 
 		image: 'images/artifact/LeafOfYggdrasil.png', 
+		amount: {
+			flag: true,
+		}
 	},
 	eye: {
 		name: '嵐竜の琥珀眼', 
@@ -1340,13 +1343,18 @@ const normalArtifact = {
 		dedicated: artifactdedicated.common,
 		effect: '戦闘開始時、3枚のランダムな無色のカードから1枚選び、手札に加える。', 
 		image: 'images/artifact/Ogen.png', 
+		firstFunc: 'effectGetRandomCommonCard',
 	},
 	breakBlockWeak: {
 		name: '漆黒の大槌', 
 		rarity: artifactRarity.shop,
 		dedicated: artifactdedicated.common,
-		effect: '敵のブロックを破るたび、弱体化2を与える。', 
+		effect: '敵のブロックを破るたび、防御ダウン2を与える。', 
 		image: 'images/artifact/Maul.png', 
+		amount: {
+			debuff: 2,
+			debuffType: 'defenseDown',
+		}
 	},
 	//未実装
 	fivePotion: {
@@ -1362,6 +1370,14 @@ const normalArtifact = {
 		dedicated: artifactdedicated.gran,
 		effect: 'ターン開始時、自分は攻撃力アップ2を得て、すべての敵は攻撃力アップ1を得る。グラン専用', 
 		image: 'images/artifact/SteelOfTheIronGiant.png', 
+		firstFunc: 'effectBuffAndEnemyBuff',
+		turnFunc: 'effectBuffAndEnemyBuff',
+		amount: {
+			buff1: 2,
+			buffType1: 'attackUp',
+			buff2: 1,
+			buffType2: 'attackUp',
+		}
 	},
 	firstPoison: {
 		name: '粘っこい茸', 
@@ -1394,8 +1410,8 @@ function setupArtifact(){
 		} else if (selectChara === selectCharacter.djeeta.name){
 			getArtifact(normalArtifact.startDraw);
 			getArtifact(normalArtifact.eye);
-			getArtifact(normalArtifact.restDraw);
-			getArtifact(normalArtifact.XPlus);
+			getArtifact(normalArtifact.AllAttackUp);
+			getArtifact(normalArtifact.randomCommonCard);
 		}
 		setLocalStorage(keyContinueArtifact, myArtifacts);
 	}
@@ -1664,6 +1680,7 @@ function decideBossArtifactReward(){
 /* カウントを増やす
 /*******************************************************/
 function effectCount(amount){
+	console.log('effectCount');
 	if('Count' in amount){
 		amount.Count++;
 	}
@@ -1683,11 +1700,11 @@ function effectGetMoney(amount){
 	return true;
 }
 /*******************************************************/
-/* ボスとの戦闘開始時、HP〇回復。
+/* 休憩場所で攻撃力アップ1を獲得。
 /*******************************************************/
 function effectBuffWithCount(amount){
 	// 防御力ダウン{D}を与える。
-	console.log('effectBuff');
+	console.log('effectBuffWithCount');
 	if('Count' in amount && 'buffType' in amount ){
 		actionStatusBuf(buffStatus[amount.buffType], amount.Count);
 	}
@@ -1704,6 +1721,20 @@ function effectBuffElite(amount){
 	}
 	endAction();
 	return true;
+}
+
+/*******************************************************/
+/* ターン開始時、自分は攻撃力アップ2を得て、すべての敵は攻撃力アップ1を得る。
+/*******************************************************/
+function effectBuffAndEnemyBuff(amount){
+	console.log('effectBuffElite');
+	if('buff1' in amount && 'buffType1' in amount){
+		actionStatusBuf(buffStatus[amount.buffType1], amount.buff1);
+	}
+	if('buff2' in amount && 'buffType2' in amount){
+		actionStatusAllDebuff(buffStatus[amount.buffType2], amount.buff2);
+	}
+	endAction();
 }
 /*******************************************************/
 /* ボスとの戦闘開始時、HP〇回復。
@@ -1840,7 +1871,7 @@ function effectGetEnergyAndEnemyBuff(amount){
 		playerStatus.remainEnergy += amount.energy;
 	}
 	if('buff' in amount && 'buffType' in amount ){
-		actionStatusAllDebuf(buffStatus[amount.buffType], amount.buff);
+		actionStatusAllDebuff(buffStatus[amount.buffType], amount.buff);
 	}
 	endAction();
 	return true;
@@ -2069,7 +2100,6 @@ function trashAndDrawCard(){
 		updateDeckDom();
 	});
 	startPhase(phase.action);
-	endAction();
 	return true;
 }
 /*******************************************************/

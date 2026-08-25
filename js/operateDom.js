@@ -1181,8 +1181,8 @@ function updateEnhanceTitleDom(text){
 function updateChoiceDecideTitleDom(text){
 	$('.choice-decide-title').html(text);
 }
-function createChoiceCardDom(){
-	console.log('createChoiceCardDom');
+function createChoiceExclusiveCardDom(){
+	console.log('createChoiceExclusiveCardDom');
 	let selectCards = [];
 	const lastSelectCards = getLocalStorage(keyContinueChoice);
 
@@ -1220,12 +1220,42 @@ function createChoiceCardDom(){
 		selectCardDiv
 			.addClass('select-card')
 			.click(card ,() => {
+				GetChoiceCardAndCostDown(card);
+			});
+		$(`.choice-card-list`).append(selectCardDiv);
+	});
+
+}
+
+function createChoiceCommonCardDom(){
+	console.log('createChoiceCommonCardDom');
+	let selectCards = [];
+	const lastSelectCards = getLocalStorage(keyContinueChoice);
+
+	$(`.choice-card-list`).html('');
+	if(lastSelectCards){
+		selectCards = lastSelectCards;
+	}else{
+		let selectCardList = Object.values(commonCardList)
+		.filter((card) => 
+			card.rarity === rarity.common ||
+			card.rarity === rarity.uncommon ||
+			card.rarity === rarity.rare
+		);
+		selectCards = shuffleArray(selectCardList).slice(0, 3);
+		setLocalStorage(keyContinueChoice, selectCards);
+	}
+	console.log(selectCards);
+	selectCards.forEach((card) => {
+		const selectCardDiv = createCardDom(card);
+		selectCardDiv
+			.addClass('select-card')
+			.click(card ,() => {
 				GetChoiceCard(card);
 			});
 		$(`.choice-card-list`).append(selectCardDiv);
 	});
-	
-	$('.card-select').addClass('active');
+
 }
 /*******************************************************/
 /* disabledMyHand：手札のdisabled化
