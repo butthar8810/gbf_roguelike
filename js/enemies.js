@@ -8,7 +8,7 @@ const enemyList = {
 		size: 'small',
 		minHP: 10, 
 		maxHP: 15, 
-		image: 'images/enemy/small/uinasu.png',
+		image: 'images/enemy/small/uinasu_wind.png',
 		actionAlgorithm: 'actionTEST', 
 		currentStatus:{
 			remainHP: 0, 

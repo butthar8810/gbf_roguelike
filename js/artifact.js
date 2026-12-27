@@ -1025,7 +1025,7 @@ const normalArtifact = {
 		rarity: artifactRarity.boss,
 		dedicated: artifactdedicated.common,
 		effect: 'ターン開始時に、1エナジーを得る。ポーションを入手できなくなる。', 
-		image: 'images/artifact/smolderingHoop.png', 
+		image: 'images/artifact/SmolderingHoop.png',
 		firstFunc: 'effectGetEnergy',
 		turnFunc: 'effectGetEnergy',
 		amount: {
