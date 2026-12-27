@@ -626,7 +626,7 @@ function updatePlayerAreaDom(argPlayerStatus){
 		.hover(() => {
 			modalsDiv.addClass('hidden');
 		}, () => {});
-	argPlayerStatus.statuses.forEach((status) => {
+	effectivePlayerStatuses(argPlayerStatus).forEach((status) => {
 		// ステータス[status]の要素
 		const statusImage = $('<img>')
 			.attr('src', status.image);
@@ -704,7 +704,7 @@ function updatePlayerStatusDom(argPlayerStatus){
 	// ステータス[status]の要素
 	$('.player-statuses').html('');
 	$('.player-modals').html('');
-	argPlayerStatus.statuses.forEach((status) => {
+	effectivePlayerStatuses(argPlayerStatus).forEach((status) => {
 		// ステータス[status]の要素
 		const statusImage = $('<img>')
 			.attr('src', status.image);

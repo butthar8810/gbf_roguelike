@@ -1290,14 +1290,25 @@ function endTurn(){
 /*******************************************************/
 /* drawDeckCard：デッキからカードをドローする
 /*******************************************************/
+let drawDepth = 0;
 function drawCardFromDeck(count = 1){
+	// シャッフル時のアーティファクトが endAction を呼んでも、進行中のドローを優先する。
+	drawDepth++;
+	try {
+		return drawCardsFromPile(count);
+	} finally {
+		drawDepth--;
+	}
+}
+
+function drawCardsFromPile(count){
 	let drawCount = count;
 	const drawCards = [];
 	if(	playerStatus.statuses
 		.find((status) => status.id === buffStatus.noDraw.id)
 	){
 		console.log('デバフによって引けません');
-		return true;
+		return drawCards;
 	}
 	if(myHand.length + drawCount >= maxHandCardNum){
 		drawCount = maxHandCardNum - myHand.length;
@@ -1581,8 +1592,22 @@ function playEffectCard(card, useCost = true){
 	setLocalStorage(keyContinueArtifact, myArtifacts);
 }
 /*******************************************************/
-/* endAction：プレイしたカードの終了処理をする
+/* 陰陽の証：手札が空のときに1枚引く
 /*******************************************************/
+function drawIfEmptyHand(){
+	// 選択中・敵ターン・勝利後には補充しない。最後の使用札も捨て札へ移動してから判定する。
+	if(drawDepth || currentPhase !== phase.action || myHand.length || !ownedArtifact('noCardDraw') ||
+		!currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0) ||
+		(!myDeck.length && !myTrash.length)) return;
+	const drawn = drawCardFromDeck(1);
+	if(!drawn.length) return;
+	drawn.forEach(card => animateDrawDeck(card));
+	setLocalStorage(keyContinueTrash, myTrash);
+	updateDeckDom();
+	updateTrashDom();
+	$.when(cardDrawPromise).done(updateHandDom);
+}
+
 function endAction(){
 	console.log(`endAction`);
 	let ret = false;
@@ -1617,6 +1642,7 @@ function endAction(){
 				updateTrashDom();
 			}
 		});
+		drawIfEmptyHand();
 		return true;
 	}
 	// 攻撃を内部的に行う

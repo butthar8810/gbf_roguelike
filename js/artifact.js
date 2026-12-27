@@ -20,6 +20,36 @@ const starterTest = {
 };
 
 
+function ownedArtifact(key){
+	return myArtifacts.find(item => item.name === normalArtifact[key].name);
+}
+
+// 渦琥珀はHPに連動するので、保存済みのバフを書き換えずに表示とダメージ計算に加える。
+function effectivePlayerStatuses(player){
+	if(player.remainHP * 2 > player.maxHP || !ownedArtifact('halfAttackUp') ||
+		getLocalStorage(keySelectChara) !== selectCharacter.gran.name) return player.statuses;
+	const attack = player.statuses.find(status => status.id === buffStatus.attackUp.id);
+	if(!attack) return [...player.statuses, {...buffStatus.attackUp, amount: 3}];
+	return player.statuses.map(status => status === attack ? {...status, amount: status.amount + 3} : status);
+}
+
+function effectCursePower(){
+	const count = myOriginalDeck.filter(card => card.type === type.curse).length;
+	if(count) actionStatusBuf(buffStatus.attackUp, count);
+	endAction();
+}
+
+function effectUltimateMemory(){
+	getMoney(50);
+	const card = decideCardReward(stageLevel.normal).amount[0];
+	addCardToOriginalDeck(card);
+	effectRandomUpgrade({count: 1});
+	setupOriginalDeckBtnDom();
+	updateMoneyDom();
+	setLocalStorage(keyContinueOriginalDeck, myOriginalDeck);
+	setLocalStorage(keyContinuePlayerStatus, playerStatus);
+}
+
 const normalArtifact = {
 	recovery: {
 		name: '剣の銀片', 
@@ -336,13 +366,13 @@ const normalArtifact = {
 			Count: 2,
 		},
 	},
-	// 未実装
 	randomRoom: {
 		name: '封印櫃', 
 		rarity: artifactRarity.common,
 		dedicated: artifactdedicated.common,
 		effect: 'ランダム部屋4部屋毎に財宝部屋が出現する。', 
 		image: 'images/artifact/Sealed.png',
+		amount: {Count: 0},
 	},
 	// 未実装
 	potionRecovery: {
@@ -352,7 +382,6 @@ const normalArtifact = {
 		effect: 'ポーションを使用するたび、HP5回復。', 
 		image: 'images/artifact/FreshWater.png',
 	},
-	// 未実装
 	halfAttackUp: {
 		name: '渦琥珀', 
 		rarity: artifactRarity.common,
@@ -555,7 +584,6 @@ const normalArtifact = {
 			recovery: 3,
 		}
 	},
-	//未実装
 	getcurseHP: {
 		name: 'オミナス・リング', 
 		rarity: artifactRarity.uncommon,
@@ -700,7 +728,6 @@ const normalArtifact = {
 			count: 3,
 		}
 	},
-	//未実装
 	noCardDraw: {
 		name: '陰陽の証', 
 		rarity: artifactRarity.rare,
@@ -822,17 +849,13 @@ const normalArtifact = {
 			draw: 2,
 		}
 	},
-	//未実装
 	cursePower: {
 		name: '幻麗の紋章', 
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.common,
 		effect: '戦闘開始時、デッキの呪い1枚につき、攻撃力アップ1を得る。', 
-		image: 'images/artifact/FantosmikCreste.png', 
-		firstFunc: '',
-		amount: {
-			draw: 2,
-		}
+		image: 'images/artifact/FantosmikCreste.png',
+		firstFunc: 'effectCursePower'
 	},
 	HPMitigation: {
 		name: '金華面具', 
@@ -878,17 +901,13 @@ const normalArtifact = {
 			draw: 3,
 		}
 	},
-	//未実装
 	flying: {
 		name: '金華羽飾', 
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.common,
 		effect: '次の部屋を選択する時、あなたは3回まで道を無視して飛ぶことが出来る。', 
-		image: 'images/artifact/JinyaoYushi.png', 
-		firstFunc: '',
-		amount: {
-			draw: 2,
-		}
+		image: 'images/artifact/JinyaoYushi.png',
+		amount: {Count: 3}
 	},
 	everyDiscardAllAttack: {
 		name: '金華銅鑼', 
@@ -1032,7 +1051,6 @@ const normalArtifact = {
 			energy: 1,
 		}
 	},
-	// 未実装
 	energyCurse: {
 		name: 'テネブライ・ラピス', 
 		rarity: artifactRarity.boss,
@@ -1135,14 +1153,14 @@ const normalArtifact = {
 			count: 1,
 		}
 	},
-	//未実装
+	// ポーションの獲得のみ未実装
 	House: {
 		name: 'アルテマメモリ', 
 		rarity: artifactRarity.boss,
 		dedicated: artifactdedicated.common,
 		effect: 'ポーションを1個獲得する。ゴールド50獲得。カードを1枚獲得する。ランダムなカードを1枚アップグレードする。', 
 		image: 'images/artifact/UltimateMemory.png', 
-		getFunc: 'effectGet',
+		getFunc: 'effectUltimateMemory',
 	},
 	//未実装
 	twicePotion: {
@@ -1403,6 +1421,15 @@ function setupArtifact(){
 	if(lastArtifact && Continued){
 		// 続きからの場合
 		myArtifacts = lastArtifact;
+		// 実装前のセーブには回数がないため、未使用の初期値を補う。
+		for(const key of ['randomRoom', 'flying']){
+			const artifact = ownedArtifact(key);
+			if(artifact && artifact.amount?.Count == null){
+				artifact.amount = {...normalArtifact[key].amount};
+			}
+		}
+		const crest = ownedArtifact('cursePower');
+		if(crest) crest.firstFunc = normalArtifact.cursePower.firstFunc;
 	} else {
 		// プレイヤーに初期デッキとなる10枚のカードを配る
 		if (selectChara === selectCharacter.gran.name){
@@ -1422,6 +1449,8 @@ function setupArtifact(){
 /* getArtifactEffect：アーティファクト獲得関数
 /*******************************************************/
 function getArtifact(artifact){
+	// 所持品の残り回数を抽選元の定義と共有しない。
+	if(artifact.amount?.Count != null) artifact = {...artifact, amount: {...artifact.amount}};
 	if('replace' in artifact){
 		const index = myArtifacts.findIndex((Artifact) => 
 			Artifact.name === normalArtifact[artifact.replace].name
@@ -2196,14 +2225,16 @@ function effectChoosefiveCards(amount){
 /* 獲得時に、ランダムな2枚の「〇〇」をアップグレードする。
 /*******************************************************/
 function effectRandomUpgrade(amount){
+	// 種類を指定しない場合は全種類の強化可能なカードが対象。
 	console.log('effectRandomUpgrade');
 	let enhancedCard = [];
-	if('type' in amount && 'count' in amount ){
-		const filteringDeck = myOriginalDeck.filter((card) => 
-			card.type === amount.type &&
+	if('count' in amount){
+		const filteringDeck = myOriginalDeck.filter((card) =>
+			(!amount.type || card.type === amount.type) &&
 			'key' in card && 
 			card.key !== undefined
 		);
+		if(!filteringDeck.length) return true;
 		const UpgradeCards = shuffleArray(filteringDeck).splice(0, amount.count);
 		for(const card of UpgradeCards){
 			if('key' in card && card.key !== undefined){
@@ -2371,6 +2402,7 @@ function effectSelectChangeAndUpgrade(amount){
 /* 特異な呪いとレリックx3を獲得する。
 /*******************************************************/
 function effectGetCurseAndGetArtifact(amount){
+	// 呪いは無効化の判定を含む共通処理で付与する。
 	console.log('effectGetCurseAndGetArtifact');
 	if('curse' in amount && 'count' in amount){
 		for(let i = 0; i < amount.count; i++){
@@ -2380,13 +2412,8 @@ function effectGetCurseAndGetArtifact(amount){
 	const Rarity = [artifactRarity.common, artifactRarity.uncommon, artifactRarity.rare];
 	//ノーマル、アンコモン、レアのレリックが各1個ずつ出る。
 	for(let i = 0; i < 3; i++){
-		const filteringArtifact = Object.values(normalArtifact)
-			.filter((artifact) => artifact.rarity === Rarity[i])
-			.filter((artifact) => {
-				return !myArtifacts.find((myArtifact) => myArtifact.name === artifact.name);
-			});
-		const selectArtifact = shuffleArray(filteringArtifact).shift();
-		getArtifact(selectArtifact);
+		const candidates = filteringNormalArtifact().filter(item => item.rarity === Rarity[i]);
+		if(candidates.length) getArtifact(shuffleArray(candidates).shift());
 	}
 	endAction();
 	return true;

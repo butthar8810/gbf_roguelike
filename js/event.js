@@ -606,6 +606,11 @@ function startGiftEvent(){
 	// ショップエリアとトークエリアを開放
 	displayGiftEventArea();
 	setLocalStorage(keyContinueFlag, continueFlag.giftArea);
+	if(getLocalStorage(keyContinueTreasure)?.opened){
+		rewards = getLocalStorage(keyContinueReward) || [];
+		showTreasureRewards();
+		return;
+	}
 	const mimicBtn = appendTalkingBtn('ミミックを倒す');
 	mimicBtn.click((e) => {
 		deleteTalkingBtn();
@@ -700,11 +705,7 @@ function knockDownMimicEvent(){
 			rarityRandom -= rarity.weight;
 		}
 		// アーティファクトの抽選
-		const filteringArtifact = Object.values(normalArtifact)
-			.filter((artifact) => artifact.rarity === selectRarity)
-			.filter((artifact) => {
-				return !myArtifacts.find((myArtifact) => myArtifact.name === artifact.name);;
-			});
+		const filteringArtifact = filteringNormalArtifact().filter(item => item.rarity === selectRarity);
 		const treasureArtifact = shuffleArray(filteringArtifact).shift();
 		// ゴールドの封入抽選
 		let moneyAmount = 0;
@@ -733,12 +734,8 @@ function knockDownMimicEvent(){
 				bonusRandom -= bonus.weight;
 			}
 			// アーティファクトの抽選
-			const filteringBonusArtifact = Object.values(normalArtifact)
-				.filter((artifact) => artifact.rarity === selectBonusRarity)
-				.filter((artifact) => {
-					return !myArtifacts.find((myArtifact) => myArtifact.name === artifact.name);;
-				})
-				.filter((artifact) => artifact.name !== treasureArtifact.name);
+			const filteringBonusArtifact = filteringNormalArtifact()
+				.filter(item => item.rarity === selectBonusRarity && item.name !== treasureArtifact.name);
 			const BonusArtifact = shuffleArray(filteringBonusArtifact).shift();
 			bonusGetFlag = true;
 			rewards.push({type: rewardType.artifact, getFlag: bonusGetFlag, amount: BonusArtifact});
@@ -771,13 +768,19 @@ function knockDownMimicEvent(){
 /* 宝箱獲得イベント
 /*******************************************************/
 function getItemEvent(){
+	const treasure = getLocalStorage(keyContinueTreasure);
+	if(treasure?.opened) return;
+	if(ownedArtifact('energyCurse')) getCurseToOriginalDeck('Wings');
+	setLocalStorage(keyContinueTreasure, {opened: true});
 	// 宝箱オープン
 	const treasurePromise = openTreasure();
-	$.when(treasurePromise).done(() => {
-		updateResultContentDom();
-		$('.result-modal').addClass('active');
-	});
-	$('.skip-btn').click((e) => {
+	$.when(treasurePromise).done(showTreasureRewards);
+}
+
+function showTreasureRewards(){
+	updateResultContentDom();
+	$('.result-modal').addClass('active');
+	$('.skip-btn').off('click').click((e) => {
 		rewards = [];
 		removeLocalStorage(keyContinueTreasure);
 		removeLocalStorage(keyContinueReward);

@@ -6953,12 +6953,19 @@ function getCurseToOriginalDeck(curseName){
 	const curseMount = myArtifacts.find((artifact) => 
 		artifact.name === normalArtifact.curseMount.name);
 	if(curseMount && curseMount.amount.Count > 0){
-		//次に受ける「呪い」を2回まで無効にする。
 		curseMount.amount.Count--;
-		return true;
+		setLocalStorage(keyContinueArtifact, myArtifacts);
+		updateArtifactDom();
+		return false;
 	}
-	const insertCard = deepCopyCard(curseCardList[curseName]);
-	pushOriginalDeck(insertCard);
+	addCardToOriginalDeck(curseCardList[curseName]);
+	if(ownedArtifact('getcurseHP')){
+		playerStatus.maxHP += 6;
+		updateHPDom();
+	}
+	setupOriginalDeckBtnDom();
+	setLocalStorage(keyContinueOriginalDeck, myOriginalDeck);
+	setLocalStorage(keyContinuePlayerStatus, playerStatus);
 	return true;
 }
 
@@ -8643,7 +8650,7 @@ function calcDamage(amount, targetEnemy){
 	totalAttack = Math.floor(totalAttack * Mag);
 
 	// プレイヤーの状態異常の確認
-	playerStatus.statuses.forEach((status) => {
+	effectivePlayerStatuses(playerStatus).forEach((status) => {
 		switch(status.id){
 			case buffStatus.attackUp.id:// 攻撃力アップ（攻撃ダメージが+X。）
 				let AttackUpMag = 1;

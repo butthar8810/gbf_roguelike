@@ -2049,6 +2049,10 @@ header{
 	border-style: dashed;
 	border-color: rgb(253, 24, 24);
 }
+.stage.choices.flight{
+	border: 3px dotted #ffe16b;
+	cursor: pointer;
+}
 .stage img{
 	width: 100%;
 }

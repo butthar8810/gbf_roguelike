@@ -141,21 +141,7 @@ function climbTowerStart(){
 					randomMap -= stage.weight;
 				}
 			}
-			if (
-				row === currentMap.row - 1 &&
-				column >= currentMap.column - 1 &&
-				column <= currentMap.column + 1
-			) {
-				mapDiv.addClass('choices');
-				mapDiv.click((e) => {
-					console.log(`row:[${row}] column:[${column}]`);
-					console.log(map[row][column]);
-					currentMap.row = row;
-					currentMap.column = column;
-					setLocalStorage(keyContinueCurrentMap, currentMap);
-					admissionStage(map[row][column]);
-				});
-			}
+			bindStageChoice(mapDiv, row, column);
 			$('.map-modal-body').append(mapDiv);
 		}
 		map.push(mapRows);
@@ -190,21 +176,7 @@ function climbTowerContinue(){
 				$('.map-modal-body').append(mapDiv);
 				continue;
 			}
-			if (
-				row === currentMap.row - 1 &&
-				column >= currentMap.column - 1 &&
-				column <= currentMap.column + 1
-			) {
-				mapDiv.addClass('choices');
-				mapDiv.click((e) => {
-					console.log(`row:[${row}] column:[${column}]`);
-					console.log(map[row][column]);
-					currentMap.row = row;
-					currentMap.column = column;
-					setLocalStorage(keyContinueCurrentMap, currentMap);
-					admissionStage(map[row][column]);
-				});
-			}
+			bindStageChoice(mapDiv, row, column);
 			mapDiv.html(`<img src='${map[row][column].image}'>`);
 			$('.map-modal-body').append(mapDiv);
 		}
@@ -213,8 +185,48 @@ function climbTowerContinue(){
 	setLocalStorage(keyContinueFlag, continueFlag.outGame);
 }
 /*******************************************************/
-/* admissionStage：ステージに入場する
+/* 次の段の移動先と金華羽飾の消費判定
 /*******************************************************/
+function bindStageChoice(mapDiv, row, column){
+	if(row !== currentMap.row - 1) return;
+	const flying = ownedArtifact('flying');
+	const useFlight = Math.abs(currentMap.column - column) > 1;
+	if(useFlight){
+		if(!flying || flying.amount.Count <= 0) return;
+		mapDiv.addClass('flight').attr('title', '金華羽飾を使う（残り' + flying.amount.Count + '回）');
+	}
+	mapDiv.addClass('choices').one('click', () => {
+		if(useFlight){
+			flying.amount.Count--;
+			setLocalStorage(keyContinueArtifact, myArtifacts);
+			updateArtifactDom();
+		}
+		currentMap = {row, column};
+		setLocalStorage(keyContinueCurrentMap, currentMap);
+		admissionStage(map[row][column]);
+	});
+}
+
+function enterRandomRoom(){
+	const sealed = ownedArtifact('randomRoom');
+	if(sealed){
+		sealed.amount.Count = (sealed.amount.Count + 1) % 4;
+		setLocalStorage(keyContinueArtifact, myArtifacts);
+		updateArtifactDom();
+		if(sealed.amount.Count === 0){
+			startGiftEvent();
+			return;
+		}
+	}
+	if(typeof startRandomEvent === 'function'){
+		startRandomEvent();
+		return;
+	}
+	// ランダムイベント本体が未実装の間は、そのまま次の階に進める。
+	displayRestEventArea();
+	appendTalkingBtn('塔へ上る').one('click', climbTowerContinue);
+}
+
 function admissionStage(stageInfo){
 	deleteTalkingBtn();
 	$('.talk-area').addClass('hidden');
@@ -239,7 +251,7 @@ function admissionStage(stageInfo){
 			startRestEvent();
 			break;
 		case stages.event.name:
-			startRandomEvent();
+			enterRandomRoom();
 			break;
 		case stages.special.name:
 			battleCount++;
