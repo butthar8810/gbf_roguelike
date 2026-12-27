@@ -10,7 +10,7 @@ const starterTest = {
 		name: 'TestArtifact', 
 		rarity: artifactRarity.starter,
 		effect: '戦闘開始時、攻撃力アップ3。', 
-		image: 'images/artifact/gladiator.png', 
+		image: 'images/artifact/Amber.png', 
 		firstFunc: 'effectBuff',
 		amount: {
 			buffType: 'attackUp',
