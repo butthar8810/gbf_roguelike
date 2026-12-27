@@ -1,3 +1,9 @@
+// 戦闘の開始・再開、ターン進行とフェイズ管理
+
+/*******************************************************/
+/* 追加ドローを含むドロー処理の深さ
+/*******************************************************/
+let drawDepth = 0;
 /*************************************************************************************/
 /* 戦闘中システム関数
 /*************************************************************************************/
@@ -13,36 +19,28 @@ function trashCardProcess(trashCard){
 			amount: trashCard.amount,
 		});
 	}
-	if ('tmpCost' in trashCard.amount){
-		delete trashCard.amount.tmpCost
+	if('tmpCost' in trashCard.amount){
+		delete trashCard.amount.tmpCost;
 	}
 
 	// 捨て誘発効果発動
-	myArtifacts.forEach((artifact) => {
-		if('trashFunc' in artifact){
-			if (artifact.trashFunc !== '') {
-				const storedFunc = globalThis[artifact.trashFunc];
-				if( typeof storedFunc === 'function'){
-					ret = storedFunc(artifact.amount);
-				} 
-			}
-		}
-	});
+	triggerArtifactEffects('trashFunc');
 	playerStatus.Count.trashCountPerTurn++;
 	pushTrash(trashCard);
 }
+
 /*******************************************************/
 /* discardCardProcess：廃棄する際の処理
 /*******************************************************/
 function discardCardProcess(discardCard){
-	//「無痛」の効果
+	// 「無痛」の効果
 	const painless = playerStatus.statuses
 		.find((status) => status.id === buffStatus.painless.id);
 	if(painless){
 		actionBlock(painless.amount, otherPaly);
 		updatePlayerStatusDom(playerStatus);
 	}
-	//「慧眼」の効果
+	// 「慧眼」の効果
 	const eye = playerStatus.statuses
 		.find((status) => status.id === buffStatus.eye.id);
 	if(eye){
@@ -60,62 +58,46 @@ function discardCardProcess(discardCard){
 	}
 
 	// 廃棄誘発効果発動
-	myArtifacts.forEach((artifact) => {
-		if('discardFunc' in artifact){
-			if (artifact.discardFunc !== '') {
-				const storedFunc = globalThis[artifact.discardFunc];
-				if( typeof storedFunc === 'function'){
-					ret = storedFunc(artifact.amount);
-				} 
-			}
-		}
-	});
-	if ('tmpCost' in discardCard.amount){
-		delete discardCard.amount.tmpCost
+	triggerArtifactEffects('discardFunc');
+	if('tmpCost' in discardCard.amount){
+		delete discardCard.amount.tmpCost;
 	}
 	pushDiscard(discardCard);
 }
+
 /*******************************************************/
-/* battleDamageHP：戦闘中の回復
+/* battleRecoveryHP：戦闘中の回復
 /*******************************************************/
 function battleRecoveryHP(recovery){
 	let totalRecovery = recovery;
-	const powerfulRecovery = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.powerfulRecovery.name);
+	const powerfulRecovery = ownedArtifact('powerfulRecovery');
 	if(powerfulRecovery){
 		totalRecovery = Math.ceil(totalRecovery * 1.5);
 	}
 
 	recoveryHP(totalRecovery);
 }
+
 /*******************************************************/
 /* battleDamageHP：戦闘中のダメージ
 /*******************************************************/
 function battleDamageHP(damage, playerInfo, animationFlag = false){
-	let totalDamage = damage;
+	const totalDamage = damage;
 	if(!animationFlag){
 		playerInfo.Count.HPDownCount++;
 		console.log(`HPDownCount: ${playerInfo.Count.HPDownCount}`);
-		myArtifacts.forEach((artifact) => {
-			if('lossHPFunc' in artifact){
-				if (artifact.lossHPFunc !== '') {
-					const storedFunc = globalThis[artifact.lossHPFunc];
-					if( typeof storedFunc === 'function'){
-						ret = storedFunc(artifact.amount);
-					} 
-				}
-			}
-		});
+		triggerArtifactEffects('lossHPFunc');
 	}
-	//次のHPの喪失を{X}回防ぐ。
+	// 次のHPの喪失を{X}回防ぐ。
 	const illusion = playerInfo.statuses
 		.find((status) => status.id === buffStatus.illusion.id);
 	if(illusion){
 		illusion.amount--;
-	}else if(totalDamage > 0){
+	} else if(totalDamage > 0){
 		damageHP(totalDamage, playerInfo);
 	}
 }
+
 /*************************************************************************************/
 /* 初期設定
 /*************************************************************************************/
@@ -146,21 +128,13 @@ function startBattle(){
 	setLocalStorage(keyContinuePlayerStatus, playerStatus);
 	startTurn();// 非同期関数
 }
+
 /*******************************************************/
 /* endBattle：戦闘の終了処理を開始する
 /*******************************************************/
 function endBattle(){
 	// アーティファクトの効果を発動
-	myArtifacts.forEach((artifact) => {
-		if('endFunc' in artifact){
-			if (artifact.endFunc !== '') {
-				const storedFunc = globalThis[artifact.endFunc];
-				if( typeof storedFunc === 'function'){
-					ret = storedFunc(artifact.amount);
-				} 
-			}
-		}
-	});
+	triggerArtifactEffects('endFunc');
 	initialize();
 	// 戦闘終了時の回復をマップの表示と再開データに反映する
 	updateHPDom();
@@ -173,30 +147,30 @@ function endBattle(){
 	removeLocalStorage(keyContinueTemporary);
 	removeLocalStorage(keyContinueStack);
 	removeLocalStorage(keyContinueTurn);
-	//currentEnemies削除
+	// currentEnemies削除
 	removeLocalStorage(keyContinueEnemy);
 	currentEnemies = [];
-	//currentLevel削除
+	// currentLevel削除
 	removeLocalStorage(keyContinueLevel);
 	currentLevel = -1;
-	//rewards削除
+	// rewards削除
 	removeLocalStorage(keyContinueReward);
 	rewards = [];
-	//holdCard削除
+	// holdCard削除
 	removeLocalStorage(keyContinueHold);
 	holdCard = [];
-	//currentPhase初期化
+	// currentPhase初期化
 	removeLocalStorage(keyContinuePhase);
 	currentPhase = phase.action;
-	
 
 	hiddenBattleArea();
 
 	map = getLocalStorage(keyContinueMap);
 	climbTowerContinue();
 }
+
 /*******************************************************/
-/* initializeQueue：キューの初期化
+/* initialize：キューの初期化
 /*******************************************************/
 function initialize(){
 	deleteAllDeck();
@@ -212,6 +186,7 @@ function initialize(){
 	playerStatus.block = 0;
 	playerStatus.statuses = [];
 }
+
 /*******************************************************/
 /* continueBattle：戦闘を再開する
 /*******************************************************/
@@ -230,10 +205,10 @@ function continueBattle(){
 	updateHandDom();
 	updateEnergyDom();
 	updateEnemyAreaDom(currentEnemies, true);
-	displayBattleArea(); 
-	
+	displayBattleArea();
+
 	// フェイズ開始
-	if (currentPhase !== null){
+	if(currentPhase !== null){
 		startPhase();
 	} else {
 		startPhase(phase.action);
@@ -241,7 +216,7 @@ function continueBattle(){
 }
 
 /*******************************************************/
-/* continueInfo: 各種保存された情報を獲得する
+/* continueInfo：continueInfo: 各種保存された情報を獲得する
 /*******************************************************/
 function continueInfo(){
 	const lastTrash = getLocalStorage(keyContinueTrash);
@@ -254,18 +229,34 @@ function continueInfo(){
 	const lastPlayerStatus = getLocalStorage(keyContinuePlayerStatus);
 	const lastLevel = getLocalStorage(keyContinueLevel);
 	const lastPhase = getLocalStorage(keyContinuePhase);
-	if (lastTrash) {myTrash = lastTrash;}
-	if (lastPlayArea) {playArea = lastPlayArea;}
-	if (lastDiscard) {discard = lastDiscard;}
-	if (lastTemporary) {tmpArea = lastTemporary;}
-	if (lastStack) {stackCards = lastStack;}
-	if (lastHold) {holdCard = lastHold;}
-	if (lastTurn) {currentTurn = lastTurn;}
-	if (lastPhase) {currentPhase = lastPhase;}
-	if (lastLevel !== undefined || lastLevel !== null) {
+	if(lastTrash){
+		myTrash = lastTrash;
+	}
+	if(lastPlayArea){
+		playArea = lastPlayArea;
+	}
+	if(lastDiscard){
+		discard = lastDiscard;
+	}
+	if(lastTemporary){
+		tmpArea = lastTemporary;
+	}
+	if(lastStack){
+		stackCards = lastStack;
+	}
+	if(lastHold){
+		holdCard = lastHold;
+	}
+	if(lastTurn){
+		currentTurn = lastTurn;
+	}
+	if(lastPhase){
+		currentPhase = lastPhase;
+	}
+	if(lastLevel !== undefined || lastLevel !== null){
 		currentLevel = lastLevel;
 	}
-	if (lastPlayerStatus) {
+	if(lastPlayerStatus){
 		playerStatus.remainHP = lastPlayerStatus.remainHP;
 		playerStatus.maxHP = lastPlayerStatus.maxHP;
 		playerStatus.money = lastPlayerStatus.money;
@@ -284,9 +275,9 @@ function continueInfo(){
 /* readyDeck：初期デッキとなるカードを配る
 /*******************************************************/
 function readyDeck(){
-	const Continued = getLocalStorage(keyContinueFlag);
+	const continued = getLocalStorage(keyContinueFlag);
 	const lastDeck = getLocalStorage(keyContinueDeck);
-	if(lastDeck !== null && Continued === continueFlag.inGame){
+	if(lastDeck !== null && continued === continueFlag.inGame){
 		// 続きからの場合
 		myDeck = lastDeck;
 	} else {
@@ -294,20 +285,21 @@ function readyDeck(){
 		myDeck = shuffleArray(myDeck);
 		setLocalStorage(keyContinueDeck, myDeck);
 	}
-	
+
 }
+
 /*******************************************************/
 /* setupHandCard：初期手札となる5枚のカードを引く
 /*******************************************************/
 function setupHandCard(){
-	const Continued = getLocalStorage(keyContinueFlag);
+	const continued = getLocalStorage(keyContinueFlag);
 	const lastHand = getLocalStorage(keyContinueHand);
-	if(lastHand !== null && Continued === continueFlag.inGame){
+	if(lastHand !== null && continued === continueFlag.inGame){
 		// 続きからの場合
 		myHand = lastHand;
 	} else {
 		drawCardQueue.splice(0, drawCardQueue.length);
-		const giftCards = giftDrawFromDeck()
+		const giftCards = giftDrawFromDeck();
 		giftCards.forEach((giftCard) => {
 			drawCardQueue.push(giftCard);
 		});
@@ -324,21 +316,21 @@ function setupHandCard(){
 function setupBtn(){
 	disabledEndBtn(false);
 	$('.deck-area').click((e) => {
-		if (myDeck.length <= 0) {
+		if(myDeck.length <= 0){
 			console.log('デッキがありません。');
 			return;
 		}
 		createDeckListDom();
 	});
 	$('.trash-area').click((e) => {
-		if (myTrash.length <= 0) {
+		if(myTrash.length <= 0){
 			console.log('捨て札がありません。');
 			return;
 		}
 		createTrashListDom();
 	});
 	$('.discard-area').click((e) => {
-		if (discard.length <= 0) {
+		if(discard.length <= 0){
 			console.log('廃棄札がありません。');
 			return;
 		}
@@ -428,14 +420,15 @@ function setupBtn(){
 /* プレイヤー処理関連
 /*************************************************************************************/
 /*******************************************************/
-/* changePhase: 各フェイズを変更する
+/* changePhase：changePhase: 各フェイズを変更する
 /*******************************************************/
 function changePhase(ph){
 	currentPhase = ph;
 	setLocalStorage(keyContinuePhase, currentPhase);
 }
+
 /*******************************************************/
-/* startPhase: 各フェイズを開始する
+/* startPhase：startPhase: 各フェイズを開始する
 /*******************************************************/
 function startPhase(ph = false){
 	if(ph){
@@ -448,7 +441,7 @@ function startPhase(ph = false){
 			disabledMyHand(false);
 			endAction();
 			checkEnemyDefeated(currentEnemies, playerStatus);
-			if (allDefeatedFlag){
+			if(allDefeatedFlag){
 				allEnemiesDefeated();
 			}
 			break;
@@ -458,7 +451,7 @@ function startPhase(ph = false){
 			break;
 		case phase.trash:
 		case phase.caitSea:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -476,7 +469,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.twoTrash:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -494,7 +487,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.threeTrash:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -512,7 +505,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.selectTrashAndDraw:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -530,7 +523,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.discard:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -548,7 +541,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.threeDiscard:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -566,7 +559,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.fiveDiscard:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -587,7 +580,7 @@ function startPhase(ph = false){
 		case phase.unshiftDeckAndZero:
 		case phase.pushDeckAndZero:
 		case phase.selectPushDeckAndZero:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -605,7 +598,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.upGrade:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -626,7 +619,7 @@ function startPhase(ph = false){
 		case phase.reproductionToHand:
 		case phase.twoReproductionToHand:
 		case phase.reproductionToNextTurn:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.action);
 				break;
@@ -645,7 +638,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.repair:
-			if (myHand.length <= 0) {
+			if(myHand.length <= 0){
 				console.log('手札がありません。');
 				startPhase(phase.enemy);
 				break;
@@ -657,7 +650,7 @@ function startPhase(ph = false){
 			openHandDecideArea();
 			break;
 		case phase.restore:
-			if (myTrash.length <= 0) {
+			if(myTrash.length <= 0){
 				console.log('捨て札がありません。');
 				startPhase(phase.action);
 				break;
@@ -678,7 +671,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.reuseToHand:
-			if (discard.length <= 0) {
+			if(discard.length <= 0){
 				console.log('廃棄札がありません。');
 				startPhase(phase.action);
 				break;
@@ -699,7 +692,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.sertchAttackToHand:
-			if (myDeck.length <= 0) {
+			if(myDeck.length <= 0){
 				console.log('デッキがありません。');
 				startPhase(phase.action);
 				break;
@@ -720,7 +713,7 @@ function startPhase(ph = false){
 			});
 			break;
 		case phase.sertchSkillToHand:
-			if (myDeck.length <= 0) {
+			if(myDeck.length <= 0){
 				console.log('デッキがありません。');
 				startPhase(phase.action);
 				break;
@@ -776,6 +769,7 @@ function startPhase(ph = false){
 			break;
 	}
 }
+
 /*******************************************************/
 /* startTurn：ターン開始処理を行う
 /*******************************************************/
@@ -811,22 +805,22 @@ async function startTurn(){
 	});
 	startPhase();
 }
+
 /*******************************************************/
 /* startTurnStatuses：ターン開始時のステータス処理を行う
 /*******************************************************/
 function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
-	
-	console.log(`endTurnStatuses`);
+
+	console.log('endTurnStatuses');
 	const animateQueue = [];
 	// ブロック処理関連
-	//「英雄の盾」がある場合はブロックを初期化しない
+	// 「英雄の盾」がある場合はブロックを初期化しない
 	const hero = playerInfo.statuses
 		.find((status) => status.id === buffStatus.hero.id);
 	const lightWall = playerInfo.statuses
 		.find((status) => status.id === buffStatus.lightWall.id);
-	const retentionBlock = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.retentionBlock.name);
-	if (!hero && !lightWall && !retentionBlock){
+	const retentionBlock = ownedArtifact('retentionBlock');
+	if(!hero && !lightWall && !retentionBlock){
 		// ブロックを解除する
 		playerInfo.block = 0;
 	} else if(retentionBlock){
@@ -839,39 +833,38 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 	// 「次ターンブロック」でブロックを得る
 	const nextTurnBlock = playerInfo.statuses
 		.find((status) => status.id === buffStatus.nextTurnBlock.id);
-	if (nextTurnBlock){
+	if(nextTurnBlock){
 		playerInfo.block += nextTurnBlock.amount;
 	}
 
 	// エネルギーを回復する
-	const AccumulationEnergy = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.AccumulationEnergy.name);
-	if(AccumulationEnergy){
-		//使用しなかったエナジーが蓄積されていく。
+	const accumulationEnergy = ownedArtifact('AccumulationEnergy');
+	if(accumulationEnergy){
+		// 使用しなかったエナジーが蓄積されていく。
 		playerInfo.remainEnergy += playerInfo.maxEnergy;
-	}else{
+	} else {
 		playerInfo.remainEnergy = playerInfo.maxEnergy;
 	}
 	// 「活性」で追加回復
 	const activity = playerInfo.statuses
 		.find((status) => status.id === buffStatus.activity.id);
-	if (activity){
+	if(activity){
 		playerInfo.remainEnergy += activity.amount;
 	}
 	// 「活性化」で追加回復
 	const energized = playerInfo.statuses
 		.find((status) => status.id === buffStatus.energized.id);
-	if (energized){
+	if(energized){
 		playerInfo.remainEnergy += energized.amount;
 	}
 
-	//「ダブルアタック」のターンカウントは独立している
+	// 「ダブルアタック」のターンカウントは独立している
 	const doubleDamage = playerInfo.statuses
 		.find((status) => status.id === buffStatus.doubleDamage.id);
-	if (doubleDamage){
+	if(doubleDamage){
 		doubleDamage.amount--;
 	}
-	//ターン開始時効果を発動する
+	// ターン開始時効果を発動する
 	playerInfo.statuses.forEach((status) => {
 		switch(status.id){
 			case buffStatus.invalidAttackUp.id://「攻UP無効」で攻撃力アップが減る
@@ -902,11 +895,11 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 					for(let i = 0; i < status.amount; i++){
 						animateQueue.push(commonCardList.Knife);
 					}
-				}else {
+				} else {
 					// 内部処理用
 					for(let i = 0; i < status.amount; i++){
 						pushHand(commonCardList.Knife);
-					}	
+					}
 				}
 				break;
 			case buffStatus.moon.id://「月の雫」の効果発動
@@ -915,37 +908,37 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 					moonQueue.splice(0, moonQueue.length).forEach((card) => {
 						animateQueue.push(card);
 					});
-				}else {
+				} else {
 					// 内部処理用
 					for(let i = 0; i < status.amount; i++){
-						let selectCard = shuffleArray(Object.values(commonCardList))
-							.filter((card) => 
+						const selectCard = shuffleArray(Object.values(commonCardList))
+							.filter((card) =>
 								card.rarity === rarity.uncommon ||
 								card.rarity === rarity.rare
 							).slice(0, 1)[0];
 						pushHand(selectCard);
 						console.log(selectCard);
 						moonQueue.push(selectCard);
-					}	
+					}
 				}
 				break;
 			case buffStatus.deathcannon.id://「砲撃」の効果発動
 				if(animateFlag){
 					const cannonCards = cannonQueue.splice(0, cannonQueue.length);
 					animatePlayDeckCard(cannonCards);
-				}else{
+				} else {
 					// 内部処理用
-					if (myDeck.length <= 0) {
+					if(myDeck.length <= 0){
 						// 捨て札をデッキに再構築する
 						reconfigureDeck();
 					}
 					// デッキからカードを引く
 					const card = shiftDeck();
-					if (card !== undefined){
+					if(card !== undefined){
 						playEffectCard(card, false);
 						cannonQueue.push(card);
-					}else{
-						console.log("shiftDeck undefined");
+					} else {
+						console.log('shiftDeck undefined');
 					}
 				}
 				break;
@@ -1051,34 +1044,25 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 		});
 	});
 
-	//保留したカードを手札に加える
+	// 保留したカードを手札に加える
 	if(animateFlag && holdCard.length > 0){
 		// アニメーション用
 		holdCard.splice(0, holdCard.length).forEach((card) => {
 			animateQueue.push(card);
-		});	
-	}else {
+		});
+	} else {
 		// 内部処理用
 		holdCard.forEach((card) => {
 			pushHand(card);
-		});	
+		});
 	}
-	//ターン開始時に手札に加えるアニメーション
+	// ターン開始時に手札に加えるアニメーション
 	if(animateFlag && animateQueue.length > 0){
 		animatePlayerAddHand(animateQueue);
 	}
 	// アーティファクトの効果を発動
 	if(!animateFlag){
-		myArtifacts.forEach((artifact) => {
-			if('turnFunc' in artifact){
-				if (artifact.turnFunc !== '') {
-					const storedFunc = globalThis[artifact.turnFunc];
-					if( typeof storedFunc === 'function'){
-						ret = storedFunc(artifact.amount);
-					} 
-				}
-			}
-		});
+		triggerArtifactEffects('turnFunc');
 	}
 	// カウントをリセットする
 	playerInfo.Count.trashCountPerTurn = 0;
@@ -1086,22 +1070,22 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 	playerInfo.Count.playAttackPerTurn = 0;
 	playerInfo.Count.playSkillPerTurn = 0;
 	playerInfo.Count.playPowerPerTurn = 0;
-	const clear = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.clear.name);
+	const clear = ownedArtifact('clear');
 	if(clear){
 		clear.amount.flag = true;
 	}
 }
+
 /*******************************************************/
 /* startTurnProcess：ターン開始時の処理を行う
 /*******************************************************/
 function startTurnProcess(){
-	console.log(`startTurnProcess`);
-	//ドロー処理
-	//「フルンティング」の効果発動
+	console.log('startTurnProcess');
+	// ドロー処理
+	// 「フルンティング」の効果発動
 	const hrunting = playerStatus.statuses
 		.find((status) => status.id === buffStatus.hrunting.id);
-	if (hrunting){
+	if(hrunting){
 		battleDamageHP(1, playerStatus);
 		drawCardFromDeck(hrunting.amount).forEach((drawCard) => {
 			drawCardQueue.push(drawCard);
@@ -1110,7 +1094,7 @@ function startTurnProcess(){
 	// 「ヘイスト」で追加2枚
 	const nextTurnDraw = playerStatus.statuses
 		.find((status) => status.id === buffStatus.nextTurnDraw.id);
-	if (nextTurnDraw){
+	if(nextTurnDraw){
 		drawCardFromDeck(nextTurnDraw.amount).forEach((drawCard) => {
 			drawCardQueue.push(drawCard);
 		});
@@ -1118,7 +1102,7 @@ function startTurnProcess(){
 	// 「ケット・シー」で追加1枚
 	const caitSea = playerStatus.statuses
 		.find((status) => status.id === buffStatus.caitSea.id);
-	if (caitSea){
+	if(caitSea){
 		drawCardFromDeck(caitSea.amount).forEach((drawCard) => {
 			drawCardQueue.push(drawCard);
 		});
@@ -1127,16 +1111,17 @@ function startTurnProcess(){
 	drawCardFromDeck(initialHandNum).forEach((drawCard) => {
 		drawCardQueue.push(drawCard);
 	});
-	//フェイズを決定
-	if (caitSea){
+	// フェイズを決定
+	if(caitSea){
 		changePhase(phase.caitSea);
-	}else{
+	} else {
 		changePhase(phase.action);
 	}
 	// ターンを進める
 	currentTurn++;
 
 }
+
 /*******************************************************/
 /* startAbility：敵やAFの開始時効果処理を行う
 /*******************************************************/
@@ -1151,16 +1136,16 @@ function startAbility(){
 		}
 	});
 	setLocalStorage(keyContinueStack, stackCards);
-	//エネミーの開始時効果発動
+	// エネミーの開始時効果発動
 	currentEnemies.forEach((enemy) => {
-		if (enemy.actionFirst !== '') {
+		if(enemy.actionFirst !== ''){
 			const storedFunc = globalThis[enemy.actionFirst];
-			if( typeof storedFunc === 'function'){
-				ret = storedFunc(enemy, playerStatus, true);
-			} 
+			if(typeof storedFunc === 'function'){
+				storedFunc(enemy, playerStatus, true);
+			}
 		}
 	});
-		
+
 }
 
 /*******************************************************/
@@ -1170,13 +1155,12 @@ function endTurn(){
 	// カードに触れれなくする
 	disabledMyHand(true);
 	// 手札を捨て札エリアに格納
-	const NoTrash = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.NoTrash.name);
-	if(!NoTrash){
+	const noTrash = ownedArtifact('NoTrash');
+	if(!noTrash){
 		deleteAllHand().forEach((card) => {
-			//一時的なコストは削除
-			if ('tmpCost' in card.amount){
-				delete card.amount.tmpCost
+			// 一時的なコストは削除
+			if('tmpCost' in card.amount){
+				delete card.amount.tmpCost;
 			}
 			if('ethereal' in card.amount && card.amount.ethereal){
 				// エセリアルは廃棄
@@ -1187,7 +1171,7 @@ function endTurn(){
 				animateHandToTrash(card);
 			}
 		});
-	
+
 		// トラッシュアニメーションが完了したら
 		$.when(
 			cardTrashPromise,
@@ -1202,16 +1186,7 @@ function endTurn(){
 		updateTrashDom();
 	}
 	// アーティファクトの効果を発動（turnEndFunc）
-	myArtifacts.forEach((artifact) => {
-		if('turnEndFunc' in artifact){
-			if (artifact.turnEndFunc !== '') {
-				const storedFunc = globalThis[artifact.turnEndFunc];
-				if( typeof storedFunc === 'function'){
-					ret = storedFunc(artifact.amount);
-				} 
-			}
-		}
-	});
+	triggerArtifactEffects('turnEndFunc');
 	// ターン終了時効果の発動
 	playerStatus.statuses.forEach((status) => {
 		switch(status.id){
@@ -1261,13 +1236,13 @@ function endTurn(){
 		// ブロックの初期化
 		const tears = enemy.currentStatus.status
 			.find((status) => status.id === buffStatus.tears.id);
-		if (!tears){
+		if(!tears){
 			enemy.currentStatus.block = 0;
 		}
 		// 「毒」の効果発動
 		const poison = enemy.currentStatus.status
 			.find((status) => status.id === buffStatus.poison.id);
-		if (poison){
+		if(poison){
 			enemy.currentStatus.remainHP -= poison.amount;
 			poison.amount--;
 		}
@@ -1279,32 +1254,33 @@ function endTurn(){
 	checkEnemyDefeated(currentEnemies, playerStatus);
 	updatePlayerStatusDom(playerStatus);
 	updateEnemyStatusDom(currentEnemies);
-	if (allDefeatedFlag){
+	if(allDefeatedFlag){
 		allEnemiesDefeated();
 	} else {
 		startEnemiesTurn();
 	}
 }
 
-
 /*******************************************************/
-/* drawDeckCard：デッキからカードをドローする
+/* drawCardFromDeck：追加ドローも含めて処理の深さを管理し、引いたカードを返す
 /*******************************************************/
-let drawDepth = 0;
 function drawCardFromDeck(count = 1){
 	// シャッフル時のアーティファクトが endAction を呼んでも、進行中のドローを優先する。
 	drawDepth++;
-	try {
+	try{
 		return drawCardsFromPile(count);
-	} finally {
+	} finally{
 		drawDepth--;
 	}
 }
 
+/*******************************************************/
+/* drawCardsFromPile：ドロー制限と手札上限を確認し、必要に応じて捨て札を山札に戻しながら引く
+/*******************************************************/
 function drawCardsFromPile(count){
 	let drawCount = count;
 	const drawCards = [];
-	if(	playerStatus.statuses
+	if(playerStatus.statuses
 		.find((status) => status.id === buffStatus.noDraw.id)
 	){
 		console.log('デバフによって引けません');
@@ -1315,21 +1291,21 @@ function drawCardsFromPile(count){
 	}
 	console.log(`draw: ${drawCount}`);
 	for(let i = 0; i < drawCount; i++){
-		if (myDeck.length <= 0) {
+		if(myDeck.length <= 0){
 			// 捨て札をデッキに再構築する
 			reconfigureDeck();
 		}
 		// デッキから手札へカードを引く
 		const card = shiftDeck();
-		if (card !== undefined){
+		if(card !== undefined){
 			pushHand(card);
 			drawCards.push(card);
 			if('drawFanc' in card.amount){
-				if (card.amount.drawFanc !== '') {
+				if(card.amount.drawFanc !== ''){
 					const storedFunc = globalThis[card.amount.drawFanc];
-					if( typeof storedFunc === 'function'){
-						ret = storedFunc(card);
-					} 
+					if(typeof storedFunc === 'function'){
+						storedFunc(card);
+					}
 				}
 			}
 			if(card.type === type.abnormal){
@@ -1349,8 +1325,8 @@ function drawCardsFromPile(count){
 					});
 				}
 			}
-		}else{
-			console.log("shiftDeck undefined");
+		} else {
+			console.log('shiftDeck undefined');
 			break;
 		}
 	}
@@ -1359,13 +1335,14 @@ function drawCardsFromPile(count){
 	setLocalStorage(keyContinueHand, myHand);
 	return drawCards;
 }
+
 /*******************************************************/
 /* giftDrawFromDeck：「天賦」のカードを引く
 /*******************************************************/
 function giftDrawFromDeck(){
 	const returnCard = [];
 	const giftCardIndex = myDeck.reduce((acc, current, index) => {
-		if ('gift' in current.amount && current.amount.gift) {
+		if('gift' in current.amount && current.amount.gift){
 			acc.push(index);
 		}
 		return acc;
@@ -1380,6 +1357,7 @@ function giftDrawFromDeck(){
 	console.log(`天賦：${giftCardIndex.length}枚`);
 	return returnCard;
 }
+
 /*******************************************************/
 /* reconfigureDeck：捨て札のカードをデッキに再構成する
 /*******************************************************/
@@ -1388,188 +1366,143 @@ function reconfigureDeck(){
 	deleteAllTrash().forEach((card) => {
 		pushDeck(card);
 	});
-	//デッキをシャッフル
+	// デッキをシャッフル
 	myDeck = shuffleArray(myDeck);
 	// アーティファクトの効果を発動
-	myArtifacts.forEach((artifact) => {
-		if('shuffleFunc' in artifact){
-			if (artifact.shuffleFunc !== '') {
-				const storedFunc = globalThis[artifact.shuffleFunc];
-				if( typeof storedFunc === 'function'){
-					ret = storedFunc(artifact.amount);
-				} 
-			}
-		}
-	});
+	triggerArtifactEffects('shuffleFunc');
 	setLocalStorage(keyContinueDeck, myDeck);
 	setLocalStorage(keyContinueTrash, myTrash);
 }
+
 /*******************************************************/
 /* playEffectCard：カードをプレイする
 /*******************************************************/
 function playEffectCard(card, useCost = true){
-	
-	//コスト消費
+
+	// コスト消費
 	if(useCost){
-		if (card.amount.cost === 'X'){
+		if(card.amount.cost === 'X'){
 			// コストXのカードの場合
 			card.amount.variable = playerStatus.remainEnergy;
-			const XPlus = myArtifacts.find((artifact) => 
-				artifact.name === normalArtifact.XPlus.name);
-			if(XPlus){
+			const xPlus = ownedArtifact('XPlus');
+			if(xPlus){
 				card.amount.variable += 2;
 			}
 			playerStatus.remainEnergy = 0;
 			updateEnergyDom();
-		} else if ('changedCost' in card.amount && playerStatus.remainEnergy >= card.amount.changedCost) {
-			//仮コスト（戦闘終了時まで）
+		} else if('changedCost' in card.amount && playerStatus.remainEnergy >= card.amount.changedCost){
+			// 仮コスト（戦闘終了時まで）
 			playerStatus.remainEnergy -= card.amount.changedCost;
 			updateEnergyDom();
-		} else if ('untilPlayCost' in card.amount && playerStatus.remainEnergy >= card.amount.untilPlayCost) {
-			//仮コスト（プレイするまで）
+		} else if('untilPlayCost' in card.amount && playerStatus.remainEnergy >= card.amount.untilPlayCost){
+			// 仮コスト（プレイするまで）
 			playerStatus.remainEnergy -= card.amount.untilPlayCost;
 			updateEnergyDom();
 			delete card.amount.untilPlayCost;
-		} else if ('tmpCost' in card.amount && playerStatus.remainEnergy >= card.amount.tmpCost) {
-			//仮コスト（このターンまで）
+		} else if('tmpCost' in card.amount && playerStatus.remainEnergy >= card.amount.tmpCost){
+			// 仮コスト（このターンまで）
 			playerStatus.remainEnergy -= card.amount.tmpCost;
 			updateEnergyDom();
 			delete card.amount.tmpCost;
-		} else if (playerStatus.remainEnergy >= card.amount.cost) {
-			//コスト消費
+		} else if(playerStatus.remainEnergy >= card.amount.cost){
+			// コスト消費
 			playerStatus.remainEnergy -= card.amount.cost;
 			updateEnergyDom();
 		} else {
-			alert("エネルギーが足りません");
+			alert('エネルギーが足りません');
 			deleteAllTemporaryArea();
 			setLocalStorage(keyContinueTemporary, tmpArea);
 			return false;
 		}
 	} else {
-		if (card.amount.cost === 'X'){
+		if(card.amount.cost === 'X'){
 			card.amount.variable = playerStatus.remainEnergy;
 		}
 	}
 	// アーティファクトの効果を発動
-	myArtifacts.forEach((artifact) => {
-		if('playFunc' in artifact){
-			if (artifact.playFunc !== '') {
-				const storedFunc = globalThis[artifact.playFunc];
-				if( typeof storedFunc === 'function'){
-					ret = storedFunc(artifact.amount);
-				}
-			}
-		}
-	});
-	//カードを1枚プレイするたび、敵全体に{X}ダメージを与える。
-	const Parazonium = playerStatus.statuses
+	triggerArtifactEffects('playFunc');
+	// カードを1枚プレイするたび、敵全体に{X}ダメージを与える。
+	const parazonium = playerStatus.statuses
 		.find((status) => status.id === buffStatus.Parazonium.id);
-	if (Parazonium){
-		actionAllAttackSimple(Parazonium.amount, false);
+	if(parazonium){
+		actionAllAttackSimple(parazonium.amount, false);
 	}
-	//このターンにカードを5枚プレイするたび、敵全体に{X}ダメージを与える。
+	// このターンにカードを5枚プレイするたび、敵全体に{X}ダメージを与える。
 	const cosmic = playerStatus.statuses
 		.find((status) => status.id === buffStatus.cosmic.id);
-	if (cosmic && playCardPerTurn%5 === 0){
+	if(cosmic && playCardPerTurn % 5 === 0){
 		actionAllAttackSimple(cosmic.amount, false);
 	}
-	//カードを1枚プレイするたび、{X}ブロックを得る。
+	// カードを1枚プレイするたび、{X}ブロックを得る。
 	const lamentation = playerStatus.statuses
 		.find((status) => status.id === buffStatus.lamentation.id);
-	if (lamentation && lamentation.amount > 0){
+	if(lamentation && lamentation.amount > 0){
 		actionBlock(lamentation.amount, otherPaly);
 	}
 
 	// アタックカードプレイの場合
 	if(card.type === type.attack){
-		//アタックカードのカウント
+		// アタックカードのカウント
 		playerStatus.Count.playAttackPerTurn++;
-		//「アタック」をプレイするたび{X}ブロックを得る。1ターン有効。
+		// 「アタック」をプレイするたび{X}ブロックを得る。1ターン有効。
 		const wind = playerStatus.statuses
 			.find((status) => status.id === buffStatus.wind.id);
-		if (wind){
+		if(wind){
 			actionBlock(wind.amount, otherPaly);
 		}
-		//次の{X}枚の「アタック」を2回プレイする。1ターン有効。
+		// 次の{X}枚の「アタック」を2回プレイする。1ターン有効。
 		const attackCombo = playerStatus.statuses
 			.find((status) => status.id === buffStatus.attackCombo.id);
-		if (attackCombo && attackCombo.amount > 0){
+		if(attackCombo && attackCombo.amount > 0){
 			pushStackCards({
 				func: card.func,
 				amount: card.amount,
 			});
-			//カードプレイのカウント
+			// カードプレイのカウント
 			playerStatus.Count.playCardPerTurn++;
 			attackCombo.amount--;
 		}
 		// アーティファクトの効果を発動
-		myArtifacts.forEach((artifact) => {
-			if('attackFunc' in artifact){
-				if (artifact.attackFunc !== '') {
-					const storedFunc = globalThis[artifact.attackFunc];
-					if( typeof storedFunc === 'function'){
-						ret = storedFunc(artifact.amount);
-					} 
-				}
-			}
-		});
+		triggerArtifactEffects('attackFunc');
 	}
 	// スキルカードプレイの場合
 	if(card.type === type.skill){
-		//スキルカードのカウント
+		// スキルカードのカウント
 		playerStatus.Count.playSkillPerTurn++;
-		//次の{X}枚の「スキル」を2回プレイする。1ターン有効。
+		// 次の{X}枚の「スキル」を2回プレイする。1ターン有効。
 		const skillCombo = playerStatus.statuses
 			.find((status) => status.id === buffStatus.skillCombo.id);
-		if (skillCombo && skillCombo.amount > 0 && card.type === type.skill){
+		if(skillCombo && skillCombo.amount > 0 && card.type === type.skill){
 			pushStackCards({
 				func: card.func,
 				amount: card.amount,
 			});
-			//カードプレイのカウント
+			// カードプレイのカウント
 			playerStatus.Count.playCardPerTurn++;
 			skillCombo.amount--;
 		}
 		// アーティファクトの効果を発動
-		myArtifacts.forEach((artifact) => {
-			if('skillFunc' in artifact){
-				if (artifact.skillFunc !== '') {
-					const storedFunc = globalThis[artifact.skillFunc];
-					if( typeof storedFunc === 'function'){
-						ret = storedFunc(artifact.amount);
-					} 
-				}
-			}
-		});
+		triggerArtifactEffects('skillFunc');
 	}
 	// パワーカードプレイの場合
 	if(card.type === type.power){
-		//スキルカードのカウント
+		// パワーカードのカウント
 		playerStatus.Count.playPowerPerTurn++;
 		// アーティファクトの効果を発動
-		myArtifacts.forEach((artifact) => {
-			if('powerFunc' in artifact){
-				if (artifact.powerFunc !== '') {
-					const storedFunc = globalThis[artifact.powerFunc];
-					if( typeof storedFunc === 'function'){
-						ret = storedFunc(artifact.amount);
-					} 
-				}
-			}
-		});
+		triggerArtifactEffects('powerFunc');
 	}
 	currentEnemies.forEach((enemy) => {
-		//「窒息」効果
+		// 「窒息」効果
 		const suffocation = enemy.currentStatus.status
 			.find((status) => status.id === buffStatus.suffocation.id);
-		if (suffocation){
-			//ブロック無視
+		if(suffocation){
+			// ブロック無視
 			enemy.currentStatus.remainHP -= suffocation.amount;
 		}
-		//「激怒」効果
+		// 「激怒」効果
 		const strategy = enemy.currentStatus.status
 			.find((status) => status.id === buffStatus.strategy.id);
-		if (strategy && card.type === type.skill){
+		if(strategy && card.type === type.skill){
 			enemyActionStatusBuf(enemy, true, buffStatus.attackUp, strategy.amount);
 		}
 	});
@@ -1577,13 +1510,12 @@ function playEffectCard(card, useCost = true){
 		return status.amount > 0;
 	});
 
-	
 	// 手札表示の更新
 	pushStackCards({
 		func: card.func,
 		amount: card.amount,
 	});
-	//カードプレイのカウント
+	// カードプレイのカウント
 	playerStatus.Count.playCardPerTurn++;
 	pushPlayArea(card);
 	setLocalStorage(keyContinueHand, myHand);
@@ -1591,16 +1523,21 @@ function playEffectCard(card, useCost = true){
 	setLocalStorage(keyContinuePlayerStatus, playerStatus);
 	setLocalStorage(keyContinueArtifact, myArtifacts);
 }
+
 /*******************************************************/
-/* 陰陽の証：手札が空のときに1枚引く
+/* drawIfEmptyHand：陰陽の証で手札が空のときに1枚引く
 /*******************************************************/
 function drawIfEmptyHand(){
 	// 選択中・敵ターン・勝利後には補充しない。最後の使用札も捨て札へ移動してから判定する。
 	if(drawDepth || currentPhase !== phase.action || myHand.length || !ownedArtifact('noCardDraw') ||
 		!currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0) ||
-		(!myDeck.length && !myTrash.length)) return;
+		(!myDeck.length && !myTrash.length)){
+		return;
+	}
 	const drawn = drawCardFromDeck(1);
-	if(!drawn.length) return;
+	if(!drawn.length){
+		return;
+	}
 	drawn.forEach(card => animateDrawDeck(card));
 	setLocalStorage(keyContinueTrash, myTrash);
 	updateDeckDom();
@@ -1608,30 +1545,33 @@ function drawIfEmptyHand(){
 	$.when(cardDrawPromise).done(updateHandDom);
 }
 
+/*******************************************************/
+/* endAction：待機中のカード効果を順に処理し、使用済みカードの移動と戦闘状態の更新を行う
+/*******************************************************/
 function endAction(){
-	console.log(`endAction`);
+	console.log('endAction');
 	let ret = false;
-	if ( stackCards.length === 0 ){
+	if(stackCards.length === 0){
+		// すべての効果を解決した後にだけ、使用したカードの移動先を決める。
 		const playCards = deleteAllPlayArea();
 		setLocalStorage(keyContinuePlayArea, playArea);
 		playCards.forEach((playCard) => {
 			if(playCard.type === type.power){
 				// パワーは使用するとその戦闘中デッキから取り除かれる。この処理は廃棄ではない。
 				console.log(`「${playCard.name}」は取り除かれた。`);
-			}else if(
+			} else if(
 				('tmpDiscard' in playCard.amount && playCard.amount.tmpDiscard) ||
 				('discard' in playCard.amount && playCard.amount.discard)
 			){
 				if('tmpDiscard' in playCard.amount){
 					delete playCard.amount.tmpDiscard;
 				}
-				const probabilityTrash = myArtifacts.find((artifact) => 
-					artifact.name === normalArtifact.probabilityTrash.name);
+				const probabilityTrash = ownedArtifact('probabilityTrash');
 				if(probabilityTrash && probability(50)){
 					pushTrash(playCard);
 					setLocalStorage(keyContinueTrash, myTrash);
 					updateTrashDom();
-				}else{
+				} else {
 					discardCardProcess(playCard);
 					setLocalStorage(keyContinueDiscard, discard);
 					updateDiscardDom();
@@ -1647,19 +1587,19 @@ function endAction(){
 	}
 	// 攻撃を内部的に行う
 	const cardInfo = shiftStackCards();
-	if (cardInfo !== undefined) {
+	if(cardInfo !== undefined){
+		// 連鎖した効果は登録順に取り出す。選択待ちの効果はフェイズの再開後に続きを処理する。
 		const storedFunc = globalThis[cardInfo.func];
-		if( typeof storedFunc === 'function'){
+		if(typeof storedFunc === 'function'){
 			ret = storedFunc(cardInfo.amount);
-		} 
+		}
 	}
 	// 同じターン内で「パワー」「アタック」「スキル」を1枚ずつプレイした時、
 	// 自分にかかっているすべてのデバフを取り除く。
-	const clear = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.clear.name);
-	if( clear && clear.amount.count &&
-		playerStatus.Count.playAttackPerTurn >= 1 && 
-		playerStatus.Count.playSkillPerTurn >= 1 && 
+	const clear = ownedArtifact('clear');
+	if(clear && clear.amount.count &&
+		playerStatus.Count.playAttackPerTurn >= 1 &&
+		playerStatus.Count.playSkillPerTurn >= 1 &&
 		playerStatus.Count.playPowerPerTurn >= 1
 	){
 		clear.amount.flag = false;
@@ -1685,7 +1625,7 @@ function endAction(){
 	// ステータス部分だけ更新する
 	updatePlayerStatusDom(playerStatus);
 	updateEnemyStatusDom(currentEnemies);
-	//アーティファクトのカウント更新
+	// アーティファクトのカウント更新
 	updateArtifactDom();
 	// 攻撃アニメーションの完了を待ち、DOM更新する
 	$.when(
@@ -1713,8 +1653,8 @@ function endAction(){
 		updateDiscardDom();
 	});
 	updateEnergyDom();
-	
-	if (allDefeatedFlag){
+
+	if(allDefeatedFlag){
 		console.log('全滅');
 		$.when(
 			enemyDefeatedPromise
@@ -1725,36 +1665,36 @@ function endAction(){
 	}
 	return ret;
 }
+
 /*******************************************************/
 /* clickHandProcess：手札クリック時の処理
 /*******************************************************/
 function clickHandProcess(handCardDiv, hand){
 	const index = findIndexTemporaryArea('id', hand.id);
-	switch(currentPhase) {
+	switch(currentPhase){
 		case phase.action:
-			//「凍結」の効果
+			// 「凍結」の効果
 			const frozen = playerStatus.statuses
 				.find((status) => status.id === buffStatus.frozen.id);
 			if(frozen && hand.type === type.attack){
 				alert('デバフによりアタックが使えません');
 				break;
 			}
-			//発動条件
-			if ('conditions' in hand.amount && hand.amount.conditions !== '') {
+			// 発動条件
+			if('conditions' in hand.amount && hand.amount.conditions !== ''){
 				const conditionsFunc = globalThis[hand.amount.conditions];
-				if( typeof conditionsFunc === 'function'){
+				if(typeof conditionsFunc === 'function'){
 					if(!conditionsFunc()){
-						alert("発動条件を満たしていません。");
+						alert('発動条件を満たしていません。');
 						break;
-					}else{
+					} else {
 						console.log('発動可能');
 					}
-				} 
+				}
 			}
-			const energySixPlay = myArtifacts.find((artifact) => 
-				artifact.name === normalArtifact.energySixPlay.name);
+			const energySixPlay = ownedArtifact('energySixPlay');
 			if(energySixPlay && playerStatus.Count.playCardPerTurn >= 6){
-				alert("これ以上カードをプレイできません。");
+				alert('これ以上カードをプレイできません。');
 				break;
 			}
 			const handIndex = findIndexHand('id', hand.id);
@@ -1771,164 +1711,164 @@ function clickHandProcess(handCardDiv, hand){
 		case phase.unshiftDeckAndZero:
 		case phase.pushDeckAndZero:
 		case phase.reproductionToNextTurn:
-			//手札を1枚選択
-			if (index === -1) {
-				if (tmpArea.length < 1){
+			// 手札を1枚選択
+			if(index === -1){
+				if(tmpArea.length < 1){
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				} else {
 					const cancelCard = shiftTemporaryArea();
-					$(`#hand-card${cancelCard.id}`).removeClass("select");
+					$(`#hand-card${cancelCard.id}`).removeClass('select');
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				}
 			} else {
 				spliceTemporaryArea(index);
-				handCardDiv.removeClass("select");
+				handCardDiv.removeClass('select');
 			}
 			break;
 		case phase.twoTrash:
-			//手札を2枚選択
-			if (index === -1) {
-				if (tmpArea.length < 2){
+			// 手札を2枚選択
+			if(index === -1){
+				if(tmpArea.length < 2){
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				} else {
 					const cancelCard = shiftTemporaryArea();
-					$(`#hand-card${cancelCard.id}`).removeClass("select");
+					$(`#hand-card${cancelCard.id}`).removeClass('select');
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				}
 			} else {
 				spliceTemporaryArea(index);
-				handCardDiv.removeClass("select");
+				handCardDiv.removeClass('select');
 			}
 			break;
 		case phase.threeTrash:
 		case phase.threeDiscard:
-			//手札を3枚選択
-			if (index === -1) {
-				if (tmpArea.length < 3){
+			// 手札を3枚選択
+			if(index === -1){
+				if(tmpArea.length < 3){
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				} else {
 					const cancelCard = shiftTemporaryArea();
-					$(`#hand-card${cancelCard.id}`).removeClass("select");
+					$(`#hand-card${cancelCard.id}`).removeClass('select');
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				}
 			} else {
 				spliceTemporaryArea(index);
-				handCardDiv.removeClass("select");
+				handCardDiv.removeClass('select');
 			}
 			break;
 		case phase.fiveDiscard:
-			//手札を5枚選択
-			if (index === -1) {
-				if (tmpArea.length < 5){
+			// 手札を5枚選択
+			if(index === -1){
+				if(tmpArea.length < 5){
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				} else {
 					const cancelCard = shiftTemporaryArea();
-					$(`#hand-card${cancelCard.id}`).removeClass("select");
+					$(`#hand-card${cancelCard.id}`).removeClass('select');
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				}
 			} else {
 				spliceTemporaryArea(index);
-				handCardDiv.removeClass("select");
+				handCardDiv.removeClass('select');
 			}
 			break;
 		case phase.selectPushDeckAndZero:
 		case phase.selectTrashAndDraw:
-			//手札を好きな枚数選択
-			if (index === -1) {
+			// 手札を好きな枚数選択
+			if(index === -1){
 				pushTemporaryArea(hand);
-				handCardDiv.addClass("select");
+				handCardDiv.addClass('select');
 			} else {
 				spliceTemporaryArea(index);
-				handCardDiv.removeClass("select");
+				handCardDiv.removeClass('select');
 			}
 			break;
 		case phase.upGrade:
-			//手札を1枚選択（アップグレード可能なカード限定）
-			if (index === -1) {
+			// 手札を1枚選択（アップグレード可能なカード限定）
+			if(index === -1){
 				if('key' in hand && hand.key !== undefined){
-					if (tmpArea.length < 1){
+					if(tmpArea.length < 1){
 						pushTemporaryArea(hand);
-						handCardDiv.addClass("select");
+						handCardDiv.addClass('select');
 						selectEnhanceCardDom(hand);
 					} else {
 						const cancelCard = shiftTemporaryArea();
-						$(`#hand-card${cancelCard.id}`).removeClass("select");
+						$(`#hand-card${cancelCard.id}`).removeClass('select');
 						pushTemporaryArea(hand);
-						handCardDiv.addClass("select");
+						handCardDiv.addClass('select');
 						selectEnhanceCardDom(hand);
 					}
 				}
 			} else {
 				spliceTemporaryArea(index);
-				handCardDiv.removeClass("select");
+				handCardDiv.removeClass('select');
 			}
 			break;
 		case phase.reproductionToHand:
 		case phase.twoReproductionToHand:
-			//手札を1枚選択（アタック・パワー限定）
+			// 手札を1枚選択（アタック・パワー限定）
 			if(hand.type === type.attack || hand.type === type.power){
-				if (index === -1) {
-					if (tmpArea.length < 1){
+				if(index === -1){
+					if(tmpArea.length < 1){
 						pushTemporaryArea(hand);
-						handCardDiv.addClass("select");
+						handCardDiv.addClass('select');
 					} else {
 						const cancelCard = shiftTemporaryArea();
-						$(`#hand-card${cancelCard.id}`).removeClass("select");
+						$(`#hand-card${cancelCard.id}`).removeClass('select');
 						pushTemporaryArea(hand);
-						handCardDiv.addClass("select");
+						handCardDiv.addClass('select');
 					}
 				} else {
 					spliceTemporaryArea(index);
-					handCardDiv.removeClass("select");
+					handCardDiv.removeClass('select');
 				}
 			} else {
-				alert('「アタック」か「パワー」しか選択できません。')
+				alert('「アタック」か「パワー」しか選択できません。');
 			}
 			break;
 		case phase.repair:
-			//手札をX枚選択
+			// 手札をX枚選択
 			const repair = playerStatus.statuses
 				.find((status) => status.id === buffStatus.repair.id);
-			if (index === -1 && repair) {
-				if (tmpArea.length < repair.amount){
+			if(index === -1 && repair){
+				if(tmpArea.length < repair.amount){
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				} else {
 					const cancelCard = shiftTemporaryArea();
-					$(`#hand-card${cancelCard.id}`).removeClass("select");
+					$(`#hand-card${cancelCard.id}`).removeClass('select');
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				}
 			} else {
 				spliceTemporaryArea(index);
-				handCardDiv.removeClass("select");
+				handCardDiv.removeClass('select');
 			}
 			break;
 		case phase.caitSea:
-			//手札をX枚選択
+			// 手札をX枚選択
 			const caitSea = playerStatus.statuses
 				.find((status) => status.id === buffStatus.caitSea.id);
-			if (index === -1 && caitSea) {
-				if (tmpArea.length < caitSea.amount){
+			if(index === -1 && caitSea){
+				if(tmpArea.length < caitSea.amount){
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				} else {
 					const cancelCard = shiftTemporaryArea();
-					$(`#hand-card${cancelCard.id}`).removeClass("select");
+					$(`#hand-card${cancelCard.id}`).removeClass('select');
 					pushTemporaryArea(hand);
-					handCardDiv.addClass("select");
+					handCardDiv.addClass('select');
 				}
 			} else {
 				spliceTemporaryArea(index);
-				handCardDiv.removeClass("select");
+				handCardDiv.removeClass('select');
 			}
 			break;
 
@@ -1937,26 +1877,27 @@ function clickHandProcess(handCardDiv, hand){
 	}
 	return true;
 }
+
 /*******************************************************/
 /* clickTrashCardProcess：捨て札クリック時の処理
 /*******************************************************/
 function clickTrashCardProcess(trashCardDiv, card){
 	const trashIndex = findIndexTemporaryArea('id', card.id);
-	switch(currentPhase) {
+	switch(currentPhase){
 		case phase.restore:
-			if (trashIndex === -1) {
-				if (tmpArea.length < 1){
+			if(trashIndex === -1){
+				if(tmpArea.length < 1){
 					pushTemporaryArea(card);
-					trashCardDiv.addClass("select");
+					trashCardDiv.addClass('select');
 				} else {
 					spliceTemporaryArea(trashIndex);
-					$('.show-card').removeClass("select");
+					$('.show-card').removeClass('select');
 					pushTemporaryArea(card);
-					trashCardDiv.addClass("select");
+					trashCardDiv.addClass('select');
 				}
 			} else {
 				spliceTemporaryArea(trashIndex);
-				trashCardDiv.removeClass("select");
+				trashCardDiv.removeClass('select');
 			}
 			console.log(tmpArea);
 			break;
@@ -1965,26 +1906,27 @@ function clickTrashCardProcess(trashCardDiv, card){
 	}
 	return true;
 }
+
 /*******************************************************/
 /* clickDiscardCardProcess：廃棄札クリック時の処理
 /*******************************************************/
 function clickDiscardCardProcess(trashCardDiv, card){
 	const discardIndex = findIndexTemporaryArea('id', card.id);
-	switch(currentPhase) {
+	switch(currentPhase){
 		case phase.reuseToHand:
-			if (discardIndex === -1) {
-				if (tmpArea.length < 1){
+			if(discardIndex === -1){
+				if(tmpArea.length < 1){
 					pushTemporaryArea(card);
-					trashCardDiv.addClass("select");
+					trashCardDiv.addClass('select');
 				} else {
 					spliceTemporaryArea(discardIndex);
-					$('.show-card').removeClass("select");
+					$('.show-card').removeClass('select');
 					pushTemporaryArea(card);
-					trashCardDiv.addClass("select");
+					trashCardDiv.addClass('select');
 				}
 			} else {
 				spliceTemporaryArea(discardIndex);
-				trashCardDiv.removeClass("select");
+				trashCardDiv.removeClass('select');
 			}
 			console.log(tmpArea);
 			break;
@@ -1993,54 +1935,56 @@ function clickDiscardCardProcess(trashCardDiv, card){
 	}
 	return true;
 }
+
 /*******************************************************/
 /* clickDeckCardProcess：デッキクリック時の処理
 /*******************************************************/
 function clickDeckCardProcess(deckCardDiv, card){
 	const discardIndex = findIndexTemporaryArea('id', card.id);
-	switch(currentPhase) {
+	switch(currentPhase){
 		case phase.sertchAttackToHand:
 			if(card.type === type.attack){
-				if (discardIndex === -1) {
-					if (tmpArea.length < 1){
+				if(discardIndex === -1){
+					if(tmpArea.length < 1){
 						pushTemporaryArea(card);
-						deckCardDiv.addClass("select");
+						deckCardDiv.addClass('select');
 					} else {
 						const cancelCard = shiftTemporaryArea();
-						$(`#deck-card${cancelCard.id}`).removeClass("select");
+						$(`#deck-card${cancelCard.id}`).removeClass('select');
 						pushTemporaryArea(card);
-						deckCardDiv.addClass("select");
+						deckCardDiv.addClass('select');
 					}
 				} else {
 					spliceTemporaryArea(discardIndex);
-					deckCardDiv.removeClass("select");
+					deckCardDiv.removeClass('select');
 				}
 			}
 			break;
 		case phase.sertchSkillToHand:
 			if(card.type === type.skill){
-				if (discardIndex === -1) {
-					if (tmpArea.length < 1){
+				if(discardIndex === -1){
+					if(tmpArea.length < 1){
 						pushTemporaryArea(card);
-						deckCardDiv.addClass("select");
+						deckCardDiv.addClass('select');
 					} else {
 						spliceTemporaryArea(discardIndex);
-						$('.show-card').removeClass("select");
+						$('.show-card').removeClass('select');
 						pushTemporaryArea(card);
-						deckCardDiv.addClass("select");
+						deckCardDiv.addClass('select');
 					}
 				} else {
 					spliceTemporaryArea(discardIndex);
-					deckCardDiv.removeClass("select");
+					deckCardDiv.removeClass('select');
 				}
 			}
-			
+
 			break;
 		default:
 			break;
 	}
 	return true;
 }
+
 /*************************************************************************************/
 /* エネミー関連
 /*************************************************************************************/
@@ -2049,19 +1993,19 @@ function clickDeckCardProcess(deckCardDiv, card){
 /*******************************************************/
 function setupEnemy(){
 	const mt = new MersenneTwister();
-	const Continued = getLocalStorage(keyContinueFlag);
+	const continued = getLocalStorage(keyContinueFlag);
 	const lastEnemyGroup = getLocalStorage(keyContinueEnemy);
-	if (lastEnemyGroup && Continued === continueFlag.inGame) {
+	if(lastEnemyGroup && continued === continueFlag.inGame){
 		currentEnemies = lastEnemyGroup;
 	} else {
-		switch(currentLevel) {
+		switch(currentLevel){
 			case stageLevel.normal:
 				if(battleCount < 3){
 					// 弱プール
 					const totalWeight = easyEnemiesPool.reduce((sum, item) => sum + item.weight, 0);
 					let enemyGroupWeight = mt.nextInt(0, totalWeight);
-					for (const enemy of Object.values(easyEnemiesPool)) {
-						if (enemyGroupWeight < enemy.weight) {
+					for(const enemy of Object.values(easyEnemiesPool)){
+						if(enemyGroupWeight < enemy.weight){
 							const enemiesOrganization = enemy.enemiesFunc();
 							console.log(enemiesOrganization);
 							currentEnemies = deepCopyEnemies(enemiesOrganization);
@@ -2073,8 +2017,8 @@ function setupEnemy(){
 					// 強プール
 					const totalWeight = strongEnemiesPool.reduce((sum, item) => sum + item.weight, 0);
 					let enemyGroupWeight = mt.nextInt(0, totalWeight);
-					for (const enemy of Object.values(strongEnemiesPool)) {
-						if (enemyGroupWeight < enemy.weight) {
+					for(const enemy of Object.values(strongEnemiesPool)){
+						if(enemyGroupWeight < enemy.weight){
 							const enemiesOrganization = enemy.enemiesFunc();
 							currentEnemies = deepCopyEnemies(enemiesOrganization);
 							break;
@@ -2083,7 +2027,7 @@ function setupEnemy(){
 					}
 				}
 				currentEnemies.forEach((enemy, i) => {
-					const randomHP = mt.nextInt(enemy.minHP, enemy.maxHP+1);
+					const randomHP = mt.nextInt(enemy.minHP, enemy.maxHP + 1);
 					enemy.currentStatus.maxHP = randomHP;
 					enemy.currentStatus.remainHP = randomHP;
 					enemy.currentStatus.divId = `enemy${i}`;
@@ -2092,8 +2036,8 @@ function setupEnemy(){
 			case stageLevel.special:
 				const totalWeight = eliteEnemiesPool.reduce((sum, item) => sum + item.weight, 0);
 				let enemyGroupWeight = mt.nextInt(0, totalWeight);
-				for (const enemy of Object.values(eliteEnemiesPool)) {
-					if (enemyGroupWeight < enemy.weight) {
+				for(const enemy of Object.values(eliteEnemiesPool)){
+					if(enemyGroupWeight < enemy.weight){
 						const enemiesOrganization = enemy.enemiesFunc();
 						currentEnemies = deepCopyEnemies(enemiesOrganization);
 						break;
@@ -2101,14 +2045,13 @@ function setupEnemy(){
 					enemyGroupWeight -= enemy.weight;
 				}
 				currentEnemies.forEach((enemy, i) => {
-					const randomHP = mt.nextInt(enemy.minHP, enemy.maxHP+1);
-					const eliteHpDown = myArtifacts.find((artifact) => 
-						artifact.name === normalArtifact.eliteHpDown.name);
+					const randomHP = mt.nextInt(enemy.minHP, enemy.maxHP + 1);
+					const eliteHpDown = ownedArtifact('eliteHpDown');
 					if(eliteHpDown){
 						const nerfHP = Math.floor(randomHP * 0.75);
 						enemy.currentStatus.maxHP = nerfHP;
 						enemy.currentStatus.remainHP = nerfHP;
-					}else{
+					} else {
 						enemy.currentStatus.maxHP = randomHP;
 						enemy.currentStatus.remainHP = randomHP;
 					}
@@ -2122,7 +2065,7 @@ function setupEnemy(){
 				const enemiesOrganization = testEnemies[0].enemiesFunc();
 				currentEnemies = deepCopyEnemies(enemiesOrganization);
 				currentEnemies.forEach((enemy, i) => {
-					const randomHP = mt.nextInt(enemy.minHP, enemy.maxHP+1);
+					const randomHP = mt.nextInt(enemy.minHP, enemy.maxHP + 1);
 					enemy.currentStatus.maxHP = randomHP;
 					enemy.currentStatus.remainHP = randomHP;
 					enemy.currentStatus.divId = `enemy${i}`;
@@ -2137,23 +2080,25 @@ function setupEnemy(){
 	updateEnemyAreaDom(currentEnemies, false);
 	console.log(currentEnemies);
 }
+
 /*******************************************************/
 /* startEnemiesTurn：敵のターン処理を行う
 /*******************************************************/
 async function startEnemiesTurn(){
+	// 先に確定した戦闘結果を保存し、画面では行動前のコピーを使って敵の攻撃を順に再現する。
 	const animatePlayerStatus = deepCopyPlayerStatus(playerStatus);
 	const animateCurrentEnemies = deepCopyEnemies(currentEnemies);
 	// 敵の予測した攻撃を内部的に行う
-	for (const enemy of currentEnemies) {
+	for(const enemy of currentEnemies){
 		if(
 			!enemy.currentStatus.status.some(status => status.id === dead.id) ||
 			!enemy.currentStatus.status.some(status => status.id === buffStatus.fainting.id)
 		){
 			const nextAction = enemy.currentStatus.nextAction;
-			if (Object.keys(nextAction).length > 0) {
+			if(Object.keys(nextAction).length > 0){
 				const storedFunc = globalThis[nextAction.func];
-				if( typeof storedFunc === 'function'){
-					ret = storedFunc(enemy, playerStatus, false);
+				if(typeof storedFunc === 'function'){
+					storedFunc(enemy, playerStatus, false);
 				}
 			}
 		}
@@ -2170,21 +2115,21 @@ async function startEnemiesTurn(){
 	setLocalStorage(keyContinueTurn, currentTurn);
 	setLocalStorage(keyContinueEnemy, currentEnemies);
 	setLocalStorage(keyContinuePlayerStatus, playerStatus);
-	
+
 	// 攻撃のアニメーションを行う
-	for (const enemy of animateCurrentEnemies) {
+	for(const enemy of animateCurrentEnemies){
 		if(!enemy.currentStatus.status.some(status => status.id === dead.id)){
 			const nextAction = enemy.currentStatus.nextAction;
-			if (Object.keys(nextAction).length > 0) {
+			if(Object.keys(nextAction).length > 0){
 				fadeOutEnemyOmenDom(enemy);
 				await sleep(omenFadeOutWaitTime);
 				if(!enemy.currentStatus.status.some(status => status.id === buffStatus.fainting.id)){
 					const storedFunc = globalThis[nextAction.func];
-					if( typeof storedFunc === 'function'){
-						ret = await storedFunc(enemy, animatePlayerStatus, true);
+					if(typeof storedFunc === 'function'){
+						await storedFunc(enemy, animatePlayerStatus, true);
 					}
 					updateEnemyStatusDom(animateCurrentEnemies);
-					if (enemyAttackWaitFlag){
+					if(enemyAttackWaitFlag){
 						animateEnemyAttack(enemy);
 						await sleep(enemyAttackGoWaitTime);
 						animatePlayerDamage();
@@ -2202,6 +2147,7 @@ async function startEnemiesTurn(){
 	startTurnStatuses(animatePlayerStatus, animateCurrentEnemies, true);
 	startTurn();
 }
+
 /*******************************************************/
 /* decideNextAction：敵の次の行動を決める
 /*******************************************************/
@@ -2209,32 +2155,31 @@ function decideNextAction(){
 	currentEnemies.forEach((enemy) => {
 		if(!enemy.currentStatus.status.some(status => status.id === dead.id)){
 			const actionFunc = enemy.actionAlgorithm;
-			if (actionFunc !== '') {
+			if(actionFunc !== ''){
 				const storedFunc = globalThis[actionFunc];
-				if( typeof storedFunc === 'function'){
+				if(typeof storedFunc === 'function'){
 					enemy.currentStatus.nextAction = storedFunc(enemy.currentStatus);
-				} 
+				}
 			}
 		}
 	});
 }
 
-
 /*******************************************************/
 /* checkEnemyDefeated：敵が倒されたかチェックする
 /*******************************************************/
-function checkEnemyDefeated(Enemies, playerInfo, animationFlag = true){
+function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 	allDefeatedFlag = true;
 	let autophagyFlag = false;
-	Enemies.forEach((enemy) => {
+	enemies.forEach((enemy) => {
 		if(!enemy.currentStatus.status.some(status => status.id === dead.id)){
 			if(enemy.currentStatus.remainHP <= 0){
 				enemy.currentStatus.status.splice(0);
 				enemy.currentStatus.status.push(dead);
-				//「自壊因子」の効果発動
+				// 「自壊因子」の効果発動
 				const autophagy = enemy.currentStatus.status
 					.find((status) => status.id === buffStatus.autophagy.id);
-				if (autophagy){
+				if(autophagy){
 					autophagyFlag = true;
 					for(const targetenemy of currentEnemies){
 						let totalAttack = enemy.currentStatus.maxHP;
@@ -2244,7 +2189,7 @@ function checkEnemyDefeated(Enemies, playerInfo, animationFlag = true){
 							if(enemyBlock >= totalAttack){
 								targetenemy.currentStatus.block -= totalAttack;
 								totalAttack = 0;
-							} else if (enemyBlock < totalAttack){
+							} else if(enemyBlock < totalAttack){
 								targetenemy.currentStatus.block = 0;
 								totalAttack = totalAttack - enemyBlock;
 							}
@@ -2252,23 +2197,21 @@ function checkEnemyDefeated(Enemies, playerInfo, animationFlag = true){
 						targetenemy.currentStatus.remainHP -= totalAttack;
 					}
 				}
-				//「花粉」の効果発動
+				// 「花粉」の効果発動
 				const pollen = enemy.currentStatus.status
 					.find((status) => status.id === buffStatus.pollen.id);
-				if (pollen){
+				if(pollen){
 					enemyActionStatusDebuff(enemy, playerInfo, animationFlag, buffStatus.defenseDown, pollen.amount);
 				}
-				//倒した敵に蓄積していた毒をランダムな敵に付与する。
+				// 倒した敵に蓄積していた毒をランダムな敵に付与する。
 				const poison = enemy.currentStatus.status
 					.find((status) => status.id === buffStatus.poison.id);
-				const poisonInfection = myArtifacts.find((artifact) => 
-					artifact.name === normalArtifact.poisonInfection.name);
+				const poisonInfection = ownedArtifact('poisonInfection');
 				if(poison && poisonInfection){
 					actionStatusRandomDebuf(buffStatus.poison, poison.amount);
 				}
-				//敵を倒すと、1エナジーを得て、カードを1枚引く。
-				const knockEnergyAndDraw = myArtifacts.find((artifact) => 
-					artifact.name === normalArtifact.knockEnergyAndDraw.name);
+				// 敵を倒すと、1エナジーを得て、カードを1枚引く。
+				const knockEnergyAndDraw = ownedArtifact('knockEnergyAndDraw');
 				if(knockEnergyAndDraw){
 					if(!animationFlag){
 						const drawCard = drawCardFromDeck(knockEnergyAndDraw.amount.draw);
@@ -2276,7 +2219,7 @@ function checkEnemyDefeated(Enemies, playerInfo, animationFlag = true){
 							animateDrawDeck(card);
 						});
 					}
-					
+
 					playerInfo.remainEnergy += knockEnergyAndDraw.amount.energy;
 				}
 				animateDefeated(enemy);
@@ -2287,7 +2230,7 @@ function checkEnemyDefeated(Enemies, playerInfo, animationFlag = true){
 		}
 	});
 	if(autophagyFlag){
-		checkEnemyDefeated(Enemies, playerInfo);
+		checkEnemyDefeated(enemies, playerInfo);
 	}
 }
 
@@ -2303,13 +2246,13 @@ function targetingEnemy(){
 }
 
 /*******************************************************/
-/* targetingEnemy：予兆行動のテキストを出力する
+/* omenText：予兆行動のテキストを出力する
 /*******************************************************/
 function omenText(omenAction, totalAttack = 0){
 	const omenText = 'この敵が予定しているのは<br>';
 	switch(omenAction.type){
 		case enemyActionType.attack:
-			return omenText + omenAction.type + 'による<span>' + totalAttack +'</span>ダメージ。';
+			return omenText + omenAction.type + 'による<span>' + totalAttack + '</span>ダメージ。';
 			break;
 		case enemyActionType.block:
 			return omenText + omenAction.type + 'を与えること。';
@@ -2321,30 +2264,31 @@ function omenText(omenAction, totalAttack = 0){
 			return omenText + omenAction.type + 'を与えること。';
 			break;
 		case enemyActionType.blockAndAttack:
-			return omenText + omenAction.type + 'を<span>' + totalAttack +'</span>ダメージ。';
+			return omenText + omenAction.type + 'を<span>' + totalAttack + '</span>ダメージ。';
 			break;
 		case enemyActionType.blockAndBuff:
 			return omenText + omenAction.type + 'の使用。';
 			break;
 
 		case enemyActionType.buffAndAttack:
-			return omenText + 'バフを使用し、アタックを<span>' + totalAttack +'</span>ダメージ。';
+			return omenText + 'バフを使用し、アタックを<span>' + totalAttack + '</span>ダメージ。';
 			break;
 		case enemyActionType.debuffAndAttack:
-			return omenText + 'デバフを与え、アタックを<span>' + totalAttack +'</span>ダメージ。';
+			return omenText + 'デバフを与え、アタックを<span>' + totalAttack + '</span>ダメージ。';
 			break;
 		default:
 			return omenText + '不明です';
 			break;
 	}
 }
+
 /*******************************************************/
 /* allEnemiesDefeated：敵がすべて倒された時の処理
 /*******************************************************/
 function allEnemiesDefeated(){
 	console.log('allEnemiesDefeated');
 	const lastReward = getLocalStorage(keyContinueReward);
-	if (lastReward) {
+	if(lastReward){
 		rewards = lastReward;
 		continueArtifactPhase();
 	} else {
@@ -2358,18 +2302,17 @@ function allEnemiesDefeated(){
 		const selectCards = decideCardReward(currentLevel);
 		rewards.push(selectCards);
 
-		//通常の敵が追加でカードをドロップするようになる。
-		const AdditionalRemuneration = myArtifacts.find((artifact) => 
-			artifact.name === normalArtifact.AdditionalRemuneration.name);
-		if(AdditionalRemuneration && currentLevel === stageLevel.normal){
+		// 通常の敵が追加でカードをドロップするようになる。
+		const additionalRemuneration = ownedArtifact('AdditionalRemuneration');
+		if(additionalRemuneration && currentLevel === stageLevel.normal){
 			const selectCards = decideCardReward(currentLevel);
 			rewards.push(selectCards);
 		}
 
 		// アーティファクト報酬
-		switch (currentLevel) {
+		switch(currentLevel){
 			case stageLevel.normal:
-				//アーティファクト報酬なし
+				// アーティファクト報酬なし
 				break;
 			case stageLevel.special:
 				const selectArtifacts = decideArtifactsReward();
@@ -2382,12 +2325,12 @@ function allEnemiesDefeated(){
 				rewards.push(selectArtifact);
 				break;
 			case stageLevel.test:
-				const Artifact = {
-					type: rewardType.artifact, 
-					getFlag: true, 
+				const testArtifact = {
+					type: rewardType.artifact,
+					getFlag: true,
 					amount: normalArtifact.insertDeck
 				};
-				rewards.push(Artifact);
+				rewards.push(testArtifact);
 				break;
 			default:
 				break;
@@ -2397,11 +2340,12 @@ function allEnemiesDefeated(){
 	updateResultContentDom();
 	$('.result-title').html('QUEST RESULT');
 	$('.skip-btn').off()
-	.click((e) => {
-		endBattle();
-	});
+		.click((e) => {
+			endBattle();
+		});
 	$('.result-modal').addClass('active');
 }
+
 /*******************************************************/
 /* decideMoneyReward：コイン報酬の設定
 /*******************************************************/

@@ -1,14 +1,16 @@
+// ゲーム開始、マップ生成とステージ遷移
+
 /*******************************************************/
 /* startGame：ゲームスタート
 /*******************************************************/
 function startGame(){
-	const Continued = getLocalStorage(keyContinueFlag);
+	const continued = getLocalStorage(keyContinueFlag);
 	// セットアップ
 	setupCharaStatus();
 	setupDeck();
 	setupArtifact();
 	setupOutGameInformation();
-	switch(Continued){
+	switch(continued){
 		case continueFlag.inGame:
 			console.log('戦闘再開');
 			continueBattle();
@@ -34,42 +36,43 @@ function startGame(){
 			break;
 	}
 }
+
 /*******************************************************/
 /* setupCharaStatus：キャラステータスをセットアップ
 /*******************************************************/
 function setupCharaStatus(){
-	const Continued = getLocalStorage(keyContinueFlag);
+	const continued = getLocalStorage(keyContinueFlag);
 	const selectChara = getLocalStorage(keySelectChara);
 	const lastPlayerStatus = getLocalStorage(keyContinuePlayerStatus);
 
-	if (selectChara) {
+	if(selectChara){
 		$('.name-space').html(selectChara);
-		if (selectChara === selectCharacter.gran.name){
+		if(selectChara === selectCharacter.gran.name){
 			$('.player-character').attr('src', 'images/gifs/gran_idle.gif');
-		} else if (selectChara === selectCharacter.djeeta.name){
+		} else if(selectChara === selectCharacter.djeeta.name){
 			$('.player-character').attr('src', 'images/gifs/djeeta_idle.gif');
 		} else {
 			alert('別キャラが選択されています。');
 			window.location.href = 'index.html';
 		}
-	} else{
+	} else {
 		alert('キャラが選択されていません。');
 		window.location.href = 'index.html';
 	}
 
-	if (lastPlayerStatus && Continued) {
+	if(lastPlayerStatus && continued){
 		playerStatus.remainHP = lastPlayerStatus.remainHP;
 		playerStatus.maxHP = lastPlayerStatus.maxHP;
 		playerStatus.money = lastPlayerStatus.money;
 		playerStatus.maxEnergy = lastPlayerStatus.maxEnergy;
 		playerStatus.Count.deleteServiceCount = lastPlayerStatus.Count?.deleteServiceCount ?? 0;
-	} else{
-		if (selectChara === selectCharacter.gran.name){// グランの場合
+	} else {
+		if(selectChara === selectCharacter.gran.name){ // グランの場合
 			playerStatus.remainHP = selectCharacter.gran.maxHP;
 			playerStatus.maxHP = selectCharacter.gran.maxHP;
 			playerStatus.money = selectCharacter.gran.money;
-			
-		} else if (selectChara === selectCharacter.djeeta.name){// ジータの場合
+
+		} else if(selectChara === selectCharacter.djeeta.name){ // ジータの場合
 			playerStatus.remainHP = selectCharacter.djeeta.maxHP;
 			playerStatus.maxHP = selectCharacter.djeeta.maxHP;
 			playerStatus.money = selectCharacter.djeeta.money;
@@ -80,13 +83,17 @@ function setupCharaStatus(){
 	updateHPDom();
 	updateMoneyDom();
 }
+
 /*******************************************************/
-/* climbTowerStart：塔を上る（クライムスタート）
+/* setupOutGameInformation：保存した戦闘回数を復元する
 /*******************************************************/
 function setupOutGameInformation(){
 	const lastBattleCount = getLocalStorage(keyContinueBattleCount);
-	if(lastBattleCount !== null){battleCount = lastBattleCount}
+	if(lastBattleCount !== null){
+		battleCount = lastBattleCount;
+	}
 }
+
 /*******************************************************/
 /* climbTowerStart：塔を上る（クライムスタート）
 /*******************************************************/
@@ -95,36 +102,36 @@ function climbTowerStart(){
 	const totalWeight = Object.values(stages).reduce((sum, item) => sum + item.weight, 0);
 	currentMap = initialMap;
 	setLocalStorage(keyContinueCurrentMap, currentMap);
-	//ステージを生成する
+	// ステージを生成する
 	$('.map-modal-body').html('');
 	for(let row = 0; row < mapRows; row++){
 		const mapRows = [];
 		for(let column = 0; column < mapColumns; column++){
 			const mapDiv = $('<div>').addClass('stage');
-			if (
+			if(
 				(row === 15 && (column < 4 || column > 6)) ||
 				(row === 14 && (column < 3 || column > 7)) ||
 				(row === 13 && (column < 2 || column > 8)) ||
 				(row === 12 && (column < 1 || column > 9))
-			) {
+			){
 				// 空白を入れる
 				$('.map-modal-body').append(mapDiv);
-				mapRows.push({name:'',weight: 0,image:''});
+				mapRows.push({name: '', weight: 0, image: ''});
 				continue;
 			}
-			if (row === fixedStageBoss){
+			if(row === fixedStageBoss){
 				// 最終ステージはボス部屋
 				mapDiv.html(`<img src='${stages.boss.image}'>`);
 				mapRows.push(stages.boss);
-			} else if (row === fixedStageRest){
+			} else if(row === fixedStageRest){
 				// ボス前は休憩ステージ
 				mapDiv.html(`<img src='${stages.rest.image}'>`);
 				mapRows.push(stages.rest);
-			} else if (row === fixedStageGift){
+			} else if(row === fixedStageGift){
 				// 中間は宝箱ステージ
 				mapDiv.html(`<img src='${stages.gift.image}'>`);
 				mapRows.push(stages.gift);
-			} else if (row === fixedStageNormal){
+			} else if(row === fixedStageNormal){
 /*				mapDiv.html(`<img src='${stages.normal.image}'>`);
 				mapRows.push(stages.normal);
 */
@@ -132,8 +139,8 @@ function climbTowerStart(){
 				mapRows.push(stages.shop);
 			} else {
 				let randomMap = mt.nextInt(0, totalWeight);
-				for (const stage of Object.values(stages)) {
-					if (randomMap < stage.weight) {
+				for(const stage of Object.values(stages)){
+					if(randomMap < stage.weight){
 						mapDiv.html(`<img src='${stage.image}'>`);
 						mapRows.push(stage);
 						break;
@@ -151,13 +158,15 @@ function climbTowerStart(){
 	setLocalStorage(keyContinueMap, map);
 	setLocalStorage(keyContinueFlag, continueFlag.outGame);
 }
+
 /*******************************************************/
 /* climbTowerContinue：塔登頂を再開する（クライムコンティニュー）
 /*******************************************************/
 function climbTowerContinue(){
 	map = getLocalStorage(keyContinueMap);
+	// 保存済みのマップ上で現在地を復元してから、次の段の移動先を判定する。
 	const lastCurrentMap = getLocalStorage(keyContinueCurrentMap);
-	if (lastCurrentMap) {
+	if(lastCurrentMap){
 		currentMap = lastCurrentMap;
 	} else {
 		alert('マップが保存されていません');
@@ -167,12 +176,12 @@ function climbTowerContinue(){
 	for(let row = 0; row < mapRows; row++){
 		for(let column = 0; column < mapColumns; column++){
 			const mapDiv = $('<div>').addClass('stage');
-			if (
+			if(
 				(row === 15 && (column < 4 || column > 6)) ||
 				(row === 14 && (column < 3 || column > 7)) ||
 				(row === 13 && (column < 2 || column > 8)) ||
 				(row === 12 && (column < 1 || column > 9))
-			) {
+			){
 				$('.map-modal-body').append(mapDiv);
 				continue;
 			}
@@ -184,15 +193,21 @@ function climbTowerContinue(){
 	$('.map-modal').addClass('active');
 	setLocalStorage(keyContinueFlag, continueFlag.outGame);
 }
+
 /*******************************************************/
-/* 次の段の移動先と金華羽飾の消費判定
+/* bindStageChoice：次の段で選べるマスに移動処理を登録する
 /*******************************************************/
 function bindStageChoice(mapDiv, row, column){
-	if(row !== currentMap.row - 1) return;
+	if(row !== currentMap.row - 1){
+		return;
+	}
 	const flying = ownedArtifact('flying');
+	// 真上と左右の隣接マスは通常移動で、それより離れたマスを選んだときだけ金華羽飾を消費する。
 	const useFlight = Math.abs(currentMap.column - column) > 1;
 	if(useFlight){
-		if(!flying || flying.amount.Count <= 0) return;
+		if(!flying || flying.amount.Count <= 0){
+			return;
+		}
 		mapDiv.addClass('flight').attr('title', '金華羽飾を使う（残り' + flying.amount.Count + '回）');
 	}
 	mapDiv.addClass('choices').one('click', () => {
@@ -207,9 +222,13 @@ function bindStageChoice(mapDiv, row, column){
 	});
 }
 
+/*******************************************************/
+/* enterRandomRoom：封印櫃の入室回数に応じて宝箱またはランダムイベントに進む
+/*******************************************************/
 function enterRandomRoom(){
 	const sealed = ownedArtifact('randomRoom');
 	if(sealed){
+		// 4部屋目でカウントを0に戻し、宝箱に移る前に保存する。
 		sealed.amount.Count = (sealed.amount.Count + 1) % 4;
 		setLocalStorage(keyContinueArtifact, myArtifacts);
 		updateArtifactDom();
@@ -227,6 +246,9 @@ function enterRandomRoom(){
 	appendTalkingBtn('塔へ上る').one('click', climbTowerContinue);
 }
 
+/*******************************************************/
+/* admissionStage：マップを閉じ、選択したマスに応じて戦闘やイベントを開始する
+/*******************************************************/
 function admissionStage(stageInfo){
 	deleteTalkingBtn();
 	$('.talk-area').addClass('hidden');
@@ -288,4 +310,3 @@ function appendTalkingBtn(text){
 	$('.talk-area').append(talkingBtn);
 	return talkingBtn;
 }
-

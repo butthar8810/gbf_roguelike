@@ -34,6 +34,7 @@
 	<link rel="stylesheet" href="https://unpkg.com/swiper@7/swiper-bundle.min.css" />
 	<script src="https://unpkg.com/swiper@7/swiper-bundle.min.js"></script>
 
+	<!-- 共通定義を先に読み込み、各画面の処理から参照できるようにする -->
 	<script src="js/parameter.js"></script>
 	<script src="js/system.js"></script>
 	<script src="js/operateDom.js"></script>
@@ -57,7 +58,7 @@
 				<div class="HP-space">
 					<img src="images/information/hp.png">
 					<span class="remainHp"></span>/
-					<span class="maxHp"></span> 
+					<span class="maxHp"></span>
 				</div>
 				<div class="money-space">
 					<img src="images/information/money.jpg">
@@ -69,7 +70,7 @@
 					<img src="images/information/OriginalDeck.png">
 					<p class="original-deck-count"></p>
 				</div>
-				
+
 			</div>
 			<div class="artifact-area"></div>
 		</div>
@@ -135,10 +136,12 @@
 	<div class="talk-wrapper-area">
 		<div class="talk-area hidden"></div>
 	</div>
+	<!-- 塔の現在地と次の段の移動候補 -->
 	<div class="map-modal">
 		<div class="map-modal-body">
 		</div>
 	</div>
+	<!-- 手札操作・鍛冶・ショップで共用する選択画面 -->
 	<div class="black-back-area">
 		<div class="hand-decide-area">
 			<div class="hand-decide-title"></div>
@@ -199,6 +202,7 @@
 			</div>
 		</div>
 	</div>
+	<!-- 戦闘と宝箱で共用する報酬画面 -->
 	<div class="result-modal">
 		<div class="result-modal-body">
 			<div class="result-title"></div>
@@ -234,6 +238,7 @@
 			</div>
 		</div>
 	</div>
+	<!-- 所有デッキからのカード選択 -->
 	<div class="show-original-deck-area">
 		<div class="show-original-deck-title">削除するカードを選んでください</div>
 		<div class="show-original-deck-modal-body">

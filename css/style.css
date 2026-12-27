@@ -2,7 +2,7 @@
 /* 共通要素
 /*****************************************************************************/
 body{
-	background-image: linear-gradient(90deg, #94b7be, #cfe7ea 10%, #d1dad7 85%, #b2c3c3);;
+	background-image: linear-gradient(90deg, #94b7be, #cfe7ea 10%, #d1dad7 85%, #b2c3c3);
 }
 *{
 	box-sizing: border-box;
@@ -11,7 +11,6 @@ body{
 	user-select: none;
 	font-family: "Helvetica Neue", "Helvetica", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Arial", "Yu Gothic", "Meiryo", sans-serif;
 }
-
 .back{
 	position: fixed;
 	top: 0;
@@ -22,18 +21,15 @@ body{
 	opacity: 0.7;
 	z-index: -1;
 }
-
 .hidden{
 	display: none !important;
 }
-
 .setting-btn{
 	width: 250px;
 	margin: 10px 20px;
 	text-decoration: none;
 	position: relative;
 }
-
 .setting-btn:active{
 	transform: scale(0.95) translateY(3px);
 }
@@ -119,7 +115,6 @@ body{
 .empty{
 	opacity: 0.3;
 }
-
 .image-btn{
 	position: relative;
 	width: 200px;
@@ -183,7 +178,6 @@ body{
 	transform: translateX(-50%);
 	display: flex;
 }
-
 .start-btn-area a{
 	position: relative;
 	display: flex;
@@ -197,7 +191,6 @@ body{
 .start-btn-area a:active{
 	transform: scale(0.95) translate(0,2px);
 }
-
 .start-btn-area a span{
 	position: absolute;
 	color: white;
@@ -232,14 +225,12 @@ body{
 	position: relative;
 	width: 700px;
 	height: 400px;
-	background-image: linear-gradient(90deg, #94b7be, #cfe7ea 10%, #d1dad7 85%, #b2c3c3);;
+	background-image: linear-gradient(90deg, #94b7be, #cfe7ea 10%, #d1dad7 85%, #b2c3c3);
 	border: 3px solid #432d23;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 }
-
-
 .select-modal-title{
 	width: 100%;
 	height: 50px;
@@ -250,13 +241,11 @@ body{
 	display: flex;
 	justify-content: center;
 	align-items: center;
-
 }
 /*モーダル内のコンテンツの指定*/
 .select-modal-content{
 	width: 100%;
 	height: calc(100% - 50px);
-
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -270,15 +259,12 @@ body{
 	margin: 0 30px;
 	cursor: pointer;
 }
-
 .select-chara-area img:hover{
 	border: 2px dotted white;
 }
 .select-chara-area img.select{
 	border: 2px solid white;
 }
-
-
 .select-btn-area{
 	width: 100%;
 	display: flex;
@@ -308,7 +294,6 @@ body{
 .information-modal.active{
 	visibility: visible;
 }
-
 .information-modal-body{
 	position: relative;
 	width: 900px;
@@ -338,7 +323,6 @@ body{
 .close-information-modal-btn:active{
 	transform: scale(0.95);
 }
-
 .information-modal-body h1{
 	width: 100%;
 	text-align: left;
@@ -378,7 +362,6 @@ body{
 	display: flex;
 	justify-content: center;
 	align-items: center;
-
 	background: rgba(0,0,0,0.8);
 }
 
@@ -413,7 +396,6 @@ body{
 	flex-direction: column;
 	align-items: center;
 }
-
 .menu-modal-body a{
 	position: relative;
 	display: flex;
@@ -441,21 +423,21 @@ body{
 /* カードリスト 要素
 /*****************************************************************************/
 /* 全体のレイアウト */
-.cards-list {
+.cards-list{
 	max-width: 1100px;
 	text-align: left;
-	display:none;
+	display: none;
 }
 .cards-list.active{
 	display: inline-block;
 }
 /* ラジオボタンを非表示にする */
-.cards-list input {
+.cards-list input{
 	display: none;
 }
 
 /* ラベル（タブ）の基本スタイル */
-.tab-btn {
+.tab-btn{
 	width: 200px;
 	display: inline-block;
 	text-align: center;
@@ -469,16 +451,15 @@ body{
 }
 
 /* タブのホバー時 */
-.tab-btn:hover {
+.tab-btn:hover{
 	opacity: 1;
 }
 /* 選択されたタブの強調 */
 #gran:checked ~ .gran-card,
 #djeeta:checked ~ .djeeta-card,
-#common:checked ~ .common-card {
+#common:checked ~ .common-card{
 	opacity: 1;
 }
-
 .tab-header{
 	width: 100%;
 	max-width: 1100px;
@@ -493,17 +474,17 @@ body{
 	margin: 5px;
 }
 /* コンテンツエリアの基本スタイル */
-.panel-area {
+.panel-area{
 }
 
 /* コンテンツは初期状態で非表示 */
-.panel {
+.panel{
 	display: none;
 }
 /* 選択されたラジオボタンに対応するコンテンツを表示 */
 #gran:checked ~ .panel-area #panel1,
 #djeeta:checked ~ .panel-area #panel2,
-#common:checked ~ .panel-area #panel3 {
+#common:checked ~ .panel-area #panel3{
 	width: 100%;
 	max-width: 1100px;
 	height: 700px;
@@ -517,23 +498,22 @@ body{
 /*****************************************************************************/
 /* アーティファクトリスト 要素
 /*****************************************************************************/
-
 .artifacts-list{
 	width: 100%;
 	max-width: 1100px;
 	height: 700px;
-	display:none;
+	display: none;
 	flex-direction: column;
 	align-items: center;
 	overflow-y: auto;
 	overflow-x: visible;
 }
 .artifacts-list.active{
-	display:flex;
+	display: flex;
 }
 .artifacts-contents{
 	width: 1000px;
-	display:flex;
+	display: flex;
 	flex-direction: column;
 	justify-content: flex-start;
 	align-items: start;
@@ -542,19 +522,17 @@ body{
 }
 .artifacts-contents>.title{
 	width: 100%;
-	display:flex;
+	display: flex;
 	justify-content: flex-start;
 	align-items: start;
-
 	font-size: 24px;
 	font-weight: 900;
 	color: #eec751;
 	-webkit-text-stroke: 1px rgb(36, 36, 36);
-
 }
 .artifacts-contents>.content{
 	width: 100%;
-	display:flex;
+	display: flex;
 	flex-wrap: wrap;
 	justify-content: flex-start;
 	align-items: start;
@@ -602,9 +580,8 @@ header{
 	justify-content: center;
 	align-items: center;
 	margin: 0 40px;
-
 }
-.HP-space img {
+.HP-space img{
 	width: 50px;
 }
 .money-space{
@@ -616,11 +593,10 @@ header{
 	align-items: center;
 	text-shadow: 1px 1px 3px black;
 }
-.money-space img {
+.money-space img{
 	width: 40px;
 	margin-right: 10px;
 }
-
 .information-area{
 	height: 100%;
 	display: flex;
@@ -644,7 +620,6 @@ header{
 	bottom: 0;
 	left: 0;
 	width: 20px;
-
 	color: black;
 	font-weight: 900;
 	-webkit-text-stroke: 1px white;
@@ -721,7 +696,7 @@ header{
 	height: 500px;
 	position: relative;
 }
-.rest-area>img {
+.rest-area>img{
 	height: 100%;
 }
 .rest-area .player-character{
@@ -748,7 +723,7 @@ header{
 	position: relative;
 	overflow: hidden;
 }
-.shop-area img {
+.shop-area img{
 	width: 100%;
 }
 .shop-area .back-effect{
@@ -788,7 +763,6 @@ header{
 	transform: translateX(-50%);
 }
 
-
 /*****************************************************************************/
 /* battle-area: バトルエリア要素
 /*****************************************************************************/
@@ -796,7 +770,7 @@ header{
 	width: 1100px;
 	position: relative;
 }
-.battle-area>img {
+.battle-area>img{
 	width: 100%;
 }
 .front-effect{
@@ -808,8 +782,6 @@ header{
 	background-image: radial-gradient(transparent, transparent 30%, #f75d5d);
 	opacity: 0;
 }
-
-
 
 /*****************************************************************************/
 /* player-status: プレイヤー情報要素
@@ -840,7 +812,7 @@ header{
 	bottom: 20px;
 	right: 0px;
 }
-.player-hp-container {
+.player-hp-container{
 	position: relative;
 	width: 100%;
 	height: 10px;
@@ -859,7 +831,7 @@ header{
 	text-stroke: 1px #751f24;
 	-webkit-text-stroke: 1px #751f24;
 }
-.player-hp-bar {
+.player-hp-bar{
 	height: 100%;
 	background-color: #cc0c0c;
 	border-radius: 4px;
@@ -868,7 +840,7 @@ header{
 .player-hp-container.block{
 	border: 2px solid #eaffff;
 }
-.player-hp-container.block .player-hp-bar {
+.player-hp-container.block .player-hp-bar{
 	background-color: #31568c;
 }
 /* ブロックUI */
@@ -924,7 +896,6 @@ header{
 	color: black;
 	text-stroke: 1px white;
 	-webkit-text-stroke: 1px white;
-
 }
 /* 状態変化情報UI */
 .player-modals{
@@ -1047,14 +1018,14 @@ header{
 	left: 0px;
 }
 /* HPバー */
-.enemy-hp-container {
+.enemy-hp-container{
 	width: 100%;
 	position: absolute;
 	bottom: 5px;
 	left: 0px;
 	border-radius: 6px;
 }
-.enemy-hp-container-inner {
+.enemy-hp-container-inner{
 	position: relative;
 	width: 100%;
 	height: 8px;
@@ -1073,7 +1044,7 @@ header{
 	text-stroke: 1px #751f24;
 	-webkit-text-stroke: 1px #751f24;
 }
-.enemy-hp-bar {
+.enemy-hp-bar{
 	height: 100%;
 	background-color: #cc0c0c; /* 現在のHPの色（例：緑） */
 	border-radius: 4px;
@@ -1082,7 +1053,7 @@ header{
 .enemy-hp-container.block{
 	border: 2px solid #eaffff;
 }
-.enemy-hp-container.block .enemy-hp-bar {
+.enemy-hp-container.block .enemy-hp-bar{
 	background-color: #31568c;
 }
 /* ブロックUI */
@@ -1140,7 +1111,6 @@ header{
 	color: black;
 	text-stroke: 1px white;
 	-webkit-text-stroke: 1px white;
-
 }
 
 /* 予兆・状態変化モーダルUI */
@@ -1332,7 +1302,6 @@ header{
 	transform: translate(-50%, -50%);
 }
 
-
 /*****************************************************************************/
 /* deck-area: エネルギーカウントの要素
 /*****************************************************************************/
@@ -1365,8 +1334,6 @@ header{
 	left: 50%;
 	transform: translate(-50%, -50%);
 }
-
-
 
 /*****************************************************************************/
 /* hand-area: 手札の要素
@@ -1414,9 +1381,9 @@ header{
 .hand-card p .up{
 	color: #ffce63;
 }
-.is-hover-disabled {
+.is-hover-disabled{
 	/* is-hover-disabled クラスが付与されたときはホバー処理を打ち消す */
-	pointer-events: none; 
+	pointer-events: none;
 }
 
 /*****************************************************************************/
@@ -1458,7 +1425,6 @@ header{
 	display: flex;
 	justify-content: flex-end;
 }
-
 .trash-area{
 	width: 50px;
 	aspect-ratio: 7 / 10;
@@ -1495,7 +1461,6 @@ header{
 	display: flex;
 	justify-content: flex-end;
 }
-
 .discard-area{
 	width: 50px;
 	margin-top: 10px;
@@ -1581,7 +1546,6 @@ header{
 	background: rgba(0,0,0,0.8);
 	visibility: hidden;
 	opacity: 0;
-
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -1598,7 +1562,7 @@ header{
 .hand-decide-area{
 	width: 100%;
 	height: 100%;
-	display:none;
+	display: none;
 	flex-direction: column;
 	justify-content: flex-start;
 	align-items: center;
@@ -1606,7 +1570,7 @@ header{
 	padding-top: 50px;
 }
 .hand-decide-area.active{
-	display:flex
+	display: flex;
 }
 .hand-decide-title{
 	font-size: 28px;
@@ -1630,13 +1594,13 @@ header{
 	width: 100%;
 	height: 100%;
 	margin-top: 100px;
-	display:none;
+	display: none;
 	flex-direction: column;
 	justify-content: flex-start;
 	align-items: center;
 }
 .return-decide-area.active{
-	display:flex
+	display: flex;
 }
 .return-decide-title{
 	font-size: 28px;
@@ -1663,13 +1627,13 @@ header{
 	max-width: 900px;
 	height: 100%;
 	margin-top: 50px;
-	display:none;
+	display: none;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 }
 .choice-decide-area.active{
-	display:flex
+	display: flex;
 }
 .choice-decide-title{
 	font-size: 28px;
@@ -1691,14 +1655,14 @@ header{
 .shop-buy-area{
 	width: 100%;
 	height: 100%;
-	display:none;
+	display: none;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 	position: relative;
 }
 .shop-buy-area.active{
-	display:flex;
+	display: flex;
 	animation-duration: 0.5s;
 	animation-name: fade-in;
 }
@@ -1710,7 +1674,6 @@ header{
 	border: 3px solid #432d23;
 	padding: 50px 5px;
 	z-index: 2000;
-
 	display: grid;
 	grid-template-columns: repeat(5, 1fr);
 	grid-template-rows: repeat(2, 1fr);
@@ -1725,7 +1688,7 @@ header{
 .shop-modal-body>div{
 	width: 100%;
 	height: 100%;
-	display:flex;
+	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
@@ -1734,7 +1697,7 @@ header{
 	transform: scale(1.3);
 }
 .purchased{
-	visibility:hidden;
+	visibility: hidden;
 }
 .shop-price{
 	font-size: 20px;
@@ -1745,7 +1708,7 @@ header{
 	-webkit-text-stroke: 1px gray;
 	width: 100%;
 	height: 40px;
-	display:flex;
+	display: flex;
 	justify-content: center;
 	align-items: center;
 }
@@ -1776,7 +1739,7 @@ header{
 .artifact-wrapper>div{
 	width: 100%;
 	height: 100%;
-	display:flex;
+	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
@@ -1786,7 +1749,6 @@ header{
 .delete-position{
 	grid-column: 5/6;
 	grid-row: 2/3;
-
 	position: relative;
 }
 .delete-position:active{
@@ -1883,14 +1845,14 @@ header{
 	height: 100%;
 	text-align: center;
 	padding-top: 50px;
-	display:none;
+	display: none;
 	z-index: 3000;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 }
 .enhance-area.active{
-	display:flex
+	display: flex;
 }
 .enhance-title{
 	font-size: 28px;
@@ -2022,7 +1984,6 @@ header{
 	animation-duration: 0.3s;
 	animation-name: fade-in;
 }
-
 .map-modal-body{
 	position: relative;
 	width: 900px;
@@ -2032,7 +1993,6 @@ header{
 	padding: 0 5px;
 	z-index: 2000;
 	overflow-y: scroll;
-	
 	display: grid;
 	grid-template-columns: repeat(11, 1fr);
 	grid-template-rows: repeat(16, 80px);
@@ -2056,34 +2016,30 @@ header{
 .stage img{
 	width: 100%;
 }
-@keyframes fade-in {
-	0% {
+@keyframes fade-in{
+	0%{
 		visibility: hidden;
 		opacity: 0;
 	}
-
-	50% {
+	50%{
 		visibility: visible;
 		opacity: 0.5;
 	}
-
-	100% {
+	100%{
 		visibility: visible;
 		opacity: 1;
 	}
 }
-@keyframes fade-out {
-	0% {
+@keyframes fade-out{
+	0%{
 		visibility: visible;
 		opacity: 1;
 	}
-
-	50% {
+	50%{
 		visibility: visible;
 		opacity: 0.5;
 	}
-
-	100% {
+	100%{
 		visibility: hidden;
 		opacity: 0;
 	}
@@ -2119,7 +2075,6 @@ header{
 	animation-duration: 0.3s;
 	animation-name: fade-in;
 }
-
 .result-modal-body{
 	position: relative;
 	width: 500px;
@@ -2164,7 +2119,6 @@ header{
 	height: 50%;
 	margin-left: 20px;
 	margin-right: 20px;
-
 }
 .reward p{
 	color: white;
@@ -2222,7 +2176,6 @@ header{
 	background: rgba(0,0,0,0.8);
 	visibility: hidden;
 	opacity: 0;
-	
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -2238,24 +2191,19 @@ header{
 	display: flex;
 	justify-content: center;
 	align-items: center;
-
 	font-size: 40px;
 	color: white;
 	font-weight: 900;
 	text-stroke: 1px gray;
 	-webkit-text-stroke: 1px gray;
-
 }
-
 .select-cards-area{
 	width: 1000px;
 	height: 500px;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-
 }
-
 .select-card{
 	font-size: 18px;
 	line-height: 25px;
@@ -2266,7 +2214,6 @@ header{
 .select-card:hover{
 	transform: scale(1.3);
 }
-
 .select-card p{
 	font-size: 16px;
 }
@@ -2274,8 +2221,6 @@ header{
 	font-size: 18px;
 	line-height: 22px;
 }
-
-
 .select-skip{
 	width: 100%;
 	height: 90px;
@@ -2335,15 +2280,12 @@ header{
 	display: flex;
 	justify-content: center;
 	align-items: center;
-
 	font-size: 40px;
 	color: white;
 	font-weight: 900;
 	text-stroke: 1px gray;
 	-webkit-text-stroke: 1px gray;
-
 }
-
 .select-artifacts-area{
 	width: 400px;
 	height: 180px;
@@ -2351,12 +2293,9 @@ header{
 	justify-content: space-between;
 	align-items: center;
 	padding: 0 50px;
-	
 	background-color: #807878;
 	border: 3px solid #432d23;
-
 }
-
 .artifact-select-card{
 	font-size: 18px;
 	line-height: 25px;
@@ -2367,7 +2306,6 @@ header{
 .artifact-select-card:hover{
 	transform: scale(1.3);
 }
-
 .artifact-select-card p{
 	font-size: 16px;
 }
@@ -2375,8 +2313,6 @@ header{
 	font-size: 18px;
 	line-height: 22px;
 }
-
-
 .artifact-select-skip{
 	width: 100%;
 	height: 90px;
@@ -2498,17 +2434,16 @@ header{
 	visibility: visible;
 	opacity: 1;
 }
-
 .list-area{
 	width: 100%;
 	height: 100%;
-	display:none;
+	display: none;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 }
 .list-area.active{
-	display:flex
+	display: flex;
 }
 .list-title{
 	font-size: 28px;

@@ -1,3 +1,5 @@
+// 共通のデータ操作、カードの移動とセーブ処理
+
 /***********************************************************************************/
 /* システム関数
 /***********************************************************************************/
@@ -7,39 +9,42 @@
 function probability(threshold){
 	return Math.random() * 100 < threshold;
 }
+
 /*******************************************************/
 /* getMoney：金貨を得る
 /*******************************************************/
 function getMoney(money){
 	let ret = false;
-	const energyNoGold = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.energyNoGold.name);
+	const energyNoGold = ownedArtifact('energyNoGold');
 	if(!energyNoGold){
 		playerStatus.money += money;
 		ret = true;
 	}
 	return ret;
 }
+
 /*******************************************************/
 /* payMoney：金貨を払う
 /*******************************************************/
 function payMoney(money){
-	if (playerStatus.money > money){
+	if(playerStatus.money > money){
 		playerStatus.money -= money;
 	} else {
 		playerStatus.money = 0;
 	}
 }
+
 /*******************************************************/
 /* recoveryHP：HPを回復する
 /*******************************************************/
 function recoveryHP(recovery){
-	if (playerStatus.remainHP + recovery > playerStatus.maxHP){
+	if(playerStatus.remainHP + recovery > playerStatus.maxHP){
 		playerStatus.remainHP = playerStatus.maxHP;
 	} else {
 		playerStatus.remainHP += recovery;
 	}
 }
+
 /*******************************************************/
 /* damageHP：HPが減少する
 /*******************************************************/
@@ -47,25 +52,22 @@ function damageHP(damage, playerInfo = playerStatus){
 	console.log(`Damage: ${damage}`);
 	let totalDamage = damage;
 
-
-	const HPMitigation = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.HPMitigation.name);
-	if(HPMitigation){
+	const hpMitigation = ownedArtifact('HPMitigation');
+	if(hpMitigation){
 		totalDamage--;
 	}
 
-	//HPの喪失
+	// HPの喪失
 	setLocalStorage(keyContinuePlayerStatus, playerStatus);
-	if (playerInfo.remainHP > totalDamage){
+	if(playerInfo.remainHP > totalDamage){
 		playerInfo.remainHP -= totalDamage;
 	} else {
 		playerInfo.remainHP -= 0;
-		//戦闘不能になりそうになると最大HPの50%を回復する(一度きり)
-		const Reraise = myArtifacts.find((artifact) => 
-			artifact.name === normalArtifact.Reraise.name);
-		if(Reraise && Reraise.amount.Count > 0){
+		// 戦闘不能になりそうになると最大HPの50%を回復する(一度きり)
+		const reraise = ownedArtifact('Reraise');
+		if(reraise && reraise.amount.Count > 0){
 			playerInfo.remainHP = Math.floor(playerInfo.maxHP / 2);
-			Reraise.amount.Count--;
+			reraise.amount.Count--;
 			return true;
 		}
 		console.log('敗北処理');
@@ -76,8 +78,9 @@ function damageHP(damage, playerInfo = playerStatus){
 	});
 	return totalDamage;
 }
+
 /*******************************************************/
-/* deepCopySupply：カード単体をディープコピーする
+/* deepCopyCard：カード単体をディープコピーする
 /*******************************************************/
 function deepCopyCard(cardOjt){
 	const cloneOjt = {};
@@ -95,11 +98,12 @@ function deepCopyCard(cardOjt){
 	cloneOjt.func = cardOjt.func;
 	cloneOjt.image = cardOjt.image;
 	cloneOjt.effect = cardOjt.effect;
-	cloneOjt.amount = { ...cardOjt.amount };
+	cloneOjt.amount = {...cardOjt.amount};
 	return cloneOjt;
 }
+
 /*******************************************************/
-/* deepCopySupply：カード配列をディープコピーする
+/* deepCopyCardList：カード配列をディープコピーする
 /*******************************************************/
 function deepCopyCardList(arrayCard){
 	const cloneArray = [];
@@ -119,13 +123,14 @@ function deepCopyCardList(arrayCard){
 		cloneOjt.func = cardOjt.func;
 		cloneOjt.image = cardOjt.image;
 		cloneOjt.effect = cardOjt.effect;
-		cloneOjt.amount = { ...cardOjt.amount };
+		cloneOjt.amount = {...cardOjt.amount};
 		cloneArray.push(cloneOjt);
 	});
 	return cloneArray;
 }
+
 /*******************************************************/
-/* deepCopyEnemies：プレイヤー配列をディープコピーする
+/* deepCopyPlayerStatus：演出用にプレイヤーの状態を複製する
 /*******************************************************/
 function deepCopyPlayerStatus(player){
 	const cloneOjt = {};
@@ -145,30 +150,31 @@ function deepCopyPlayerStatus(player){
 		cloneStatus.image = status.image;
 		cloneOjt.statuses.push(cloneStatus);
 	});
-	cloneOjt.Count = { ...player.Count };
+	cloneOjt.Count = {...player.Count};
 
 	return cloneOjt;
 }
+
 /*******************************************************/
 /* deepCopyEnemies：エネミー配列をディープコピーする
 /*******************************************************/
 function deepCopyEnemies(arrayEnemies){
 	const cloneArray = [];
-	arrayEnemies.forEach((EnemyOjt) => {
+	arrayEnemies.forEach((enemyOjt) => {
 		const cloneOjt = {};
-		cloneOjt.name = EnemyOjt.name;
-		cloneOjt.size = EnemyOjt.size;
-		cloneOjt.image = EnemyOjt.image;
-		cloneOjt.minHP = EnemyOjt.minHP;
-		cloneOjt.maxHP = EnemyOjt.maxHP;
-		cloneOjt.actionAlgorithm = EnemyOjt.actionAlgorithm;
-		cloneOjt.actionFirst = EnemyOjt.actionFirst;
+		cloneOjt.name = enemyOjt.name;
+		cloneOjt.size = enemyOjt.size;
+		cloneOjt.image = enemyOjt.image;
+		cloneOjt.minHP = enemyOjt.minHP;
+		cloneOjt.maxHP = enemyOjt.maxHP;
+		cloneOjt.actionAlgorithm = enemyOjt.actionAlgorithm;
+		cloneOjt.actionFirst = enemyOjt.actionFirst;
 		const cloneCurrentStatus = {};
-		cloneCurrentStatus.remainHP = EnemyOjt.currentStatus.remainHP;
-		cloneCurrentStatus.maxHP = EnemyOjt.currentStatus.maxHP;
-		cloneCurrentStatus.block = EnemyOjt.currentStatus.block;
+		cloneCurrentStatus.remainHP = enemyOjt.currentStatus.remainHP;
+		cloneCurrentStatus.maxHP = enemyOjt.currentStatus.maxHP;
+		cloneCurrentStatus.block = enemyOjt.currentStatus.block;
 		cloneCurrentStatus.status = [];
-		EnemyOjt.currentStatus.status.forEach((status) => {
+		enemyOjt.currentStatus.status.forEach((status) => {
 			const cloneStatus = {};
 			cloneStatus.id = status.id;
 			cloneStatus.name = status.name;
@@ -177,9 +183,9 @@ function deepCopyEnemies(arrayEnemies){
 			cloneStatus.image = status.image;
 			cloneCurrentStatus.status.push(cloneStatus);
 		});
-		cloneCurrentStatus.nextAction = {...EnemyOjt.currentStatus.nextAction};
-		cloneCurrentStatus.actionCount = {...EnemyOjt.currentStatus.actionCount};
-		cloneCurrentStatus.divId = EnemyOjt.currentStatus.divId;
+		cloneCurrentStatus.nextAction = {...enemyOjt.currentStatus.nextAction};
+		cloneCurrentStatus.actionCount = {...enemyOjt.currentStatus.actionCount};
+		cloneCurrentStatus.divId = enemyOjt.currentStatus.divId;
 		cloneOjt.currentStatus = cloneCurrentStatus;
 		cloneArray.push(cloneOjt);
 	});
@@ -187,210 +193,153 @@ function deepCopyEnemies(arrayEnemies){
 }
 
 /*******************************************************/
-/* pushOriginalDeck：デッキキューの末尾にカードを追加する
+/* pushOriginalDeck：所有デッキの末尾にカードを追加する
 /*******************************************************/
 function pushOriginalDeck(card){
-	myOriginalDeck = myOriginalDeck.map((user, index) => ({
-		...user,
-		id: index + 1
-	}));
+	myOriginalDeck = renumberCards(myOriginalDeck);
 	// デッキから手札へカードを引く
-	myOriginalDeck.push({
-		id: myOriginalDeck.length+1,
-		No: card.No,
-		key: card.key,
-		name: card.name,
-		class: card.class,
-		rarity: card.rarity,
-		type: card.type,
-		func: card.func,
-		image: card.image,
-		effect: card.effect,
-		amount: card.amount
-	});
+	myOriginalDeck.push(createZoneCard(card, myOriginalDeck.length + 1));
 }
 
 /*******************************************************/
-/* shiftOriginalDeck：デッキキューの先頭からデータを取り出す
+/* shiftOriginalDeck：所有デッキの先頭からカードを取り出す
 /*******************************************************/
 function shiftOriginalDeck(){
 	return myOriginalDeck.shift();
 }
+
 /*******************************************************/
-/* spliceDeck：デッキキューのIndex番目のデータを取り出す
+/* spliceOriginalDeck：所有デッキの指定位置からカードを取り出す
 /*******************************************************/
 function spliceOriginalDeck(index){
 	return myOriginalDeck.splice(index, 1)[0];
 }
+
 /*******************************************************/
-/* findIndexTrash：捨て札キューから検索する
+/* findIndexOriginalDeck：所有デッキから条件に合うカードの位置を検索する
 /*******************************************************/
 function findIndexOriginalDeck(id, key){
 	return myOriginalDeck.findIndex((card) => card[id] === key);
 }
+
 /*******************************************************/
-/* deleteAllOriginalDeck：デッキキューをすべて削除する
+/* deleteAllOriginalDeck：所有デッキのカードをすべて取り出す
 /*******************************************************/
 function deleteAllOriginalDeck(){
 	return myOriginalDeck.splice(0, myOriginalDeck.length);
 }
+
 /*******************************************************/
 /* pushDeck：デッキキューの末尾にカードを追加する
 /*******************************************************/
 function pushDeck(card){
-	myDeck = myDeck.map((user, index) => ({
-		...user,
-		id: index + 1
-	}));
-	myDeck.push({
-		id: myDeck.length+1,
-		No: card.No,
-		key: card.key,
-		name: card.name,
-		class: card.class,
-		rarity: card.rarity,
-		type: card.type,
-		func: card.func,
-		image: card.image,
-		effect: card.effect,
-		amount: card.amount
-	});
+	myDeck = renumberCards(myDeck);
+	myDeck.push(createZoneCard(card, myDeck.length + 1));
 
 }
+
 /*******************************************************/
 /* unshiftDeck：デッキキューの先頭にデータを追加する
 /*******************************************************/
 function unshiftDeck(card){
-	myDeck.unshift({
-		id: myDeck.length+1,
-		No: card.No,
-		key: card.key,
-		name: card.name,
-		class: card.class,
-		rarity: card.rarity,
-		type: card.type,
-		func: card.func,
-		image: card.image,
-		effect: card.effect,
-		amount: card.amount
-	});
-	myDeck = myDeck.map((user, index) => ({
-		...user,
-		id: index + 1
-	}));
+	myDeck.unshift(createZoneCard(card, myDeck.length + 1));
+	myDeck = renumberCards(myDeck);
 }
+
 /*******************************************************/
 /* shiftDeck：デッキキューの先頭からデータを取り出す
 /*******************************************************/
 function shiftDeck(){
 	return myDeck.shift();
 }
+
 /*******************************************************/
 /* findIndexDeck：デッキキューから検索する
 /*******************************************************/
 function findIndexDeck(id, key){
 	return myDeck.findIndex((card) => card[id] === key);
 }
+
 /*******************************************************/
 /* spliceDeck：デッキキューのIndex番目のデータを取り出す
 /*******************************************************/
 function spliceDeck(index){
 	return myDeck.splice(index, 1)[0];
 }
+
 /*******************************************************/
 /* deleteAllDeck：デッキキューをすべて削除する
 /*******************************************************/
 function deleteAllDeck(){
 	return myDeck.splice(0, myDeck.length);
 }
+
 /*******************************************************/
 /* pushHand：手札キューの末尾にカードを追加する
 /*******************************************************/
 function pushHand(card){
 	console.log(card);
 	// IDを採番しなおす
-	myHand = myHand.map((user, index) => ({
-		...user,
-		id: index + 1
-	}));
+	myHand = renumberCards(myHand);
 	// デッキから手札へカードを引く
-	myHand.push({
-		id: myHand.length+1,
-		No: card.No,
-		key: card.key,
-		name: card.name,
-		class: card.class,
-		rarity: card.rarity,
-		type: card.type,
-		func: card.func,
-		image: card.image,
-		effect: card.effect,
-		amount: card.amount
-	});
+	myHand.push(createZoneCard(card, myHand.length + 1));
 }
+
 /*******************************************************/
 /* spliceHand：手札キューのIndex番目のデータを取り出す
 /*******************************************************/
 function spliceHand(index){
 	return myHand.splice(index, 1)[0];
 }
+
 /*******************************************************/
 /* findIndexHand：手札キューから検索する
 /*******************************************************/
 function findIndexHand(id, key){
 	return myHand.findIndex((card) => card[id] == key);
 }
+
 /*******************************************************/
 /* deleteAllHand：手札キューをすべて削除する
 /*******************************************************/
 function deleteAllHand(){
 	return myHand.splice(0, myHand.length);
 }
+
 /*******************************************************/
 /* pushTrash：捨て札キューの末尾にカードを追加する
 /*******************************************************/
 function pushTrash(card){
-	myTrash = myTrash.map((user, index) => ({
-		...user,
-		id: index + 1
-	}));
-	myTrash.push({
-		id: myTrash.length+1,
-		No: card.No,
-		key: card.key,
-		name: card.name,
-		class: card.class,
-		rarity: card.rarity,
-		type: card.type,
-		func: card.func,
-		image: card.image,
-		effect: card.effect,
-		amount: card.amount
-	});
+	myTrash = renumberCards(myTrash);
+	myTrash.push(createZoneCard(card, myTrash.length + 1));
 }
+
 /*******************************************************/
 /* spliceTrash：捨て札キューのIndex番目のデータを取り出す
 /*******************************************************/
 function spliceTrash(index){
 	return myTrash.splice(index, 1)[0];
 }
+
 /*******************************************************/
 /* findIndexTrash：捨て札キューから検索する
 /*******************************************************/
 function findIndexTrash(id, key){
 	return myTrash.findIndex((card) => card[id] == key);
 }
+
 /*******************************************************/
 /* deleteAllTrash：捨て札キューをすべて削除する
 /*******************************************************/
 function deleteAllTrash(){
 	return myTrash.splice(0, myTrash.length);
 }
+
 /*******************************************************/
 /* pushPlayArea：プレイエリアキューの末尾にカードを追加する
 /*******************************************************/
 function pushPlayArea(card){
-	if ('id' in card) {
+	if('id' in card){
 		playArea.push({
 			No: card.No,
 			key: card.key,
@@ -407,70 +356,64 @@ function pushPlayArea(card){
 		playArea.push(card);
 	}
 }
+
 /*******************************************************/
 /* deleteAllPlayArea：プレイエリアキューをすべて削除する
 /*******************************************************/
 function deleteAllPlayArea(){
 	return playArea.splice(0, playArea.length);
 }
+
 /*******************************************************/
 /* pushDiscard：廃棄キューの末尾にカードを追加する
 /*******************************************************/
 function pushDiscard(card){
-	discard = discard.map((user, index) => ({
-		...user,
-		id: index + 1
-	}));
-	discard.push({
-		id: discard.length+1,
-		No: card.No,
-		key: card.key,
-		name: card.name,
-		class: card.class,
-		rarity: card.rarity,
-		type: card.type,
-		func: card.func,
-		image: card.image,
-		effect: card.effect,
-		amount: card.amount
-	});
+	discard = renumberCards(discard);
+	discard.push(createZoneCard(card, discard.length + 1));
 }
+
 /*******************************************************/
 /* findIndexDiscard：廃棄札キューから検索する
 /*******************************************************/
 function findIndexDiscard(id, key){
 	return discard.findIndex((card) => card[id] == key);
 }
+
 /*******************************************************/
 /* spliceDiscard：廃棄札キューのIndex番目のデータを取り出す
 /*******************************************************/
 function spliceDiscard(index){
 	return discard.splice(index, 1)[0];
 }
+
 /*******************************************************/
 /* deleteAllDiscard：廃棄キューをすべて削除する
 /*******************************************************/
 function deleteAllDiscard(){
 	return discard.splice(0, discard.length);
 }
+
 /*******************************************************/
 /* pushTemporaryArea：一時用キューの末尾にカードを追加する
 /*******************************************************/
 function pushTemporaryArea(item){
 	tmpArea.push(item);
 }
+
 /*******************************************************/
 /* shiftTemporaryArea：一時用キューの先頭からデータを取り出す
 /*******************************************************/
 function shiftTemporaryArea(){
 	return tmpArea.shift();
 }
+
 /*******************************************************/
 /* spliceTemporaryArea：一時用キューのIndex番目のデータを取り出す
 /*******************************************************/
 function spliceTemporaryArea(index){
 	return tmpArea.splice(index, 1)[0];
 }
+
 /*******************************************************/
 /* findIndexTemporaryArea：一時用キューから検索する
 /*******************************************************/
@@ -484,53 +427,95 @@ function findIndexTemporaryArea(id, key){
 function deleteAllTemporaryArea(){
 	return tmpArea.splice(0, tmpArea.length);
 }
+
 /*******************************************************/
 /* pushStackCards：カード効果実行キューの末尾にカードを追加する
 /*******************************************************/
 function pushStackCards(func){
 	stackCards.push(func);
 }
+
 /*******************************************************/
 /* shiftStackCards：カード効果実行キューの先頭からデータを取り出す
 /*******************************************************/
 function shiftStackCards(){
 	return stackCards.shift();
 }
+
 /*******************************************************/
 /* deleteAllStackCards：カード効果実行キューをすべて削除する
 /*******************************************************/
 function deleteAllStackCards(){
 	return stackCards.splice(0, stackCards.length);
 }
+
 /*******************************************************/
 /* shuffleArray：配列のシャッフル
 /*******************************************************/
-function shuffleArray(array) {
+function shuffleArray(array){
 	const shuffled = [...array]; // 元の配列を破壊しないようにコピー
-	for (let i = shuffled.length - 1; i > 0; i--) {
+	for(let i = shuffled.length - 1; i > 0; i--){
 		// 0 から i までのランダムなインデックスを生成
-		let j = Math.floor(Math.random() * (i + 1));
+		const j = Math.floor(Math.random() * (i + 1));
 		// 要素を交換
 		[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
 	}
 	return shuffled;
 }
+
 /*******************************************************/
-/* localStorage：localStorageアクセス関数
+/* getLocalStorage：指定キーの保存データを読み込んで復元する
 /*******************************************************/
-function getLocalStorage(key) {
+function getLocalStorage(key){
 	const item = localStorage.getItem(key);
 	const parseItem = item ? JSON.parse(item) : null;
 	return parseItem;
 }
-function setLocalStorage(key, value) {
+
+/*******************************************************/
+/* setLocalStorage：値をJSONに変換して保存する
+/*******************************************************/
+function setLocalStorage(key, value){
 	localStorage.setItem(key, JSON.stringify(value));
 }
-function removeLocalStorage(key) {
+
+/*******************************************************/
+/* removeLocalStorage：指定キーの保存データを削除する
+/*******************************************************/
+function removeLocalStorage(key){
 	localStorage.removeItem(key);
 }
 
 /*******************************************************/
 /* sleep：スリープ関数
 /*******************************************************/
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+function sleep(ms){
+	return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/*******************************************************/
+/* createZoneCard：移動先のIDとカード情報を持つオブジェクトを作成する
+/*******************************************************/
+function createZoneCard(card, id){
+	// 領域間の移動では戦闘中に変化したコストなどを引き継ぐため、従来どおりamountを共有する。
+	return {
+		id: id,
+		No: card.No,
+		key: card.key,
+		name: card.name,
+		class: card.class,
+		rarity: card.rarity,
+		type: card.type,
+		func: card.func,
+		image: card.image,
+		effect: card.effect,
+		amount: card.amount
+	};
+}
+
+/*******************************************************/
+/* renumberCards：カードの並び順に従って1からIDを振り直す
+/*******************************************************/
+function renumberCards(cards){
+	return cards.map((card, index) => ({...card, id: index + 1}));
+}

@@ -1,24 +1,28 @@
+// 画面要素の生成とゲーム状態の表示
 
 /***************************************************************************************/
 /* カードDOM作成処理
 /***************************************************************************************/
+/*******************************************************/
+/* createCardDom：カードDOM作成処理
+/*******************************************************/
 function createCardDom(card){
 	let effect = card.effect;
 	if('attack' in card.amount){
-		attackDamage = calcDamage(card.amount, currentTarget);
-		if (card.amount.attack > attackDamage) {
+		const attackDamage = calcDamage(card.amount, currentTarget);
+		if(card.amount.attack > attackDamage){
 			effect = effect.replace(/{A}/g, `<span class='down'>${attackDamage}</span>`);
-		} else if (card.amount.attack < attackDamage){
+		} else if(card.amount.attack < attackDamage){
 			effect = effect.replace(/{A}/g, `<span class='up'>${attackDamage}</span>`);
 		} else {
 			effect = effect.replace(/{A}/g, `${attackDamage}`);
 		}
 	}
 	if('block' in card.amount){
-		blockCount = calcBlock(card.amount.block);
-		if (card.amount.block > blockCount) {
+		const blockCount = calcBlock(card.amount.block);
+		if(card.amount.block > blockCount){
 			effect = effect.replace(/{B}/g, `<span class='down'>${blockCount}</span>`);
-		} else if (card.amount.block < blockCount){
+		} else if(card.amount.block < blockCount){
 			effect = effect.replace(/{B}/g, `<span class='up'>${blockCount}</span>`);
 		} else {
 			effect = effect.replace(/{B}/g, `${blockCount}`);
@@ -57,27 +61,27 @@ function createCardDom(card){
 	const typeParagraph = $('<p>')
 		.addClass('type')
 		.html(card.type);
-		
+
 	const costDiv = $('<div>');
 	if('costChange' in card.amount){
 		const changeFunc = globalThis[card.amount.costChange];
-		if( typeof changeFunc === 'function'){
-			ret = changeFunc(card.amount);
+		if(typeof changeFunc === 'function'){
+			changeFunc(card.amount);
 		}
 	}
 	if('changedCost' in card.amount && card.amount.cost !== 'X'){
 		costDiv
 			.addClass('costDown')
 			.html(card.amount.changedCost);
-	}else if('untilPlayCost' in card.amount && card.amount.cost !== 'X'){
+	} else if('untilPlayCost' in card.amount && card.amount.cost !== 'X'){
 		costDiv
 			.addClass('costDown')
 			.html(card.amount.untilPlayCost);
-	}else if('tmpCost' in card.amount && card.amount.cost !== 'X'){
+	} else if('tmpCost' in card.amount && card.amount.cost !== 'X'){
 		costDiv
 			.addClass('costDown')
 			.html(card.amount.tmpCost);
-	}else{
+	} else {
 		costDiv.html(card.amount.cost);
 	}
 	const cardImage = $('<img>')
@@ -93,22 +97,26 @@ function createCardDom(card){
 		.append(typeParagraph)
 		.append(textParagraph)
 		.append(costDiv);
-	if (card.class == cardClass.gran) {
+	if(card.class === cardClass.gran){
 		cardDiv.addClass('gran-card');
-	} else if (card.class == cardClass.djeeta) {
+	} else if(card.class === cardClass.djeeta){
 		cardDiv.addClass('djeeta-card');
-	} else if (card.class == cardClass.common) {
+	} else if(card.class === cardClass.common){
 		cardDiv.addClass('common-card');
-	} else if (card.class == cardClass.abnormal) {
+	} else if(card.class === cardClass.abnormal){
 		cardDiv.addClass('abnormal-card');
-	} else if (card.class == cardClass.curse) {
+	} else if(card.class === cardClass.curse){
 		cardDiv.addClass('curse-card');
 	}
 	return cardDiv;
 }
+
 /***************************************************************************************/
 /* アーティファクトDOMを生成
 /***************************************************************************************/
+/*******************************************************/
+/* createArtifactDom：アーティファクトDOMを生成
+/*******************************************************/
 function createArtifactDom(artifact){
 	const modalName = $('<p>')
 		.append(artifact.name);
@@ -141,6 +149,7 @@ function createArtifactDom(artifact){
 	}
 	return artifactDiv;
 }
+
 /***************************************************************************************/
 /* トップページDOM作成処理
 /***************************************************************************************/
@@ -148,104 +157,44 @@ function createArtifactDom(artifact){
 /* createTopPageCardListDom：トップページのカードリストを表示
 /*******************************************************/
 function createTopPageCardListDom(){
-	$('#panel1').html('');
-	Object.values(granCardList).forEach((card) => {
-		const cardDiv = createCardDom(card);
-		cardDiv.addClass('show-card');
-		$('#panel1').append(cardDiv);
-	});
-	$('#panel2').html('');
-	Object.values(djeetaCardList).forEach((card) => {
-		const cardDiv = createCardDom(card);
-		cardDiv.addClass('show-card');
-		$('#panel2').append(cardDiv);
-	});
-	$('#panel3').html('');
-	Object.values(commonCardList).forEach((card) => {
-		const cardDiv = createCardDom(card);
-		cardDiv.addClass('show-card');
-		$('#panel3').append(cardDiv);
-	});
+	renderCardPanel('#panel1', granCardList);
+	renderCardPanel('#panel2', djeetaCardList);
+	renderCardPanel('#panel3', commonCardList);
 }
+
+/*******************************************************/
+/* createTopPageEnhancedCardListDom：強化後のカード一覧をタイトル画面に表示する
+/*******************************************************/
 function createTopPageEnhancedCardListDom(){
-	$('#panel1').html('');
-	Object.values(granEnhancedCardList).forEach((card) => {
-		const cardDiv = createCardDom(card);
-		cardDiv.addClass('show-card');
-		$('#panel1').append(cardDiv);
-	});
-	$('#panel2').html('');
-	Object.values(djeetaEnhancedCardList).forEach((card) => {
-		const cardDiv = createCardDom(card);
-		cardDiv.addClass('show-card');
-		$('#panel2').append(cardDiv);
-	});
-	$('#panel3').html('');
-	Object.values(commonEnhancedCardList).forEach((card) => {
-		const cardDiv = createCardDom(card);
-		cardDiv.addClass('show-card');
-		$('#panel3').append(cardDiv);
-	});
+	renderCardPanel('#panel1', granEnhancedCardList);
+	renderCardPanel('#panel2', djeetaEnhancedCardList);
+	renderCardPanel('#panel3', commonEnhancedCardList);
 }
+
 /*******************************************************/
 /* createTopPageArtifactListDom：トップページのアーティファクトリストを表示
 /*******************************************************/
 function createTopPageArtifactListDom(){
 	console.log('createTopPageArtifactListDom');
-	Object.values(normalArtifact)
-	.filter((artifact) => artifact.rarity === artifactRarity.starter)
-	.forEach((artifact) => {
-		const artifactDiv = createArtifactDom(artifact);
-		artifactDiv.addClass('display-list');
-		$('.starter-list').append(artifactDiv);
-	});
+	appendArtifactGroup('.starter-list', artifactRarity.starter);
 
-	Object.values(normalArtifact)
-	.filter((artifact) => artifact.rarity === artifactRarity.common)
-	.forEach((artifact) => {
-		const artifactDiv = createArtifactDom(artifact);
-		artifactDiv.addClass('display-list');
-		$('.common-list').append(artifactDiv);
-	});
+	appendArtifactGroup('.common-list', artifactRarity.common);
 
-	Object.values(normalArtifact)
-	.filter((artifact) => artifact.rarity === artifactRarity.uncommon)
-	.forEach((artifact) => {
-		const artifactDiv = createArtifactDom(artifact);
-		artifactDiv.addClass('display-list');
-		$('.uncommon-list').append(artifactDiv);
-	});
-	
-	Object.values(normalArtifact)
-	.filter((artifact) => artifact.rarity === artifactRarity.rare)
-	.forEach((artifact) => {
-		const artifactDiv = createArtifactDom(artifact);
-		artifactDiv.addClass('display-list');
-		$('.rare-list').append(artifactDiv);
-	});
-	
-	Object.values(normalArtifact)
-	.filter((artifact) => artifact.rarity === artifactRarity.boss)
-	.forEach((artifact) => {
-		const artifactDiv = createArtifactDom(artifact);
-		artifactDiv.addClass('display-list');
-		$('.boss-list').append(artifactDiv);
-	});
+	appendArtifactGroup('.uncommon-list', artifactRarity.uncommon);
 
-	Object.values(normalArtifact)
-	.filter((artifact) => artifact.rarity === artifactRarity.shop)
-	.forEach((artifact) => {
-		const artifactDiv = createArtifactDom(artifact);
-		artifactDiv.addClass('display-list');
-		$('.shop-list').append(artifactDiv);
-	});
+	appendArtifactGroup('.rare-list', artifactRarity.rare);
+
+	appendArtifactGroup('.boss-list', artifactRarity.boss);
+
+	appendArtifactGroup('.shop-list', artifactRarity.shop);
 }
+
 /*******************************************************/
-/* createTopPageCardListDom：トップページのカードリストを表示
+/* createTopPageProcessDom：タイトル画面のコレクションの表示切り替えを設定する
 /*******************************************************/
 function createTopPageProcessDom(){
-	$( 'input[name="card-list-group"]:radio' ).change(() => {
-		let selectedID = $('input[name="card-list-group"]:checked').attr('id');
+	$('input[name="card-list-group"]:radio').change(() => {
+		const selectedID = $('input[name="card-list-group"]:checked').attr('id');
 		switch(selectedID){
 			case 'gran':
 				$('.tab-header')
@@ -270,7 +219,7 @@ function createTopPageProcessDom(){
 		}
 	});
 	$('.upgrade-checkbox').change(() => {
-		const checked = $('.upgrade-checkbox').prop("checked");
+		const checked = $('.upgrade-checkbox').prop('checked');
 		if(checked){
 			createTopPageEnhancedCardListDom();
 		} else {
@@ -279,6 +228,7 @@ function createTopPageProcessDom(){
 	});
 
 }
+
 /*******************************************************/
 /* createStartBtnDom：トップページのスタートボタンの表示
 /*******************************************************/
@@ -293,7 +243,7 @@ function createStartBtnDom(){
 		.append(playSpan);
 	$('.start-btn-area').append(playAnchor);
 
-	if (getLocalStorage(keyContinueFlag)) {
+	if(getLocalStorage(keyContinueFlag)){
 		const continueBtn1Image = $('<img>')
 			.attr('src', 'images/btn1.png');
 		const continueSpan = $('<span>')
@@ -325,17 +275,19 @@ function createStartBtnDom(){
 		.append(creditSpan);
 	$('.start-btn-area').append(creditAnchor);
 }
+
 /***************************************************************************************/
 /* ステータスDOM作成処理
 /***************************************************************************************/
 /*******************************************************/
-/* updateMoneyDom：HPをDOM更新する
+/* updateHPDom：ヘッダーの現在HPと最大HPを更新する
 /*******************************************************/
 function updateHPDom(status = playerStatus){
 	$('.remainHp').html(status.remainHP);
 	$('.maxHp').html(status.maxHP);
 	return;
 }
+
 /*******************************************************/
 /* updateMoneyDom：所持コインをDOM更新する
 /*******************************************************/
@@ -352,9 +304,10 @@ function updateArtifactDom(){
 	myArtifacts.forEach((artifact) => {
 		const artifactDiv = createArtifactDom(artifact);
 		$('.artifact-area')
-			.append(artifactDiv)
+			.append(artifactDiv);
 	});
 }
+
 /*******************************************************/
 /* setupOriginalDeckBtnDom：デッキアイコンをDOM更新する
 /*******************************************************/
@@ -363,10 +316,10 @@ function setupOriginalDeckBtnDom(){
 		.html(myOriginalDeck.length);
 	$('.card-list').html('');
 	myOriginalDeck.forEach((card) => {
-		const CardDiv = createCardDom(card);
-		CardDiv
+		const cardDiv = createCardDom(card);
+		cardDiv
 			.addClass('show-card');
-		$('.card-list').append(CardDiv);
+		$('.card-list').append(cardDiv);
 	});
 	$('.deck-space')
 		.off()
@@ -383,55 +336,60 @@ function setupOriginalDeckBtnDom(){
 
 	return;
 }
+
 /***************************************************************************************/
 /* イベントDOM作成処理
 /***************************************************************************************/
 /*******************************************************/
-/* appendTalkingBtn：hand-areaの会話ボタンを削除する
+/* deleteTalkingBtn：hand-areaの会話ボタンを削除する
 /*******************************************************/
 function deleteTalkingBtn(){
-	$('.talk-area').html('')
-	return
+	$('.talk-area').html('');
+	return;
 }
+
 /*******************************************************/
-/* ステージエリアの非表示
+/* hiddenStageArea：ステージエリアの非表示
 /*******************************************************/
 function hiddenStageArea(){
 	$('.battle-area').addClass('hidden');
 	$('.shop-area').addClass('hidden');
 	$('.info-area').addClass('hidden');
 }
+
 /*******************************************************/
-/* 休憩イベントエリアの表示
+/* displayRestEventArea：休憩イベントエリアの表示
 /*******************************************************/
 function displayRestEventArea(){
 	hiddenStageArea();
 	$('.rest-area').removeClass('hidden');
 	$('.talk-area').removeClass('hidden');
 }
+
 /*******************************************************/
-/* ショップイベントエリアの表示
+/* displayShopEventArea：ショップイベントエリアの表示
 /*******************************************************/
 function displayShopEventArea(){
 	hiddenStageArea();
 	$('.shop-area').removeClass('hidden');
 	$('.talk-area').removeClass('hidden');
 }
+
 /*******************************************************/
-/* 宝箱イベントエリアの表示
+/* displayGiftEventArea：宝箱イベントエリアの表示
 /*******************************************************/
 function displayGiftEventArea(){
 	const selectChara = getLocalStorage(keySelectChara);
 	hiddenStageArea();
 	$('.battle-area').removeClass('hidden');
 	$('.talk-area').removeClass('hidden');
-	//プレイヤー立ち絵
-	$(`.player-area`).html('');
+	// プレイヤー立ち絵
+	$('.player-area').html('');
 	const playerImage = $('<img>')
 		.addClass('player-picture');
-	if (selectChara === selectCharacter.gran.name){
+	if(selectChara === selectCharacter.gran.name){
 		playerImage.attr('src', 'images/gifs/gran_idle.gif');
-	} else if (selectChara === selectCharacter.djeeta.name){
+	} else if(selectChara === selectCharacter.djeeta.name){
 		playerImage.attr('src', 'images/gifs/djeeta_idle.gif');
 	} else {
 		alert('別キャラが選択されています。');
@@ -440,18 +398,18 @@ function displayGiftEventArea(){
 	const playerAreaInnerDiv = $('<div>')
 		.addClass('player-area-inner')
 		.append(playerImage);
-	$(`.player-area`)
+	$('.player-area')
 		.append(playerAreaInnerDiv);
-	
-	//ミミックの立ち絵
-	$(`.enemies-area`).html('');
+
+	// ミミックの立ち絵
+	$('.enemies-area').html('');
 	const enemyImage = $('<img>')
-			.attr('src', 'images/enemy/small/mimic.png');
+		.attr('src', 'images/enemy/small/mimic.png');
 	const enemyAreaDiv = $('<div>')
 		.addClass('enemy-area')
 		.addClass('small')
 		.append(enemyImage);
-	$(`.enemies-area`).append(enemyAreaDiv);
+	$('.enemies-area').append(enemyAreaDiv);
 }
 
 /*******************************************************/
@@ -469,6 +427,7 @@ function createCardPrice(price, discount){
 	}
 	return priceDiv;
 }
+
 /*******************************************************/
 /* insertCardsToOriginalDeckDom：デッキ挿入DOM生成
 /*******************************************************/
@@ -484,11 +443,12 @@ function insertCardsToOriginalDeckDom(cards){
 		}, 1000);
 	});
 }
+
 /***************************************************************************************/
 /* バトル用DOM要素の更新処理
 /***************************************************************************************/
 /*******************************************************/
-/* バトルエリアの表示
+/* displayBattleArea：バトルエリアの表示
 /*******************************************************/
 function displayBattleArea(){
 	$('.rest-area').addClass('hidden');
@@ -498,12 +458,17 @@ function displayBattleArea(){
 	$('.battle-area').removeClass('hidden');
 	$('.info-area').removeClass('hidden');
 }
+
+/*******************************************************/
+/* hiddenBattleArea：戦闘画面と報酬画面を非表示にする
+/*******************************************************/
 function hiddenBattleArea(){
 	$('.result-modal').removeClass('active');
 	$('.battle-area').addClass('hidden');
 	$('.info-area').addClass('hidden');
 	$('.hand-area').html('');
 }
+
 /*******************************************************/
 /* changeBattleArea：バトルエリアを変更
 /*******************************************************/
@@ -523,46 +488,50 @@ function changeBattleArea(select){
 			break;
 	}
 }
+
 /*******************************************************/
 /* updateDeckDom：デッキ用DOMを生成
 /*******************************************************/
 function updateDeckDom(){
-	const deckImage = $(`.deck-area`).children('img');
+	const deckImage = $('.deck-area').children('img');
 	if(myDeck.length <= 0){
 		deckImage.addClass('empty');
-	}else{
+	} else {
 		deckImage.removeClass('empty');
 	}
-	$(`.deck-count`).html(`${myDeck.length}`);
+	$('.deck-count').html(`${myDeck.length}`);
 }
+
 /*******************************************************/
 /* updateTrashDom：捨て札用DOMを生成
 /*******************************************************/
 function updateTrashDom(){
-	const trashImage = $(`.trash-area`).children('img');
+	const trashImage = $('.trash-area').children('img');
 	if(myTrash.length <= 0){
 		trashImage.addClass('empty');
-	}else{
+	} else {
 		trashImage.removeClass('empty');
 	}
-	$(`.trash-count`).html(`${myTrash.length}`);
+	$('.trash-count').html(`${myTrash.length}`);
 }
+
 /*******************************************************/
 /* updateDiscardDom：捨て札用DOMを生成
 /*******************************************************/
 function updateDiscardDom(){
 	if(discard.length <= 0){
 		$('.discard').addClass('empty');
-	}else{
+	} else {
 		$('.discard').removeClass('empty');
 	}
-	$(`.discard-count`).html(`${discard.length}`);
+	$('.discard-count').html(`${discard.length}`);
 }
+
 /*******************************************************/
 /* updateEnergyDom：残りエネルギー用DOMを生成
 /*******************************************************/
 function updateEnergyDom(){
-	$(`.energy-count`).html(`${playerStatus.remainEnergy}/${playerStatus.maxEnergy}`);
+	$('.energy-count').html(`${playerStatus.remainEnergy}/${playerStatus.maxEnergy}`);
 }
 
 /*******************************************************/
@@ -572,9 +541,9 @@ function updatePlayerAreaDom(argPlayerStatus){
 	updateHPDom(argPlayerStatus);
 	console.log('updatePlayerAreaDom');
 	const selectChara = getLocalStorage(keySelectChara);
-	$(`.player-area`).html('');
+	$('.player-area').html('');
 	// HPバー[player-hp-container]の要素
-	const remainHP = 100 * ( argPlayerStatus.remainHP / argPlayerStatus.maxHP );
+	const remainHP = 100 * (argPlayerStatus.remainHP / argPlayerStatus.maxHP);
 	const hpBerDiv = $('<div>')
 		.addClass('player-hp-bar')
 		.css('width', `${remainHP}%`);
@@ -584,7 +553,7 @@ function updatePlayerAreaDom(argPlayerStatus){
 		.addClass('player-hp-container')
 		.append(hpBerDiv)
 		.append(hpParagraph);
-	if (argPlayerStatus.block > 0) {
+	if(argPlayerStatus.block > 0){
 		hpContainerDiv.addClass('block');
 		const blockImage = $('<img>')
 			.attr('src', 'images/status/block.png');
@@ -608,9 +577,9 @@ function updatePlayerAreaDom(argPlayerStatus){
 	// プレイヤー立ち絵の要素
 	const playerImage = $('<img>')
 		.addClass('player-picture');
-	if (selectChara === selectCharacter.gran.name){
+	if(selectChara === selectCharacter.gran.name){
 		playerImage.attr('src', 'images/gifs/gran_idle.gif');
-	} else if (selectChara === selectCharacter.djeeta.name){
+	} else if(selectChara === selectCharacter.djeeta.name){
 		playerImage.attr('src', 'images/gifs/djeeta_idle.gif');
 	} else {
 		alert('別キャラが選択されています。');
@@ -661,9 +630,10 @@ function updatePlayerAreaDom(argPlayerStatus){
 		}, () => {
 			modalsDiv.addClass('hidden');
 		});
-	$(`.player-area`)
+	$('.player-area')
 		.append(playerAreaInnerDiv);
 }
+
 /*******************************************************/
 /* updatePlayerStatusDom：プレイヤーのステータス部を生成
 /*******************************************************/
@@ -672,7 +642,7 @@ function updatePlayerStatusDom(argPlayerStatus){
 	console.log('updatePlayerStatusDom');
 	$('.player-hp').html('');
 	// HPバー[player-hp-container]の要素
-	const remainHP = 100 * ( argPlayerStatus.remainHP / argPlayerStatus.maxHP );
+	const remainHP = 100 * (argPlayerStatus.remainHP / argPlayerStatus.maxHP);
 	const hpBerDiv = $('<div>')
 		.addClass('player-hp-bar')
 		.css('width', `${remainHP}%`);
@@ -682,7 +652,7 @@ function updatePlayerStatusDom(argPlayerStatus){
 		.addClass('player-hp-container')
 		.append(hpBerDiv)
 		.append(hpParagraph);
-	if (argPlayerStatus.block > 0) {
+	if(argPlayerStatus.block > 0){
 		hpContainerDiv.addClass('block');
 		const blockImage = $('<img>')
 			.attr('src', 'images/status/block.png');
@@ -729,12 +699,13 @@ function updatePlayerStatusDom(argPlayerStatus){
 		$('.player-modals').append(modalDiv);
 	});
 }
+
 /*******************************************************/
 /* updateEnemyAreaDom：エネミーエリアを生成
 /*******************************************************/
 function updateEnemyAreaDom(argEnemies, omenFlag = false){
 	console.log('updateEnemyAreaDom');
-	$(`.enemies-area`).html('');
+	$('.enemies-area').html('');
 	argEnemies.forEach((enemy) => {
 		// 敵立ち絵要素
 		const enemyImage = $('<img>')
@@ -753,7 +724,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 		const hpContainerDiv = $('<div>')
 			.addClass('enemy-hp-container')
 			.append(hpContainerInnerDiv);
-		if (enemy.currentStatus.block > 0) {
+		if(enemy.currentStatus.block > 0){
 			hpContainerDiv.addClass('block');
 			const blockImage = $('<img>')
 				.attr('src', 'images/status/block.png');
@@ -821,10 +792,9 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 			}, () => {
 				modalsDiv.addClass('hidden');
 			});
-		
-		if (omenFlag || Object.keys(enemy.currentStatus.nextAction).length === 0){
-			const energyNotOmen = myArtifacts.find((artifact) => 
-				artifact.name === normalArtifact.energyNotOmen.name);
+
+		if(omenFlag || Object.keys(enemy.currentStatus.nextAction).length === 0){
+			const energyNotOmen = ownedArtifact('energyNotOmen');
 			if(energyNotOmen){
 				const omenName = $('<p>')
 					.append('予測不能');
@@ -839,7 +809,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 					.addClass('omen')
 					.append(omenInnerDiv);
 				enemyAreaDiv.append(omenDiv);
-			}else{
+			} else {
 				// 予測攻撃[omen]の要素
 				const omenModalImage = $('<img>')
 					.attr('src', enemy.currentStatus.nextAction.image);
@@ -853,7 +823,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 					.addClass('omen-inner')
 					.append(nextActionImage);
 				if(enemy.currentStatus.nextAction.damage > 0){
-					let totalAttack = calcEnemyDamage(enemy.currentStatus.nextAction.damage, enemy, playerStatus);
+					const totalAttack = calcEnemyDamage(enemy.currentStatus.nextAction.damage, enemy, playerStatus);
 					const damageDiv = $('<div>')
 						.addClass('damage')
 						.html(totalAttack);
@@ -868,7 +838,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 				enemyAreaDiv.append(omenDiv);
 			}
 		}
-		$(`.enemies-area`).append(enemyAreaDiv);
+		$('.enemies-area').append(enemyAreaDiv);
 		if(enemy.currentStatus.status.some(status => status.id === dead.id)){
 			enemyAreaDiv.addClass('defeated');
 		} else {
@@ -879,9 +849,10 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 				updateHandDom();
 			});
 		}
-		$(`#${enemy.currentStatus.divId}`)
+		$(`#${enemy.currentStatus.divId}`);
 	});
 }
+
 /*******************************************************/
 /* updateEnemyStatusDom：エネミーのステータス部を生成
 /*******************************************************/
@@ -889,7 +860,7 @@ function updateEnemyStatusDom(argEnemies){
 	console.log('updateEnemyStatusDom');
 	argEnemies.forEach((enemy) => {
 		// 残りHP[enemy-hp-container]要素
-		const hpContainerDiv = 
+		const hpContainerDiv =
 			$(`#${enemy.currentStatus.divId}`).children('.enemy-hp-container');
 		hpContainerDiv.html('');
 		const remainHP = 100 * (enemy.currentStatus.remainHP / enemy.currentStatus.maxHP);
@@ -903,7 +874,7 @@ function updateEnemyStatusDom(argEnemies){
 			.append(hpBerDiv)
 			.append(hpParagraph);
 		hpContainerDiv.append(hpContainerInnerDiv);
-		if (enemy.currentStatus.block > 0) {
+		if(enemy.currentStatus.block > 0){
 			hpContainerDiv.addClass('block');
 			const blockImage = $('<img>')
 				.attr('src', 'images/status/block.png');
@@ -921,15 +892,14 @@ function updateEnemyStatusDom(argEnemies){
 				.append(blockDiv);
 		}
 		// ステータス[status]の要素
-		const statusesDiv = 
+		const statusesDiv =
 			$(`#${enemy.currentStatus.divId}`).children('.statuses');
 		statusesDiv.html('');
 		// 状態変化モーダルの枠
-		const modalsDiv = 
+		const modalsDiv =
 			$(`#${enemy.currentStatus.divId}`).children('.enemy-modals');
 		modalsDiv.html('');
-		const energyNotOmen = myArtifacts.find((artifact) => 
-			artifact.name === normalArtifact.energyNotOmen.name);
+		const energyNotOmen = ownedArtifact('energyNotOmen');
 		if(energyNotOmen){
 			const omenName = $('<p>')
 				.append('予測不能');
@@ -938,7 +908,7 @@ function updateEnemyStatusDom(argEnemies){
 				.append(omenName)
 				.append('この敵が予定している<br>行動を予測できません。');
 			modalsDiv.append(omenModalDiv);
-		}else{
+		} else {
 			const omenModalImage = $('<img>')
 				.attr('src', enemy.currentStatus.nextAction.image);
 			const omenName = $('<p>')
@@ -1000,20 +970,21 @@ function fadeInEnemyOmenDom(){
 			.append(omenInnerDiv);
 		$(`#${enemy.currentStatus.divId}`).append(omenDiv);
 
-		omenDiv.animate({ opacity: '1' }, omenFadeInWaitTime, "easeInQuart");
+		omenDiv.animate({opacity: '1'}, omenFadeInWaitTime, 'easeInQuart');
 	});
 }
+
 /*******************************************************/
-/* fadeInEnemyOmenDom：予兆アイコンをフェードアウト
+/* fadeOutEnemyOmenDom：予兆アイコンをフェードアウト
 /*******************************************************/
 function fadeOutEnemyOmenDom(enemy){
 	// 予測攻撃[omen]の要素
 	$(`#${enemy.currentStatus.divId}`).children('.omen')
-		.animate({ 
+		.animate({
 			opacity: '0',
 			top: '50px'
-		}, omenFadeOutWaitTime, "linear");
-	
+		}, omenFadeOutWaitTime, 'linear');
+
 }
 
 /*******************************************************/
@@ -1024,6 +995,7 @@ function openHandDecideArea(){
 	$('.hand-decide-area').addClass('active');
 	$('.hand-area').addClass('front');
 }
+
 /*******************************************************/
 /* closeHandDecideArea：手札を選択する画面のDOM終了
 /*******************************************************/
@@ -1031,43 +1003,50 @@ function closeHandDecideArea(){
 	$('.black-back-area').removeClass('active');
 	$('.hand-decide-area').removeClass('active');
 	$('.hand-area').removeClass('front');
-	$(`.hand-card`).removeClass('select');
-	$(`.hand-enhance-area`).addClass('hidden');
+	$('.hand-card').removeClass('select');
+	$('.hand-enhance-area').addClass('hidden');
 }
+
 /*******************************************************/
-/* updateTrashDecideTitleDom：カードを捨てるUIのDOM生成
+/* updateHandDecideTitleDom：手札選択画面の案内を更新する
 /*******************************************************/
 function updateHandDecideTitleDom(text){
 	$('.hand-decide-title').html(text);
 }
 
 /*******************************************************/
-/* updateRestoreDecideTitleDom：カードを拾うUIのDOM生成
+/* updateReturnDecideTitleDom：カードの移動先や選択条件を案内する
 /*******************************************************/
 function updateReturnDecideTitleDom(text){
 	$('.return-decide-title').html(text);
 }
+
 /*******************************************************/
-/* updateEnergyDom：手札用DOMを生成
+/* updateHandDom：現在の手札から表示とクリック処理を作り直す
 /*******************************************************/
 function updateHandDom(){
 	console.log('updateHandDom');
-	$(`.hand-area`).html('');
+	$('.hand-area').html('');
 	myHand.forEach((hand) => {
 		const handCardDiv = createCardDom(hand);
 		handCardDiv
 			.attr('id', `hand-card${hand.id}`)
 			.addClass('hand-card')
 			// 手札クリック時の処理登録
-			.click(hand ,() => {
+			.click(hand, () => {
 				clickHandProcess(handCardDiv, hand);
 			});
-		$(`.hand-area`).append(handCardDiv);
+		$('.hand-area').append(handCardDiv);
 	});
 }
+
+/*******************************************************/
+/* hiddenHandDom：手札表示を消去する
+/*******************************************************/
 function hiddenHandDom(){
-	$(`.hand-area`).html('');
+	$('.hand-area').html('');
 }
+
 /*******************************************************/
 /* createDeckListDom：デッキ一覧のDOM生成
 /*******************************************************/
@@ -1076,8 +1055,7 @@ function createDeckListDom(){
 	$('.list-area').addClass('active');
 	$('.card-list').html('');
 	const copyDeck = deepCopyCardList(myDeck);
-	const eye = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.eye.name);
+	const eye = ownedArtifact('eye');
 	if(!eye){
 		copyDeck.sort((a, b) => {
 			return a.No > b.No ? 1 : -1;
@@ -1090,6 +1068,7 @@ function createDeckListDom(){
 		$('.card-list').append(deckCardDiv);
 	});
 }
+
 /*******************************************************/
 /* createTrashListDom：捨て札一覧のDOM生成
 /*******************************************************/
@@ -1104,6 +1083,7 @@ function createTrashListDom(){
 		$('.card-list').append(trashCardDiv);
 	});
 }
+
 /*******************************************************/
 /* createDiscardListDom：廃棄札一覧のDOM生成
 /*******************************************************/
@@ -1118,8 +1098,9 @@ function createDiscardListDom(){
 		$('.card-list').append(discardCardDiv);
 	});
 }
+
 /*******************************************************/
-/* createDeckListDom：デッキ一覧のDOM生成(カード効果用)
+/* createSearchListDom：カード効果で山札から選べる候補を表示する
 /*******************************************************/
 function createSearchListDom(){
 	$('.return-card-list').html('');
@@ -1139,6 +1120,7 @@ function createSearchListDom(){
 		$('.return-card-list').append(searchCardDiv);
 	});
 }
+
 /*******************************************************/
 /* createRestoreListDom：捨て札一覧のDOM生成(カード効果用)
 /*******************************************************/
@@ -1155,6 +1137,7 @@ function createRestoreListDom(){
 		$('.return-card-list').append(restoreCardDiv);
 	});
 }
+
 /*******************************************************/
 /* createReuseListDom：廃棄札一覧のDOM生成(カード効果用)
 /*******************************************************/
@@ -1171,49 +1154,55 @@ function createReuseListDom(){
 		$('.return-card-list').append(reuseCardDiv);
 	});
 }
+
 /*******************************************************/
 /* updateEnhanceTitleDom：カード強化UIのDOM生成
 /*******************************************************/
 function updateEnhanceTitleDom(text){
 	$('.enhance-title').html(text);
 }
-/*****************************************************/
-/* カード報酬選択関数
-/*****************************************************/
+
+/*******************************************************/
+/* updateChoiceDecideTitleDom：候補から選ぶカードの案内を更新する
+/*******************************************************/
 function updateChoiceDecideTitleDom(text){
 	$('.choice-decide-title').html(text);
 }
+
+/*******************************************************/
+/* createChoiceExclusiveCardDom：専用カードの選択候補を表示する
+/*******************************************************/
 function createChoiceExclusiveCardDom(){
 	console.log('createChoiceExclusiveCardDom');
 	let selectCards = [];
 	const lastSelectCards = getLocalStorage(keyContinueChoice);
 
-	$(`.choice-card-list`).html('');
+	$('.choice-card-list').html('');
 	if(lastSelectCards){
 		selectCards = lastSelectCards;
-	}else{
+	} else {
 		const selectChara = getLocalStorage(keySelectChara);
 		let selectCardList = [];
-		if (selectChara) {
+		if(selectChara){
 			$('.name-space').html(selectChara);
-			if (selectChara === selectCharacter.gran.name){
+			if(selectChara === selectCharacter.gran.name){
 				selectCardList = Object.values(granCardList);
-			} else if (selectChara === selectCharacter.djeeta.name){
+			} else if(selectChara === selectCharacter.djeeta.name){
 				selectCardList = Object.values(djeetaCardList);
 			} else {
 				alert('別キャラが選択されています。');
 				window.location.href = 'index.html';
 			}
-		} else{
+		} else {
 			alert('キャラが選択されていません。');
 			window.location.href = 'index.html';
 		}
 		selectCards = shuffleArray(selectCardList)
-		.filter((card) => 
-			card.rarity === rarity.common ||
+			.filter((card) =>
+				card.rarity === rarity.common ||
 			card.rarity === rarity.uncommon ||
 			card.rarity === rarity.rare
-		).slice(0, 3);
+			).slice(0, 3);
 		setLocalStorage(keyContinueChoice, selectCards);
 	}
 	console.log(selectCards);
@@ -1221,29 +1210,32 @@ function createChoiceExclusiveCardDom(){
 		const selectCardDiv = createCardDom(card);
 		selectCardDiv
 			.addClass('select-card')
-			.click(card ,() => {
+			.click(card, () => {
 				GetChoiceCardAndCostDown(card);
 			});
-		$(`.choice-card-list`).append(selectCardDiv);
+		$('.choice-card-list').append(selectCardDiv);
 	});
 
 }
 
+/*******************************************************/
+/* createChoiceCommonCardDom：共通カードの選択候補を表示する
+/*******************************************************/
 function createChoiceCommonCardDom(){
 	console.log('createChoiceCommonCardDom');
 	let selectCards = [];
 	const lastSelectCards = getLocalStorage(keyContinueChoice);
 
-	$(`.choice-card-list`).html('');
+	$('.choice-card-list').html('');
 	if(lastSelectCards){
 		selectCards = lastSelectCards;
-	}else{
-		let selectCardList = Object.values(commonCardList)
-		.filter((card) => 
-			card.rarity === rarity.common ||
+	} else {
+		const selectCardList = Object.values(commonCardList)
+			.filter((card) =>
+				card.rarity === rarity.common ||
 			card.rarity === rarity.uncommon ||
 			card.rarity === rarity.rare
-		);
+			);
 		selectCards = shuffleArray(selectCardList).slice(0, 3);
 		setLocalStorage(keyContinueChoice, selectCards);
 	}
@@ -1252,41 +1244,44 @@ function createChoiceCommonCardDom(){
 		const selectCardDiv = createCardDom(card);
 		selectCardDiv
 			.addClass('select-card')
-			.click(card ,() => {
+			.click(card, () => {
 				GetChoiceCard(card);
 			});
-		$(`.choice-card-list`).append(selectCardDiv);
+		$('.choice-card-list').append(selectCardDiv);
 	});
 
 }
+
 /*******************************************************/
 /* disabledMyHand：手札のdisabled化
 /*******************************************************/
 function disabledMyHand(flag){
 	return $('.hand-area').prop('disabled', flag);
 }
+
 /*******************************************************/
-/* disabledMyHand：「ターン終了」ボタンのdisabled化
+/* disabledEndBtn：「ターン終了」ボタンのdisabled化
 /*******************************************************/
 function disabledEndBtn(flag){
-	if (flag) {
+	if(flag){
 		$('.end-btn').off();
 	} else {
 		$('.end-btn').off();
 		$('.end-btn').click((e) => {
 			const repair = playerStatus.statuses
 				.find((status) => status.id === buffStatus.repair.id);
-			if (repair){
+			if(repair){
 				startPhase(phase.repair);
-			}else{
+			} else {
 				startPhase(phase.enemy);
 			}
 		});
 	}
 	return $('.end-btn').prop('disabled', flag);
 }
+
 /*******************************************************/
-/* disabledMyHand：強化するカードの選択UIのDOM表示
+/* decideEnhanceCardDom：強化するカードの選択UIのDOM表示
 /*******************************************************/
 function decideEnhanceCardDom(card){
 	updateEnhanceTitleDom('この武器を強化しますか。');
@@ -1312,11 +1307,11 @@ function decideEnhanceCardDom(card){
 		enhancedCard = granEnhancedCardList[card.key];
 	} else if(card.class === cardClass.djeeta){
 		enhancedCard = djeetaEnhancedCardList[card.key];
-	}else if(card.class === cardClass.common){
+	} else if(card.class === cardClass.common){
 		enhancedCard = commonEnhancedCardList[card.key];
 	}
 	console.log(enhancedCard);
-	const enhancedCardDiv = createCardDom(enhancedCard)
+	const enhancedCardDiv = createCardDom(enhancedCard);
 	enhancedCardDiv
 		.addClass('enhance-decide-card')
 		.addClass('after');
@@ -1334,8 +1329,9 @@ function decideEnhanceCardDom(card){
 		exchangeEnhancedCard(card, enhancedCard);
 	});
 }
+
 /*******************************************************/
-/* disabledMyHand：強化するカードの選択UIのDOM表示(カード効果)
+/* selectEnhanceCardDom：強化するカードの選択UIのDOM表示(カード効果)
 /*******************************************************/
 function selectEnhanceCardDom(card){
 	$('.hand-enhance-area').html('');
@@ -1357,11 +1353,12 @@ function selectEnhanceCardDom(card){
 		.addClass('enhance-decide-card')
 		.addClass('after')
 		// 手札クリック時の処理登録
-		.click(enhancedCard ,() => {
+		.click(enhancedCard, () => {
 			decideEnhanceCardDom(enhancedCard);
 		});
 	$('.hand-enhance-area').append(enhancedCardDiv);
 }
+
 /***************************************************************************************/
 /* 戦闘報酬DOM作成処理
 /***************************************************************************************/
@@ -1392,12 +1389,13 @@ function updateResultContentDom(){
 			rewardFlag = true;
 		}
 	});
-	if (rewardFlag) {
+	if(rewardFlag){
 		$('.skip-btn').children('p').html('スキップ');
 	} else {
 		$('.skip-btn').children('p').html('進む');
 	}
 }
+
 /*******************************************************/
 /* moneyRewardDom：コイン報酬DOM生成
 /*******************************************************/
@@ -1423,6 +1421,7 @@ function moneyRewardDom(money){
 	$('.result-content').append(rewardDiv);
 
 }
+
 /*******************************************************/
 /* cardRewardDom：カード報酬DOM生成
 /*******************************************************/
@@ -1431,7 +1430,7 @@ function cardRewardDom(rewardCards){
 	const rewardImage = $('<img>')
 		.attr('src', 'images/information/card.png');
 	const rewardParagraph = $('<p>')
-		.html(`武器を入手`);
+		.html('武器を入手');
 	const rewardDiv = $('<div>')
 		.addClass('reward')
 		.append(rewardImage)
@@ -1441,18 +1440,19 @@ function cardRewardDom(rewardCards){
 		});
 	$('.result-content').append(rewardDiv);
 }
-/*****************************************************/
-/* カード報酬選択関数
-/*****************************************************/
+
+/*******************************************************/
+/* selectCardRewardDom：カード報酬選択関数
+/*******************************************************/
 function selectCardRewardDom(rewardCards){
-	$(`.select-cards-area`).html('');
-	$(`.select-skip`).html('');
+	$('.select-cards-area').html('');
+	$('.select-skip').html('');
 	console.log(rewardCards);
 	rewardCards.amount.forEach((card) => {
 		const selectCardDiv = createCardDom(card);
 		selectCardDiv
 			.addClass('select-card')
-			.click(card ,() => {
+			.click(card, () => {
 				addCardToOriginalDeck(card);
 				rewardCards.getFlag = false;
 				setupOriginalDeckBtnDom();
@@ -1461,7 +1461,7 @@ function selectCardRewardDom(rewardCards){
 				updateResultContentDom();
 				$('.card-select').removeClass('active');
 			});
-		$(`.select-cards-area`).append(selectCardDiv);
+		$('.select-cards-area').append(selectCardDiv);
 	});
 	const btnImage = $('<img>')
 		.attr('src', 'images/btn2.png');
@@ -1475,44 +1475,44 @@ function selectCardRewardDom(rewardCards){
 			updateResultContentDom();
 			$('.card-select').removeClass('active');
 		});
-	$(`.select-skip`).append(selectSkipBtnDiv);
-	const skipBonus = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.skipBonus.name);
+	$('.select-skip').append(selectSkipBtnDiv);
+	const skipBonus = ownedArtifact('skipBonus');
 	if(skipBonus){
 		const bonusBtnImage = $('<img>')
 			.attr('src', 'images/btn2.png');
 		const bonusParagraph = $('<p>')
 			.html('MaxHP+2');
 		const selectBonusBtnDiv = $('<div>')
-		.addClass('select-skip-btn')
-		.append(bonusBtnImage)
-		.append(bonusParagraph)
-		.click((e) => {
-			playerStatus.maxHP += 2;
-			recoveryHP(2);
-			updateHPDom();
-			rewardCards.getFlag = false;
-			setLocalStorage(keyContinueReward, rewards);
-			setLocalStorage(keyContinuePlayerStatus, playerStatus);
-			updateResultContentDom();
-			$('.card-select').removeClass('active');
-		});
-		$(`.select-skip`).append(selectBonusBtnDiv);
+			.addClass('select-skip-btn')
+			.append(bonusBtnImage)
+			.append(bonusParagraph)
+			.click((e) => {
+				playerStatus.maxHP += 2;
+				recoveryHP(2);
+				updateHPDom();
+				rewardCards.getFlag = false;
+				setLocalStorage(keyContinueReward, rewards);
+				setLocalStorage(keyContinuePlayerStatus, playerStatus);
+				updateResultContentDom();
+				$('.card-select').removeClass('active');
+			});
+		$('.select-skip').append(selectBonusBtnDiv);
 	}
 	$('.card-select').addClass('active');
 }
-/*****************************************************/
-/* カード報酬選択関数(アーティファクト用)
-/*****************************************************/
+
+/*******************************************************/
+/* selectCardRewardForArtifactDom：カード報酬選択関数(アーティファクト用)
+/*******************************************************/
 function selectCardRewardForArtifactDom(rewardCards){
-	$(`.select-cards-area`).html('');
-	$(`.select-skip`).html('');
+	$('.select-cards-area').html('');
+	$('.select-skip').html('');
 	console.log(rewardCards);
 	rewardCards.amount.forEach((card) => {
 		const selectCardDiv = createCardDom(card);
 		selectCardDiv
 			.addClass('select-card')
-			.click(card ,() => {
+			.click(card, () => {
 				addCardToOriginalDeck(card);
 				rewardCards.getFlag = false;
 				setupOriginalDeckBtnDom();
@@ -1520,7 +1520,7 @@ function selectCardRewardForArtifactDom(rewardCards){
 				$('.result-modal').removeClass('active');
 				$('.card-select').removeClass('active');
 			});
-		$(`.select-cards-area`).append(selectCardDiv);
+		$('.select-cards-area').append(selectCardDiv);
 	});
 	const btnImage = $('<img>')
 		.attr('src', 'images/btn2.png');
@@ -1535,37 +1535,37 @@ function selectCardRewardForArtifactDom(rewardCards){
 			$('.result-modal').removeClass('active');
 			$('.card-select').removeClass('active');
 		});
-	$(`.select-skip`).append(selectSkipBtnDiv);
-	const skipBonus = myArtifacts.find((artifact) => 
-		artifact.name === normalArtifact.skipBonus.name);
+	$('.select-skip').append(selectSkipBtnDiv);
+	const skipBonus = ownedArtifact('skipBonus');
 	if(skipBonus){
 		const bonusBtnImage = $('<img>')
 			.attr('src', 'images/btn2.png');
 		const bonusParagraph = $('<p>')
 			.html('MaxHP+2');
 		const selectBonusBtnDiv = $('<div>')
-		.addClass('select-skip-btn')
-		.append(bonusBtnImage)
-		.append(bonusParagraph)
-		.click((e) => {
-			playerStatus.maxHP += 2;
-			recoveryHP(2);
-			updateHPDom();
-			rewardCards.getFlag = false;
-			setLocalStorage(keyContinueReward, rewards);
-			setLocalStorage(keyContinuePlayerStatus, playerStatus);
-			updateResultContentDom();
-			removeLocalStorage(keyContinueReward);
-			$('.result-modal').removeClass('active');
-			$('.card-select').removeClass('active');
-		});
-		$(`.select-skip`).append(selectBonusBtnDiv);
+			.addClass('select-skip-btn')
+			.append(bonusBtnImage)
+			.append(bonusParagraph)
+			.click((e) => {
+				playerStatus.maxHP += 2;
+				recoveryHP(2);
+				updateHPDom();
+				rewardCards.getFlag = false;
+				setLocalStorage(keyContinueReward, rewards);
+				setLocalStorage(keyContinuePlayerStatus, playerStatus);
+				updateResultContentDom();
+				removeLocalStorage(keyContinueReward);
+				$('.result-modal').removeClass('active');
+				$('.card-select').removeClass('active');
+			});
+		$('.select-skip').append(selectBonusBtnDiv);
 	}
 	$('.card-select').addClass('active');
 }
-/*****************************************************/
-/* アーティファクト報酬DOM生成
-/*****************************************************/
+
+/*******************************************************/
+/* artifactRewardDom：アーティファクト報酬DOM生成
+/*******************************************************/
 function artifactRewardDom(rewardArtifact){
 	console.log(rewardArtifact);
 	// アーティファクト報酬
@@ -1589,15 +1589,16 @@ function artifactRewardDom(rewardArtifact){
 		});
 	$('.result-content').append(rewardDiv);
 }
-/*****************************************************/
-/* アーティファクト報酬DOM生成(ボス用)
-/*****************************************************/
+
+/*******************************************************/
+/* artifactRewardForBossDom：アーティファクト報酬DOM生成(ボス用)
+/*******************************************************/
 function artifactRewardForBossDom(rewardArtifacts){
 	// 武器報酬
 	const rewardImage = $('<img>')
 		.attr('src', 'images/information/card.png');
 	const rewardParagraph = $('<p>')
-		.html(`アーティファクトを入手`);
+		.html('アーティファクトを入手');
 	const rewardDiv = $('<div>')
 		.addClass('reward')
 		.append(rewardImage)
@@ -1607,12 +1608,13 @@ function artifactRewardForBossDom(rewardArtifacts){
 		});
 	$('.result-content').append(rewardDiv);
 }
-/*****************************************************/
-/* アーティファクト報酬選択関数(ボス用)
-/*****************************************************/
+
+/*******************************************************/
+/* selectArtifactRewardDom：アーティファクト報酬選択関数(ボス用)
+/*******************************************************/
 function selectArtifactRewardDom(rewardArtifacts){
-	$(`.select-artifacts-area`).html('');
-	$(`.artifact-select-skip`).html('');
+	$('.select-artifacts-area').html('');
+	$('.artifact-select-skip').html('');
 	console.log(rewardArtifacts);
 	rewardArtifacts.amount.forEach((artifact) => {
 		const selectCardDiv = createArtifactDom(artifact);
@@ -1627,7 +1629,7 @@ function selectArtifactRewardDom(rewardArtifacts){
 				$('.artifact-select').removeClass('active');
 				$('.result-modal-body').removeClass('hidden');
 			});
-		$(`.select-artifacts-area`).append(selectCardDiv);
+		$('.select-artifacts-area').append(selectCardDiv);
 	});
 	const btnImage = $('<img>')
 		.attr('src', 'images/btn2.png');
@@ -1642,7 +1644,30 @@ function selectArtifactRewardDom(rewardArtifacts){
 			$('.artifact-select').removeClass('active');
 			$('.result-modal-body').removeClass('hidden');
 		});
-	$(`.artifact-select-skip`).append(selectSkipBtnDiv);
+	$('.artifact-select-skip').append(selectSkipBtnDiv);
 	$('.result-modal-body').addClass('hidden');
 	$('.artifact-select').addClass('active');
+}
+
+/*******************************************************/
+/* renderCardPanel：指定したカード一覧を定義順に描画する
+/*******************************************************/
+function renderCardPanel(selector, cards){
+	const panel = $(selector);
+	panel.html('');
+	Object.values(cards).forEach((card) => {
+		panel.append(createCardDom(card).addClass('show-card'));
+	});
+}
+
+/*******************************************************/
+/* appendArtifactGroup：指定したレアリティの所持品候補を図鑑に追加する
+/*******************************************************/
+function appendArtifactGroup(selector, rarityKey){
+	const group = $(selector);
+	Object.values(normalArtifact)
+		.filter((artifact) => artifact.rarity === rarityKey)
+		.forEach((artifact) => {
+			group.append(createArtifactDom(artifact).addClass('display-list'));
+		});
 }

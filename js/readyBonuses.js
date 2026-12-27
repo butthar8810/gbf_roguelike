@@ -1,5 +1,7 @@
+// 塔に入る前のボーナス候補と選択処理
+
 const firstReadyBonuses = [
-	{text: 'カードを1枚選んで獲得', func: bonusDammy },
+	{text: 'カードを1枚選んで獲得', func: bonusDammy},
 	{text: 'ランダムなレアのカードを1枚獲得', func: bonusDammy},
 	{text: '無色のアンコモンのカードを1枚獲得', func: bonusDammy},
 	{text: 'カードを1枚削除させる', func: bonusDammy},
@@ -30,10 +32,14 @@ const thirdReandCurses = [
 ];
 const fourthReadyBonus = {
 	text: '初期AFを失い、ランダムなボスAFを獲得', func: bonusDammy
-}
+};
 
+/*******************************************************/
+/* bonusDammy：未実装の初期ボーナス用に処理を行わず戻る
+/*******************************************************/
 function bonusDammy(){
 }
+
 /*******************************************************/
 /* getReady：準備を整える
 /*******************************************************/
@@ -46,8 +52,9 @@ function getReady(){
 		chooseBonus();
 	});
 }
+
 /*******************************************************/
-/* getReady：準備を整える（4つから選ぶ）
+/* chooseBonus：準備を整える（4つから選ぶ）
 /*******************************************************/
 function chooseBonus(){
 	const firstReadyBonus = shuffleArray(firstReadyBonuses).slice(0, 1)[0];
@@ -80,6 +87,10 @@ function chooseBonus(){
 		getReadyOK();
 	});
 }
+
+/*******************************************************/
+/* getReadyOK：準備完了後に塔へ進むボタンを表示する
+/*******************************************************/
 function getReadyOK(){
 	const btn = appendTalkingBtn('塔へ上る');
 	btn.click((e) => {

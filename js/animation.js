@@ -1,3 +1,5 @@
+// カード移動と戦闘・イベントの演出
+
 /*************************************************************************************/
 /* アニメーション用変数関連
 /*************************************************************************************/
@@ -24,12 +26,15 @@ const enemyAttackReturnWaitTime = 500;
 /*************************************************************************************/
 /* カード移動処理関連(アウトゲーム)
 /*************************************************************************************/
+/*******************************************************/
+/* animateInsertCardsToOriginalDeck：獲得カードを所有デッキへ移す演出を行う
+/*******************************************************/
 function animateInsertCardsToOriginalDeck(cardDiv){
 	cardDiv.css('position', 'absolute');
 	cardDiv.children('p').css('fontSize', '8px');
 	cardDiv.children('.effect').css('fontSize', '8px');
 	const cardPromise = cardDiv.animate({
-		left: coordinateOriginDeckForInsertArea.left, 
+		left: coordinateOriginDeckForInsertArea.left,
 		top: coordinateOriginDeckForInsertArea.top,
 		width: coordinateOriginDeckForInsertArea.width,
 		fontSize: coordinateOriginDeckForInsertArea.size
@@ -38,8 +43,9 @@ function animateInsertCardsToOriginalDeck(cardDiv){
 		cardDiv.remove();
 		$('.insert-card-area').removeClass('active');
 	});
-	
+
 }
+
 /*************************************************************************************/
 /* カード移動処理関連(インゲーム)
 /*************************************************************************************/
@@ -58,27 +64,18 @@ async function animateDrawDeck(card){
 		.css('width', coordinateDeckForHandArea.width)
 		.css('top', coordinateDeckForHandArea.top)
 		.css('left', coordinateDeckForHandArea.left);
-	if (card.class == cardClass.gran) {
-		drawCardDiv.addClass('gran-card');
-	} else if (card.class == cardClass.djeeta) {
-		drawCardDiv.addClass('djeeta-card');
-	} else if (card.class == cardClass.common) {
-		drawCardDiv.addClass('common-card');
-	} else if (card.class == cardClass.abnormal) {
-		drawCardDiv.addClass('abnormal-card');
-	}else if (card.class == cardClass.curse) {
-		drawCardDiv.addClass('curse-card');
-	}
+	// カードの種類に対応するクラスはcreateCardDomで設定済み。
 	$('.hand-area').append(drawCardDiv);
 
 	cardDrawPromise = drawCardDiv.animate({
-		left: coordinateHandForHandArea.left, 
+		left: coordinateHandForHandArea.left,
 		top: coordinateHandForHandArea.top,
 		width: coordinateHandForHandArea.width,
 		fontSize: coordinateHandForHandArea.size
 	}, drawWaitTime);
 	await sleep(drawWaitTime - 100);
 }
+
 /*******************************************************/
 /* animateHandToTrash：捨て札に捨てるアニメーション
 /*******************************************************/
@@ -92,12 +89,13 @@ function animateHandToTrash(card){
 		.css('left', coordinateHandForHandArea.left);
 
 	cardTrashPromise = handCardDiv.animate({
-		left: coordinateTrashForHandArea.left, 
+		left: coordinateTrashForHandArea.left,
 		top: coordinateTrashForHandArea.top,
 		width: coordinateTrashForHandArea.width,
 		fontSize: coordinateTrashForHandArea.size
 	}, trashWaitTime);
 }
+
 /*******************************************************/
 /* animateHandToDiscard：廃棄札に捨てるアニメーション
 /*******************************************************/
@@ -111,6 +109,7 @@ function animateHandToDiscard(card){
 		opacity: 0
 	}, trashWaitTime);
 }
+
 /*******************************************************/
 /* animateTrashToDeck：捨て札からデッキに移動するアニメーション
 /*******************************************************/
@@ -125,21 +124,11 @@ function animateTrashToDeck(card){
 		.css('width', coordinateTrashForHandArea.width)
 		.css('top', coordinateTrashForHandArea.top)
 		.css('left', coordinateTrashForHandArea.left);
-	if (card.class == cardClass.gran) {
-		restoreCardDiv.addClass('gran-card');
-	} else if (card.class == cardClass.djeeta) {
-		restoreCardDiv.addClass('djeeta-card');
-	} else if (card.class == cardClass.common) {
-		restoreCardDiv.addClass('common-card');
-	} else if (card.class == cardClass.abnormal) {
-		restoreCardDiv.addClass('abnormal-card');
-	} else if (card.class == cardClass.curse) {
-		restoreCardDiv.addClass('curse-card');
-	}
+	// カードの種類に対応するクラスはcreateCardDomで設定済み。
 	$('.hand-area').append(restoreCardDiv);
 
 	cardRestorePromise = restoreCardDiv.animate({
-		left: coordinateDeckForHandArea.left, 
+		left: coordinateDeckForHandArea.left,
 		top: coordinateDeckForHandArea.top,
 		width: coordinateDeckForHandArea.width,
 		fontSize: coordinateDeckForHandArea.size
@@ -160,26 +149,17 @@ function animateHandToDeck(card){
 		.css('width', coordinateHandForHandArea.width)
 		.css('top', coordinateHandForHandArea.top)
 		.css('left', coordinateHandForHandArea.left);
-	if (card.class == cardClass.gran) {
-		restoreCardDiv.addClass('gran-card');
-	} else if (card.class == cardClass.djeeta) {
-		restoreCardDiv.addClass('djeeta-card');
-	} else if (card.class == cardClass.common) {
-		restoreCardDiv.addClass('common-card');
-	} else if (card.class == cardClass.abnormal) {
-		restoreCardDiv.addClass('abnormal-card');
-	} else if (card.class == cardClass.curse) {
-		restoreCardDiv.addClass('curse-card');
-	}
+	// カードの種類に対応するクラスはcreateCardDomで設定済み。
 	$('.hand-area').append(restoreCardDiv);
 
 	cardRemovePromise = restoreCardDiv.animate({
-		left: coordinateDeckForHandArea.left, 
+		left: coordinateDeckForHandArea.left,
 		top: coordinateDeckForHandArea.top,
 		width: coordinateDeckForHandArea.width,
 		fontSize: coordinateDeckForHandArea.size
 	}, trashWaitTime);
 }
+
 /*******************************************************/
 /* animatePlayerAddTrash：捨て札にカードを追加するアニメーション
 /*******************************************************/
@@ -203,7 +183,7 @@ function animatePlayerAddTrash(cards){
 				.css('left', coordinateShowForShowArea.left);
 
 			cardShowPromise = showCards.animate({
-				left: coordinateTrashForShowArea.left, 
+				left: coordinateTrashForShowArea.left,
 				top: coordinateTrashForShowArea.top,
 				width: coordinateTrashForShowArea.width,
 				fontSize: coordinateTrashForShowArea.size
@@ -216,8 +196,9 @@ function animatePlayerAddTrash(cards){
 		}, showWaitTime);
 	});
 }
+
 /*******************************************************/
-/* animatePlayerAddTrash：手札にカードを追加するアニメーション
+/* animatePlayerAddHand：手札にカードを追加するアニメーション
 /*******************************************************/
 function animatePlayerAddHand(cards){
 	cardAddHandPromise = new Promise((resolve) => {
@@ -240,7 +221,7 @@ function animatePlayerAddHand(cards){
 				.css('left', coordinateShowForShowArea.left);
 
 			cardShowPromise = showCards.animate({
-				left: coordinateHandForShowArea.left, 
+				left: coordinateHandForShowArea.left,
 				top: coordinateHandForShowArea.top,
 				width: coordinateHandForShowArea.width,
 				fontSize: coordinateHandForShowArea.size
@@ -253,8 +234,9 @@ function animatePlayerAddHand(cards){
 		}, showWaitTime);
 	});
 }
+
 /*******************************************************/
-/* animatePlayerAddTrash：手札にカードを追加するアニメーション
+/* animatePlayerAddDeck：山札にカードを加える演出を行う
 /*******************************************************/
 function animatePlayerAddDeck(cards){
 	cardAddDeckPromise = new Promise((resolve) => {
@@ -277,7 +259,7 @@ function animatePlayerAddDeck(cards){
 				.css('left', coordinateShowForShowArea.left);
 
 			cardShowPromise = showCards.animate({
-				left: coordinateDeckForShowArea.left, 
+				left: coordinateDeckForShowArea.left,
 				top: coordinateDeckForShowArea.top,
 				width: coordinateDeckForShowArea.width,
 				fontSize: coordinateDeckForShowArea.size
@@ -290,6 +272,7 @@ function animatePlayerAddDeck(cards){
 		}, showWaitTime);
 	});
 }
+
 /*******************************************************/
 /* animatePlayDeckCard：デッキのカードをプレイするアニメーション
 /*******************************************************/
@@ -314,7 +297,7 @@ function animatePlayDeckCard(cards){
 				.css('left', coordinatePlayForPlayArea.left);
 
 			cardShowPromise = showCards.animate({
-				left: coordinateTrashForPlayArea.left, 
+				left: coordinateTrashForPlayArea.left,
 				top: coordinateTrashForPlayArea.top,
 				width: coordinateTrashForPlayArea.width,
 				fontSize: coordinateTrashForPlayArea.size
@@ -327,6 +310,7 @@ function animatePlayDeckCard(cards){
 		}, showWaitTime);
 	});
 }
+
 /*******************************************************/
 /* animatePlayCard：カードをプレイするアニメーション
 /*******************************************************/
@@ -336,7 +320,7 @@ function animatePlayCard(card){
 		$('.show-area').removeClass('hidden');
 		$('.show-area-inner').html('');
 		console.log(card);
-		
+
 		const showCardDiv = createCardDom(card);
 		showCardDiv
 			.addClass('hand-card')
@@ -348,34 +332,34 @@ function animatePlayCard(card){
 
 		if('tmpDiscard' in card.amount && card.amount.tmpDiscard){
 			cardShowPromise = showCardDiv
-			.animate({
-				left: coordinateShowForShowArea.left, 
-				top: coordinateShowForShowArea.top,
-			}, showWaitTime)
-			.animate({
-				opacity: 0
-			}, trashWaitTime);
+				.animate({
+					left: coordinateShowForShowArea.left,
+					top: coordinateShowForShowArea.top,
+				}, showWaitTime)
+				.animate({
+					opacity: 0
+				}, trashWaitTime);
 		} else if(card.amount.discard){
 			cardShowPromise = showCardDiv
-			.animate({
-				left: coordinateShowForShowArea.left, 
-				top: coordinateShowForShowArea.top,
-			}, showWaitTime)
-			.animate({
-				opacity: 0
-			}, trashWaitTime);
+				.animate({
+					left: coordinateShowForShowArea.left,
+					top: coordinateShowForShowArea.top,
+				}, showWaitTime)
+				.animate({
+					opacity: 0
+				}, trashWaitTime);
 		} else {
 			cardShowPromise = showCardDiv
-			.animate({
-			left: coordinateShowForShowArea.left, 
-				top: coordinateShowForShowArea.top,
+				.animate({
+					left: coordinateShowForShowArea.left,
+					top: coordinateShowForShowArea.top,
 				}, showWaitTime)
-			.animate({
-				left: coordinateTrashForShowArea.left, 
-				top: coordinateTrashForShowArea.top,
-				width: coordinateTrashForShowArea.width,
-				fontSize: coordinateTrashForShowArea.size
-			}, trashWaitTime);
+				.animate({
+					left: coordinateTrashForShowArea.left,
+					top: coordinateTrashForShowArea.top,
+					width: coordinateTrashForShowArea.width,
+					fontSize: coordinateTrashForShowArea.size
+				}, trashWaitTime);
 		}
 		$.when(cardShowPromise).done(() => {
 			$('.show-area').addClass('hidden');
@@ -383,6 +367,7 @@ function animatePlayCard(card){
 		});
 	});
 }
+
 /*************************************************************************************/
 /* バトルアニメーション処理関連
 /*************************************************************************************/
@@ -392,20 +377,20 @@ function animatePlayCard(card){
 function animatePlayerAttack(){
 	const selectChara = getLocalStorage(keySelectChara);
 	const playerImage = $('.player-area-inner').children('.player-picture');
-	if (selectChara) {
+	if(selectChara){
 		$('.name-space').html(selectChara);
-		if (selectChara === selectCharacter.gran.name){
+		if(selectChara === selectCharacter.gran.name){
 			playerAttackPromise = new Promise((resolve) => {
-				let timestamp = new Date().getTime();
+				const timestamp = new Date().getTime();
 				playerImage.attr('src', 'images/gifs/gran_attack.gif' + '?' + timestamp);
 				setTimeout(() => {
 					playerImage.attr('src', 'images/gifs/gran_idle.gif');
 					resolve();
 				}, playerAttackWaitTime);
 			});
-		} else if (selectChara === selectCharacter.djeeta.name){
+		} else if(selectChara === selectCharacter.djeeta.name){
 			playerAttackPromise = new Promise((resolve) => {
-				let timestamp = new Date().getTime();
+				const timestamp = new Date().getTime();
 				playerImage.attr('src', 'images/gifs/djeeta_attack.gif' + '?' + timestamp);
 				setTimeout(() => {
 					playerImage.attr('src', 'images/gifs/djeeta_idle.gif');
@@ -416,11 +401,12 @@ function animatePlayerAttack(){
 			alert('別キャラが選択されています。');
 			window.location.href = 'index.html';
 		}
-	} else{
+	} else {
 		alert('キャラが選択されていません。');
 		window.location.href = 'index.html';
 	}
 }
+
 /*******************************************************/
 /* animatePlayerPower：プレイヤーがパワーアップする
 /*******************************************************/
@@ -428,17 +414,17 @@ function animatePlayerPower(){
 	const selectChara = getLocalStorage(keySelectChara);
 	const playerImage = $('.player-area-inner').children('.player-picture');
 	console.log('Attack Start');
-	if (selectChara) {
+	if(selectChara){
 		$('.name-space').html(selectChara);
-		if (selectChara === selectCharacter.gran.name){
-			let timestamp = new Date().getTime();
+		if(selectChara === selectCharacter.gran.name){
+			const timestamp = new Date().getTime();
 			playerImage.attr('src', 'images/gifs/gran_ready.gif');
 			setTimeout(() => {
 				playerImage.attr('src', 'images/gifs/gran_idle.gif');
 				console.log('Attack end');
 			}, playerAttackWaitTime);
-		} else if (selectChara === selectCharacter.djeeta.name){
-			let timestamp = new Date().getTime();
+		} else if(selectChara === selectCharacter.djeeta.name){
+			const timestamp = new Date().getTime();
 			playerImage.attr('src', 'images/gifs/djeeta_ready.gif');
 			setTimeout(() => {
 				playerImage.attr('src', 'images/gifs/djeeta_idle.gif');
@@ -447,26 +433,27 @@ function animatePlayerPower(){
 			alert('別キャラが選択されています。');
 			window.location.href = 'index.html';
 		}
-	} else{
+	} else {
 		alert('キャラが選択されていません。');
 		window.location.href = 'index.html';
 	}
 }
+
 /*******************************************************/
-/* animatePlayerAttack：プレイヤーが攻撃を受ける
+/* animatePlayerDamage：プレイヤーが攻撃を受ける
 /*******************************************************/
 function animatePlayerDamage(){
 	const selectChara = getLocalStorage(keySelectChara);
 	const playerImage = $('.player-area-inner').children('.player-picture');
-	
-	if (selectChara) {
+
+	if(selectChara){
 		$('.name-space').html(selectChara);
-		if (selectChara === selectCharacter.gran.name){
+		if(selectChara === selectCharacter.gran.name){
 			playerImage.attr('src', 'images/gifs/gran_dmg.gif');
 			setTimeout(() => {
 				playerImage.attr('src', 'images/gifs/gran_idle.gif');
 			}, playerDamageWaitTime);
-		} else if (selectChara === selectCharacter.djeeta.name){
+		} else if(selectChara === selectCharacter.djeeta.name){
 			playerImage.attr('src', 'images/gifs/djeeta_dmg.gif');
 			setTimeout(() => {
 				playerImage.attr('src', 'images/gifs/djeeta_idle.gif');
@@ -475,11 +462,12 @@ function animatePlayerDamage(){
 			alert('別キャラが選択されています。');
 			window.location.href = 'index.html';
 		}
-	} else{
+	} else {
 		alert('キャラが選択されていません。');
 		window.location.href = 'index.html';
 	}
 }
+
 /*******************************************************/
 /* animatePlayerAbnormality：プレイヤーが状態変化を受ける
 /*******************************************************/
@@ -496,11 +484,12 @@ function animatePlayerAbnormality(abnormality){
 	$('.player-area-inner').append(abnormalityDiv);
 
 	playerAbnormalityPromise = abnormalityDiv
-		.animate({ top: '-30px' },1000, "easeOutQuart")
-		.animate({ opacity: 0 },500, "easeOutQuart");
+		.animate({top: '-30px'}, 1000, 'easeOutQuart')
+		.animate({opacity: 0}, 500, 'easeOutQuart');
 
 	$('.player-area-inner').remove(abnormalityDiv);
 }
+
 /*******************************************************/
 /* animatePlayerBlocked：プレイヤーがブロックを得る
 /*******************************************************/
@@ -511,49 +500,52 @@ function animatePlayerBlocked(){
 		.attr('src', 'images/status/block.png');
 	$('.player-area-inner').append(blockImage);
 	playerGetBlockPromise = blockImage
-		.animate({ opacity: 1, top: '100px' },1000, "easeOutQuart")
-		.animate({ opacity: 0 },500, "easeOutQuart");
+		.animate({opacity: 1, top: '100px'}, 1000, 'easeOutQuart')
+		.animate({opacity: 0}, 500, 'easeOutQuart');
 }
+
 /*******************************************************/
-/* animatePlayerAttack：エネミーが攻撃する
+/* animateEnemyAttack：エネミーが攻撃する
 /*******************************************************/
 function animateEnemyAttack(animateEnemy){
 	enemyAttackPromise = $(`#${animateEnemy.currentStatus.divId}`).children('img')
-		.animate({ left: '50px' }, enemyAttackGoWaitTime, "easeInQuart")
-		.animate({ left: '0px' }, enemyAttackReturnWaitTime, "easeOutQuart");
+		.animate({left: '50px'}, enemyAttackGoWaitTime, 'easeInQuart')
+		.animate({left: '0px'}, enemyAttackReturnWaitTime, 'easeOutQuart');
 	$('.front-effect')
-		.animate({ opacity: '0' }, 400, "easeInQuart")
-		.animate({ opacity: '1' }, 10, "easeInQuart")
-		.animate({ opacity: '0' }, 600, "easeInQuart");
+		.animate({opacity: '0'}, 400, 'easeInQuart')
+		.animate({opacity: '1'}, 10, 'easeInQuart')
+		.animate({opacity: '0'}, 600, 'easeInQuart');
 }
+
 /*******************************************************/
-/* animatePlayerAttack：エネミーがダメージを受ける
+/* animateEnemydamage：エネミーがダメージを受ける
 /*******************************************************/
 function animateEnemydamage(animateEnemy){
 	$(`#${animateEnemy.currentStatus.divId}`).children('img')
-		.animate({ left: '5px' }, 25, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear")
-		.animate({ left: '5px' }, 50, "linear")
-		.animate({ left: '-5px' }, 50, "linear");
+		.animate({left: '5px'}, 25, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear')
+		.animate({left: '5px'}, 50, 'linear')
+		.animate({left: '-5px'}, 50, 'linear');
 }
+
 /*******************************************************/
 /* animateEnemyAbnormality：エネミーが状態変化を受ける
 /*******************************************************/
@@ -570,10 +562,11 @@ function animateEnemyAbnormality(animateEnemy, abnormality){
 	$(`#${animateEnemy.currentStatus.divId}`).append(abnormalityDiv);
 
 	enemyAbnormalityPromise = abnormalityDiv
-		.animate({ top: '-30px' },1000, "easeOutQuart")
-		.animate({ opacity: 0 },500, "easeOutQuart");
+		.animate({top: '-30px'}, 1000, 'easeOutQuart')
+		.animate({opacity: 0}, 500, 'easeOutQuart');
 	$(`#${animateEnemy.currentStatus.divId}`).remove(abnormalityDiv);
 }
+
 /*******************************************************/
 /* animateEnemyBlocked：エネミーがブロックを得る
 /*******************************************************/
@@ -584,15 +577,16 @@ function animateEnemyBlocked(animateEnemy){
 		.attr('src', 'images/status/block.png');
 	$(`#${animateEnemy.currentStatus.divId}`).append(blockImage);
 	enemyGetBlockPromise = blockImage
-		.animate({ opacity: 1, top: '80px' },1000, "easeOutQuart")
-		.animate({ opacity: 0 },500, "easeOutQuart");
+		.animate({opacity: 1, top: '80px'}, 1000, 'easeOutQuart')
+		.animate({opacity: 0}, 500, 'easeOutQuart');
 }
+
 /*******************************************************/
 /* animateDefeated：敵が倒されてフェードアウトする
 /*******************************************************/
 function animateDefeated(animateEnemy){
 	const animateEnemyDiv = $(`#${animateEnemy.currentStatus.divId}`);
-	enemyDefeatedPromise = animateEnemyDiv.animate({ 
+	enemyDefeatedPromise = animateEnemyDiv.animate({
 		opacity: 0
 	}, defeatedWaitTime);
 }
@@ -605,56 +599,61 @@ function animateDefeated(animateEnemy){
 /*******************************************************/
 function animateRestHeal(){
 	$('.heal-effect')
-		.animate({ opacity: '0' }, 10, "easeInQuart")
-		.animate({ opacity: '1' }, 600, "easeInQuart")
-		.animate({ opacity: '0' }, 600, "easeInQuart");
+		.animate({opacity: '0'}, 10, 'easeInQuart')
+		.animate({opacity: '1'}, 600, 'easeInQuart')
+		.animate({opacity: '0'}, 600, 'easeInQuart');
 }
+
 /*******************************************************/
-/* 宝箱イベント/ミミック討伐演出のDOM表示
+/* animateKnockDownMimic：宝箱イベント/ミミック討伐演出のDOM表示
 /*******************************************************/
 function animateKnockDownMimic(){
 	let treasurePromise;
-	//プレイヤーアタックモーション
+	// プレイヤーアタックモーション
 	animatePlayerAttack();
-	//エネミーノックアウト
+	// エネミーノックアウト
 	const mimicPromise = $('.enemy-area').children('img')
-		.animate({ left: '5px' }, 15, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear")
-		.animate({ left: '5px' }, 30, "linear")
-		.animate({ left: '-5px' }, 30, "linear");
-	$('.enemy-area').animate({ 
+		.animate({left: '5px'}, 15, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear')
+		.animate({left: '5px'}, 30, 'linear')
+		.animate({left: '-5px'}, 30, 'linear');
+	$('.enemy-area').animate({
 		opacity: 0
 	}, defeatedWaitTime);
 	return mimicPromise;
 }
+
+/*******************************************************/
+/* openTreasure：宝箱を開く演出を開始し、完了を待つためのオブジェクトを返す
+/*******************************************************/
 function openTreasure(){
 	const treasure = $('<img>')
 		.addClass('treasure-open-box')
 		.attr('src', 'images/events/treasure_2.png');
-	$(`.enemies-area`).append(treasure);
-	const treasurePromise = $('.treasure-box').animate({ 
+	$('.enemies-area').append(treasure);
+	const treasurePromise = $('.treasure-box').animate({
 		opacity: 0
 	}, defeatedWaitTime);
 	return treasurePromise;

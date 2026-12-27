@@ -1,3 +1,5 @@
+// タイトル画面の操作とゲームの開始・再開
+
 /*******************************************************/
 /* loadTopPage：トップページの処理
 /*******************************************************/
@@ -17,6 +19,7 @@ function loadTopPage(){
 		$(e.currentTarget).addClass('select');
 	});
 	$('.start-btn').click((e) => {
+		// 選択をキャンセルしても再開用のキャラクターが変わらないよう、開始時にだけ保存する。
 		const selected = $('.select-chara.select');
 		if(selected.length){
 			const character = selected.hasClass('chara-gran') ? selectCharacter.gran : selectCharacter.djeeta;
@@ -31,7 +34,7 @@ function loadTopPage(){
 			removeLocalStorage(keyContinueTreasure);
 			removeLocalStorage(keyContinueTemporary);
 			removeLocalStorage(keyContinueArtifactPhase);
-			
+
 			removeLocalStorage(keyContinueDeck);
 			removeLocalStorage(keyContinueHand);
 			removeLocalStorage(keyContinueTrash);
@@ -66,7 +69,7 @@ function loadTopPage(){
 	$('.menu-card-list-btn').click((e) => {
 		$('.list-back-area').addClass('active');
 		$('.cards-list').addClass('active');
-		const checked = $('.upgrade-checkbox').prop("checked");
+		const checked = $('.upgrade-checkbox').prop('checked');
 		if(checked){
 			createTopPageEnhancedCardListDom();
 		} else {
@@ -84,7 +87,7 @@ function loadTopPage(){
 		$('.artifacts-list').removeClass('active');
 	});
 
-		// Infoモーダルの設定
+	// Infoモーダルの設定
 	$('.toppage-credit-btn').click((e) => {
 		$('.information-modal').addClass('active');
 	});

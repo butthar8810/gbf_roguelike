@@ -1,33 +1,34 @@
+// 画面間で共有する定数、セーブキーとゲーム状態
+
 /*****************************************************************************/
 /* ステージ情報
 /*****************************************************************************/
-const stageLevel = {boss: 3, special: 2, normal:1, test: 0}
-const rewardType = {money: 'money', card: 'card', artifact: 'artifact', boss: 'bossArtifact'}
+const stageLevel = {boss: 3, special: 2, normal: 1, test: 0};
+const rewardType = {money: 'money', card: 'card', artifact: 'artifact', boss: 'bossArtifact'};
 const stages = {
-	boss: { name: 'ボス戦闘', weight: 0, image: 'images/map/boss.png' },
-	gift: { name: '宝箱', weight: 0, image: 'images/map/gift.png' },
-	shop: { name: 'ショップ', weight: 5, image: 'images/map/shop.png' },
-	rest: { name: '休憩', weight: 12, image: 'images/map/rest.png' },
-	event: { name: 'イベント', weight: 22, image: 'images/map/event.png' },
-	special: { name: '強敵戦闘', weight: 8, image: 'images/map/special.png' },
-	normal: { name: '通常戦闘', weight: 53, image: 'images/map/normal.png' },
-	test: { name: 'TEST戦闘', weight: 0, image: 'images/map/test.png' },
+	boss: {name: 'ボス戦闘', weight: 0, image: 'images/map/boss.png'},
+	gift: {name: '宝箱', weight: 0, image: 'images/map/gift.png'},
+	shop: {name: 'ショップ', weight: 5, image: 'images/map/shop.png'},
+	rest: {name: '休憩', weight: 12, image: 'images/map/rest.png'},
+	event: {name: 'イベント', weight: 22, image: 'images/map/event.png'},
+	special: {name: '強敵戦闘', weight: 8, image: 'images/map/special.png'},
+	normal: {name: '通常戦闘', weight: 53, image: 'images/map/normal.png'},
+	test: {name: 'TEST戦闘', weight: 0, image: 'images/map/test.png'},
 };
 const battleArea = {
 	stage1: 'images/stage1.jpg',
 	stage2: 'images/stage2.jpg',
 	stage3: 'images/stage3.jpg',
-}
-
+};
 
 /*****************************************************************************/
 /* ステータス情報
 /*****************************************************************************/
-const statusType = {buff: 'バフ', debuff: 'デバフ', dead: '討伐'}
+const statusType = {buff: 'バフ', debuff: 'デバフ', dead: '討伐'};
 // バフ
 const buffStatus = {
-	//永続
-	attackUp: {id: '0001', type: statusType.buff, name: '攻撃力アップ', amount: '',effect: '攻撃ダメージが+{X}。',image: 'images/status/status_1001.png'},
+	// 永続
+	attackUp: {id: '0001', type: statusType.buff, name: '攻撃力アップ', amount: '', effect: '攻撃ダメージが+{X}。', image: 'images/status/status_1001.png'},
 	dexterity: {id: '0002', type: statusType.buff, name: '回避率アップ', amount: '', effect: 'カードから得られるブロックが+{X}。', image: 'images/status/status_1566.png'},
 	counter: {id: '0003', type: statusType.buff, name: 'カウンター', amount: '', effect: '攻撃を受けるたび、攻撃を行った敵に{X}ダメージを与える。', image: 'images/status/status_1541.png'},
 	bahamut: {id: '0004', type: statusType.buff, name: '創世の翼', amount: '', effect: 'ブロックを得るたび、ランダムな敵に{X}ダメージを与える。', image: 'images/status/status_7467.png'},
@@ -61,7 +62,7 @@ const buffStatus = {
 	armor: {id: '0032', type: statusType.buff, name: 'ガード', amount: '', effect: 'ターン終了時、{X}ブロックを得る。攻撃によってHPを失うたび、ガードが1減少。', image: 'images/status/status_6549.png'},
 	illusion: {id: '0033', type: statusType.buff, name: '幻影', amount: '', effect: '次のHPの喪失を{X}回防ぐ。', image: 'images/status/status_1313.png'},
 	// ターン制
-	defenseUp: {id: '0101', type: statusType.buff, name: '防御力アップ', amount: '', effect: 'アタックで受けるダメージが50%減少。{X}ターン有効。',image: 'images/status/status_1019.png'},
+	defenseUp: {id: '0101', type: statusType.buff, name: '防御力アップ', amount: '', effect: 'アタックで受けるダメージが50%減少。{X}ターン有効。', image: 'images/status/status_1019.png'},
 	Ereshkigal: {id: '0102', type: statusType.buff, name: 'エレシュキガル', amount: '', effect: 'ターン開始時、ダブルアタックを得る。{X}ターン有効。', image: 'images/status/status_1413_8.png'},
 	doubleDamage: {id: '0103', type: statusType.buff, name: 'ダブルアタック', amount: '', effect: 'アタックのダメージが2倍になる。1ターン有効', image: 'images/status/status_7608.png'},
 	damageCut: {id: '0104', type: statusType.buff, name: 'ダメージカット', amount: '', effect: 'すべてのダメージとHPを失う効果を1に軽減する。{X}ターン有効。', image: 'images/status/status_1019_0_1000.png'},
@@ -79,7 +80,7 @@ const buffStatus = {
 	bomb40: {id: '0300', type: statusType.buff, name: '爆弾', amount: '', effect: '{X}ターン経過後、40ダメージを与える。', image: 'images/status/status_8210.png'},
 	bomb50: {id: '0301', type: statusType.buff, name: '爆弾', amount: '', effect: '{X}ターン経過後、50ダメージを与える。', image: 'images/status/status_8210.png'},
 
-	//実装待ち
+	// 実装待ち
 	afterImage: {id: '0042', type: statusType.buff, name: '残像', amount: '', effect: 'カードを1枚プレイするたび、{X}ブロックを得る。', image: 'images/status/status_1566.png'},
 	invincible: {id: '0043', type: statusType.buff, name: '無敵', amount: '', effect: 'このターン中に減らせるHPは、残り{X}。', image: 'images/status/status_62.png'},
 
@@ -89,7 +90,7 @@ const buffStatus = {
 	strategy: {id: '0403', type: statusType.buff, name: '戦略', amount: '', effect: '「スキル」を1枚プレイするたび、攻撃力アップ{X}を得る', image: 'images/status/status_6022_1.png'},
 	tears: {id: '0404', type: statusType.buff, name: '涙の護り', amount: '', effect: 'ターン開始時にブロック値を失わない。', image: 'images/status/status_7343.png'},
 
-// デバフ
+	// デバフ
 	// 永続
 	attackDown: {id: '1001', name: '攻撃力ダウン', amount: '', effect: '攻撃ダメージが-{X}。', image: 'images/status/status_1010.png'},
 	dexterityDown: {id: '1002', name: '回避率ダウン', amount: '', effect: 'カードから得られるブロックが-{X}。', image: 'images/status/status_1566_2.png'},
@@ -106,29 +107,26 @@ const buffStatus = {
 	noBlock: {id: '1107', type: statusType.debuff, name: 'ブロック不可', amount: '', effect: 'カードからブロックを得られない。{X}ターン有効。', image: 'images/status/status_6765.png'},
 	// 1ターン有効
 	noDraw: {id: '1201', type: statusType.debuff, name: 'ショート', amount: '', effect: 'ターン終了時までカードが引けない。1ターン有効', image: 'images/status/status_1472.png'},
-	invalidAttackUp: {id: '1202', type: statusType.debuff, name: '攻UP削除', amount: '',effect: 'ターン終了時、攻撃力アップを{X}下げる',image: 'images/status/status_9999.png'},
-	invalidAttackDown: {id: '1203', type: statusType.debuff, name: '攻Down削除', amount: '',effect: 'ターン終了時、攻撃力ダウンを{X}下げる',image: 'images/status/status_9999_2.png'},
+	invalidAttackUp: {id: '1202', type: statusType.debuff, name: '攻UP削除', amount: '', effect: 'ターン終了時、攻撃力アップを{X}下げる', image: 'images/status/status_9999.png'},
+	invalidAttackDown: {id: '1203', type: statusType.debuff, name: '攻Down削除', amount: '', effect: 'ターン終了時、攻撃力ダウンを{X}下げる', image: 'images/status/status_9999_2.png'},
 	suffocation: {id: '1204', type: statusType.debuff, name: '窒息', amount: '', effect: 'カードをプレイするたび、HPを{X}失う。1ターン有効', image: 'images/status/status_1103.png'},
 	fainting: {id: '1205', type: statusType.debuff, name: '気絶', amount: '', effect: '行動を制限された状態。1ターン有効', image: 'images/status/status_1412.png'},
-	//未実装
+	// 未実装
 	confusion: {id: '1005', type: statusType.debuff, name: '混乱', amount: '', effect: 'カードを引くたび、そのコストはランダムに変化する。', image: 'images/status/status_1408.png'},
 	heat: {id: '1017', type: statusType.debuff, name: '灼熱', amount: '', effect: 'カードをプレイするたび、あなたは{X}ダメージを受ける。', image: 'images/status/status_83.png'},
 	petrification: {id: '1018', type: statusType.debuff, name: '石化', amount: '', effect: '', image: 'images/status/status_1241.png'},
 	Fading: {id: '1019', type: statusType.debuff, name: '死の宣告', amount: '', effect: '{X}ターン経過後、死亡する。', image: 'images/status/status_100.png'},
 };
 // ステータス：志望
-const dead = {id: '9999', type: statusType.dead, name: '討伐', amount: 1, effect: '討伐状態',image: ''};
-
-
+const dead = {id: '9999', type: statusType.dead, name: '討伐', amount: 1, effect: '討伐状態', image: ''};
 
 /*****************************************************************************/
 /* プレイヤー情報
 /*****************************************************************************/
 const selectCharacter = {
-	gran:	{name: 'グラン', maxHP: 80, money: 99}, 
+	gran:	{name: 'グラン', maxHP: 80, money: 99},
 	djeeta:	{name: 'ジータ', maxHP: 75, money: 9999}
 };
-
 
 /*****************************************************************************/
 /* グローバル定数
@@ -148,9 +146,9 @@ const otherPaly = false;
 const omenFadeInWaitTime = 1000;
 const omenFadeOutWaitTime = 1000;
 const moneyReward = {
-	normal:{min: 10, max: 20},
-	special:{min: 25, max: 35},
-	boss:{min: 95, max: 105},
+	normal: {min: 10, max: 20},
+	special: {min: 25, max: 35},
+	boss: {min: 95, max: 105},
 };
 /*****************************************************************************/
 /* ローカルストレージのキー
@@ -183,7 +181,6 @@ const keyContinueHold = 'Babu.Continue.hold';
 const keyContinuePhase = 'Babu.Continue.Phase';
 const keyContinueChoice = 'Babu.Continue.Choice.Card';
 
-
 /*****************************************************************************/
 /* フェイズ定数
 /*****************************************************************************/
@@ -202,9 +199,9 @@ const phase = {
 	twoTrash: '2トラッシュフェイズ', // 手札を捨て札に
 	threeTrash: '3トラッシュフェイズ', // 手札を捨て札に
 	selectTrashAndDraw: '好きなカードをトラッシュフェイズ', // 手札を捨て札に
-	discard: '廃棄フェイズ',// 手札を廃棄
-	threeDiscard: '3枚廃棄フェイズ',// 手札を廃棄
-	fiveDiscard: '5枚廃棄フェイズ',// 手札を廃棄
+	discard: '廃棄フェイズ', // 手札を廃棄
+	threeDiscard: '3枚廃棄フェイズ', // 手札を廃棄
+	fiveDiscard: '5枚廃棄フェイズ', // 手札を廃棄
 	restore: 'レストアフェイズ', // 捨て札をデッキに
 	reuseToHand: 'リユースフェイズ', // 廃棄札を手札に
 	searchAttackToHand: 'アタックサーチフェイズ', // デッキから手札に
@@ -227,12 +224,12 @@ const artifactPhase = {
 	twoRemove: 'ナーヴマテリアルフェイズ',
 	changeAndUpgrade: '祖なる欠片フェイズ',
 	reproduction: '魔獄のエンブレムフェイズ',
-}
+};
 /*****************************************************************************/
 /* グローバル変数
 /*****************************************************************************/
 let myArtifacts = [];
-let tmpArea =[];
+let tmpArea = [];
 // アウトゲーム
 let currentMap = {};
 let map = [];
@@ -264,18 +261,18 @@ let myTrash = [];
 let playArea = [];
 let discard = [];
 let stackCards = [];
-let holdCard =[];
+let holdCard = [];
 let currentTurn = 0;
 let currentEnemies = [];
 let currentTarget = {};
 let currentLevel = -1;
 let rewards = [];
 let currentPhase = phase.action;
-//カード処理用キュー
+// カード処理用キュー
 const moonQueue = [];
 const cannonQueue = [];
 const drawCardQueue = [];
-//各種フラグ
+// 各種フラグ
 let enemyAttackWaitFlag = false;
 let allDefeatedFlag = false;
 let attackTwiceFlag = false;
@@ -284,6 +281,7 @@ let cardDrawPromise = Promise.resolve();
 let cardTrashPromise = Promise.resolve();
 let cardDiscardPromise = Promise.resolve();
 let cardRestorePromise = Promise.resolve();
+let cardRemovePromise;
 let cardShowPromise = Promise.resolve();
 let cardAddHandPromise = Promise.resolve();
 let cardAddTrashPromise = Promise.resolve();
