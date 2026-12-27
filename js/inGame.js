@@ -162,6 +162,9 @@ function endBattle(){
 		}
 	});
 	initialize();
+	// 戦闘終了時の回復をマップの表示と再開データに反映する
+	updateHPDom();
+	setLocalStorage(keyContinuePlayerStatus, playerStatus);
 	removeLocalStorage(keyContinueDeck);
 	removeLocalStorage(keyContinueHand);
 	removeLocalStorage(keyContinueTrash);

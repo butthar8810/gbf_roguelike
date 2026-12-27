@@ -331,9 +331,9 @@ function createStartBtnDom(){
 /*******************************************************/
 /* updateMoneyDom：HPをDOM更新する
 /*******************************************************/
-function updateHPDom(){
-	$('.remainHp').html(playerStatus.remainHP);
-	$('.maxHp').html(playerStatus.maxHP);
+function updateHPDom(status = playerStatus){
+	$('.remainHp').html(status.remainHP);
+	$('.maxHp').html(status.maxHP);
 	return;
 }
 /*******************************************************/
@@ -569,6 +569,7 @@ function updateEnergyDom(){
 /* updatePlayerAreaDom：プレイヤーエリアを生成
 /*******************************************************/
 function updatePlayerAreaDom(argPlayerStatus){
+	updateHPDom(argPlayerStatus);
 	console.log('updatePlayerAreaDom');
 	const selectChara = getLocalStorage(keySelectChara);
 	$(`.player-area`).html('');
@@ -667,6 +668,7 @@ function updatePlayerAreaDom(argPlayerStatus){
 /* updatePlayerStatusDom：プレイヤーのステータス部を生成
 /*******************************************************/
 function updatePlayerStatusDom(argPlayerStatus){
+	updateHPDom(argPlayerStatus);
 	console.log('updatePlayerStatusDom');
 	$('.player-hp').html('');
 	// HPバー[player-hp-container]の要素
