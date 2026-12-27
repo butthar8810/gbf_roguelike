@@ -6652,7 +6652,7 @@ function setupDeck(){
 			addCardToOriginalDeck(djeetaCardList.Wide, 5);
 			addCardToOriginalDeck(djeetaCardList.Defense, 5);
 			addCardToOriginalDeck(djeetaCardList.Pulverizer, 1);
-			addCardToOriginalDeck(djeetaCardList.Telescope, 2);
+			addCardToOriginalDeck(commonCardList.Temperance, 2);
 			addCardToOriginalDeck(djeetaCardList.Leiomano, 2);
 			addCardToOriginalDeck(testCardList.testAttack, 2);
 		}
@@ -7069,7 +7069,7 @@ function effectAttackAndDebuff(amount){
 		actionAttack(amount);
 	}
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusDebuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusDebuf(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
@@ -7081,10 +7081,10 @@ function effectAttackAndDoubleDebuff(amount){
 		actionAttack(amount);
 	}
 	if('debuff1' in amount && 'debuffType1' in amount ){
-		actionStatusDebuf(debuffStatus[amount.debuffType1], amount.debuff1);
+		actionStatusDebuf(buffStatus[amount.debuffType1], amount.debuff1);
 	}
 	if('debuff2' in amount && 'debuffType2' in amount ){
-		actionStatusDebuf(debuffStatus[amount.debuffType2], amount.debuff2);
+		actionStatusDebuf(buffStatus[amount.debuffType2], amount.debuff2);
 	}
 	endAction();
 	return true;
@@ -7096,7 +7096,7 @@ function effectAllAttackAndDebuff(amount){
 		actionAllAttack(amount);
 	}
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusAllDebuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusAllDebuff(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
@@ -7243,7 +7243,7 @@ function effectDebuff(amount){
 	// 防御力ダウン{D}を与える。
 	console.log('effectDebuff');
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusDebuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusDebuf(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
@@ -7252,10 +7252,10 @@ function effectDoubleDebuff(amount){
 	// 敵全体に毒4と恐怖2を与える。廃棄。
 	console.log('effectALLDoubleDebuff');
 	if('debuff1' in amount && 'debuffType1' in amount ){
-		actionStatusDebuf(debuffStatus[amount.debuffType1], amount.debuff1);
+		actionStatusDebuf(buffStatus[amount.debuffType1], amount.debuff1);
 	}
 	if('debuff2' in amount && 'debuffType2' in amount ){
-		actionStatusDebuf(debuffStatus[amount.debuffType2], amount.debuff2);
+		actionStatusDebuf(buffStatus[amount.debuffType2], amount.debuff2);
 	}
 	endAction();
 	return true;
@@ -7265,7 +7265,7 @@ function effectTimesDebuff(amount){
 	console.log('effectDefenseDouble');
 	if('debuffType' in amount && 'times' in amount){
 		const debuff = currentTarget.currentStatus.status
-			.find((status) => status.id === debuffStatus[amount.debuffType].id)
+			.find((status) => status.id === buffStatus[amount.debuffType].id)
 		if(debuff){
 			debuff.amount *= amount.times;
 		}
@@ -7277,7 +7277,7 @@ function effectAllDebuff(amount){
 	// 敵全体に恐怖{D}を与える。
 	console.log('effectAllDebuff');
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusAllDebuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusAllDebuff(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
@@ -7286,10 +7286,10 @@ function effectALLDoubleDebuff(amount){
 	// 敵全体に毒4と恐怖2を与える。廃棄。
 	console.log('effectALLDoubleDebuff');
 	if('debuff1' in amount && 'debuffType1' in amount ){
-		actionStatusAllDebuf(debuffStatus[amount.debuffType1], amount.debuff1);
+		actionStatusAllDebuff(buffStatus[amount.debuffType1], amount.debuff1);
 	}
 	if('debuff2' in amount && 'debuffType2' in amount ){
-		actionStatusAllDebuf(debuffStatus[amount.debuffType2], amount.debuff2);
+		actionStatusAllDebuff(buffStatus[amount.debuffType2], amount.debuff2);
 	}
 	endAction();
 	return true;
@@ -7301,7 +7301,7 @@ function effectDefenseAndDebuff(amount){
 		actionBlock(amount.block, cardPlay);
 	}
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusDebuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusDebuf(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
@@ -7313,7 +7313,7 @@ function effectBuffAndSelfDebuff(amount){
 		actionStatusBuf(buffStatus[amount.buffType], amount.buff);
 	}
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusBuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusBuf(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
@@ -7442,7 +7442,7 @@ function effectDrawAndSelfDebuff(amount){
 		});
 	}
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusBuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusBuf(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
@@ -7540,6 +7540,7 @@ function effectAddRandomCardAndCostDown(amount){
 	endAction();
 	return true;
 }
+
 /*************************************************************************************/
 /* グランのカード専用効果関数
 /*************************************************************************************/
@@ -7563,7 +7564,7 @@ function effectAttackAndConditionsDefenseDown(amount){
 	// 	敵が防御力ダウンを受けている場合
 	if (
 		currentTarget.currentStatus.status
-		.find((status) => status.id === debuffStatus.defenseDown.id)
+		.find((status) => status.id === buffStatus.defenseDown.id)
 	) {
 		if('energy' in amount){
 			playerStatus.remainEnergy += amount.energy;
@@ -7613,7 +7614,7 @@ function effectDefenseAndNoAttackDiscard(amount){
 	return true;
 }
 function effectAllAttackXTimes(amount){
-	// 敵全体に{A}のダメージを与える。
+	// 敵全体に{A}のダメージをX回与える。
 	console.log('effectAllAttackXTimes');
 	if('attack' in amount && 'variable' in amount){
 		console.log(`${amount.variable}回`);
@@ -7740,50 +7741,8 @@ function effectDeckTopPlay(amount){
 	endAction();
 	return true;
 }
-function effectDefenseAndUpGrade(amount){
-	// {B}ブロックを得る。戦闘終了まで手札のカード1枚をアップグレードする。
-	console.log('effectDefenseAndUpGrade');
-	if('block' in amount){
-		actionBlock(amount.block, cardPlay);
-	}
-	actionUpGradeCard();
-	return true;
-}
-function effectDefenseAndAllUpGrade(amount){
-	// {B}ブロックを得る。戦闘終了まで手札のカードすべてをアップグレードする。
-	console.log('effectDefenseAndUpGrade');
-	if('block' in amount){
-		actionBlock(amount.block, cardPlay);
-	}
-	actionAllUpGradeCard();
-	return true;
-}
-function effectDrawAndUnshiftDeck(amount){
-	// カードを{Dr}枚引く。手札のカードを山札の1番上に置く。廃棄。
-	console.log('effectDeckTopPlay');
-	if('draw' in amount){
-		const cards = drawCardFromDeck(amount.draw);
-		cards.forEach((card) => {
-			animateDrawDeck(card);
-		});
-	}
-	actionUnshiftDeck();
-	return true;
-}
-function effectReproductionToHand(amount){
-	// 手札にある「アタック」か「パワー」を複製し、1枚手札に加える。
-	console.log('effectReproductionToHand');
-	actionReproductionToHand();
-	
-	return true;
-}
-function effectTwoReproductionToHand(amount){
-	// 手札にある「アタック」か「パワー」を複製し、2枚手札に加える。
-	console.log('effectTwoReproductionToHand');
-	actionTwoReproductionToHand();
-	
-	return true;
-}
+
+
 /*************************************************************************************/
 /* ジータのカード専用効果関数
 /*************************************************************************************/
@@ -7811,7 +7770,7 @@ function effectAttackAndConditionsPoison(amount){
 	// 	敵が防御力ダウンを受けている場合
 	if (
 		currentTarget.currentStatus.status
-		.find((status) => status.id === debuffStatus.poison.id)
+		.find((status) => status.id === buffStatus.poison.id)
 	) {
 		const tmpAmount = {...amount};
 		tmpAmount.attack = amount.additionalAttack;
@@ -7829,20 +7788,10 @@ function effectAttackAndGetEnergy(amount){
 	if (playerStatus.Count.trashCountPerTurn > 0) {
 		playerStatus.remainEnergy += 2;
 	}
+	endAction();
 	return true;
 }
-function effectDrawAndTrash(amount){
-	// カードを3枚引く。カードを1枚捨てる。
-	console.log('effectStorm');
-	if('draw' in amount){
-		const cards = drawCardFromDeck(amount.draw);
-		cards.forEach((card) => {
-			animateDrawDeck(card);
-		});
-	}
-	actionTrashCard();
-	return true;
-}
+
 function effectTimesAttackEveryAttack(amount){
 	// このターン使用した「アタック」の枚数ｘ{A}ダメージを与える。
 	console.log('effectTimesAttackEveryAttack');
@@ -7864,7 +7813,7 @@ function effectAttackAndConditionsWeak(amount){
 	// 	敵が恐怖を受けている場合
 	if (
 		currentTarget.currentStatus.status
-		.find((status) => status.id === debuffStatus.weak.id)
+		.find((status) => status.id === buffStatus.weak.id)
 	) {
 		if('energy' in amount){
 			playerStatus.remainEnergy += amount.energy;
@@ -7886,6 +7835,7 @@ function effectAllAttackAndRandomTrash(amount){
 		actionAllAttack(amount);
 	}
 	actionTrashRandomCard();
+	endAction();
 	return true;
 }
 function effectTimesAttackEverySkillCard(amount){
@@ -7939,18 +7889,13 @@ function effectAllTrashAndDraw(amount){
 	endAction();
 	return true;
 }
-function effectPutCardDeckTop(amount){
-	// 手札のカード1枚を山札の1番上に置く。プレイされるまでそのコストは0
-	actionUnshiftDeckAndCostDown();
-	endAction();
-	return true;
-}
+
 function effectTimesRandomDebuff(amount){
 	// ランダムな敵に毒3を3回与える。
 	console.log('effectAllDebuff');
 	if('debuff' in amount && 'debuffType' in amount && 'count' in amount){
 		for(let i = 0; i < amount.count; i++){
-			actionStatusRandomDebuf(debuffStatus[amount.debuffType], amount.debuff);
+			actionStatusRandomDebuf(buffStatus[amount.debuffType], amount.debuff);
 		}
 	}
 	endAction();
@@ -7971,24 +7916,7 @@ function effectDrawAndSkillDefense(amount){
 	endAction();
 	return true;
 }
-function effectThreeTrashAndGetEnergy(amount){
-	// カードを3枚捨てる。{E}エナジーを得る。
-	console.log('effectDefenseAndTrash');
-	if('energy' in amount){
-		playerStatus.remainEnergy += amount.energy;
-	}
-	actionThreeTrashCard();
-	return true;
-}
-function effectTwoTrashAndGetEnergy(amount){
-	// カードを2枚捨てる。{E}エナジーを得る。
-	console.log('effectDefenseAndTrash');
-	if('energy' in amount){
-		playerStatus.remainEnergy += amount.energy;
-	}
-	actionTwoTrashCard();
-	return true;
-}
+
 function effectAttackAndNoAttackTrash(amount){
 	// 14ダメージを与える。「アタック」以外の全てのカードを捨てる。
 	console.log('effectAttackAndNoAttackTrash');
@@ -8058,7 +7986,7 @@ function effectDebuffAndCostDown(amount){
 	});
 	
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusBuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusBuf(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
@@ -8068,10 +7996,10 @@ function effectXTimesDoubleDebuff(amount){
 	console.log('effectALLDoubleDebuff');
 	if('variable' in amount){
 		if('debuffType1' in amount ){
-			actionStatusAllDebuf(debuffStatus[amount.debuffType1], amount.variable);
+			actionStatusAllDebuff(buffStatus[amount.debuffType1], amount.variable);
 		}
 		if('debuffType2' in amount ){
-			actionStatusAllDebuf(debuffStatus[amount.debuffType2], amount.variable);
+			actionStatusAllDebuff(buffStatus[amount.debuffType2], amount.variable);
 		}
 	}
 	endAction();
@@ -8082,21 +8010,16 @@ function effectXPlusOneTimesDoubleDebuff(amount){
 	console.log('effectALLDoubleDebuff');
 	if('variable' in amount){
 		if('debuffType1' in amount ){
-			actionStatusAllDebuf(debuffStatus[amount.debuffType1], amount.variable + 1);
+			actionStatusAllDebuff(buffStatus[amount.debuffType1], amount.variable + 1);
 		}
 		if('debuffType2' in amount ){
-			actionStatusAllDebuf(debuffStatus[amount.debuffType2], amount.variable + 1);
+			actionStatusAllDebuff(buffStatus[amount.debuffType2], amount.variable + 1);
 		}
 	}
 	endAction();
 	return true;
 }
-function effectReproductionToNextTurn(amount){
-	// 手札のカード1枚を選ぶ、次のターン、そのカードの複製を3枚手札に加える。
-	console.log('effectReproductionToNextTurn');
-	actionReproductionToNextTurn();
-	return true;
-}
+
 function effectAllTrashAndGetCommonCard(amount){
 	// 手札をすべて捨てる。捨てたカード1枚につきナイフを1枚手札に加える。
 	console.log('effectAllTrashAndGetCommonCard');
@@ -8113,6 +8036,7 @@ function effectAllTrashAndGetCommonCard(amount){
 		}
 		animatePlayerAddHand(commonCard);
 	}
+	endAction();
 	return true;
 }
 function effectAllTrashAndGetUGCommonCard(amount){
@@ -8131,6 +8055,7 @@ function effectAllTrashAndGetUGCommonCard(amount){
 		}
 		animatePlayerAddHand(commonCard);
 	}
+	endAction();
 	return true;
 }
 /*************************************************************************************/
@@ -8172,18 +8097,7 @@ function effectGetCommonCardRandom(){
 	endAction();
 	return true;
 }
-function effectPutCardDeckBottom(amount){
-	// 手札のカード1枚を山札の1番上に置く。プレイされるまでそのコストは0
-	console.log('effectPutCardDeckBottom');
-	actionPushDeckAndCostDown();
-	return true;
-}
-function effectSelectCardDeckBottom(amount){
-	// 手札のカード1枚を山札の1番上に置く。プレイされるまでそのコストは0
-	console.log('effectSelectCardDeckBottom');
-	actionSelectPushDeckAndCostDown();
-	return true;
-}
+
 function effectCostDownInTurn(amount){
 	// このターン、あなたのすべての手札のコストは1になる。
 	console.log('effectCostDownInTurn');
@@ -8236,20 +8150,7 @@ function effectRandomCardCostDown(amount){
 	endAction();
 	return true;
 }
-function effectThreeDiscardCard(amount){
-	console.log('effectThreeDiscardCard');
-	// 手札から3枚まで選び、廃棄する。廃棄。
-	actionThreeDiscardCard();
 
-	return true;
-}
-function effectFiveDiscardCard(amount){
-	console.log('effectFiveDiscardCard');
-	// 手札から5枚まで選び、廃棄する。廃棄。
-	actionFiveDiscardCard();
-
-	return true;
-}
 function effectDefenseAndSelfDebuff(amount){
 	// {B}ブロックを得る。
 	console.log('effectDefenseAndSelfDebuff');
@@ -8258,18 +8159,12 @@ function effectDefenseAndSelfDebuff(amount){
 		actionBlock(amount.block, cardPlay);
 	}
 	if('debuff' in amount && 'debuffType' in amount ){
-		actionStatusBuf(debuffStatus[amount.debuffType], amount.debuff);
+		actionStatusBuf(buffStatus[amount.debuffType], amount.debuff);
 	}
 	endAction();
 	return true;
 }
-function effectGetRandomCard(amount){
-	console.log('effectThreeDiscardCard');
-	// 手札から3枚まで選び、廃棄する。廃棄。
-	actionGetRandomCard();
 
-	return true;
-}
 function effectAttackAndPayment(amount){
 	// {A}ダメージを与える。この攻撃でミニオン以外の敵を倒すと、20ゴールドを得る。
 	console.log('effectAttackAndCapture');
@@ -8282,21 +8177,13 @@ function effectAttackAndPayment(amount){
 	endAction();
 	return true;
 }
-function effectAttackToHandInDeck(amount){
-	console.log('effectAttackToHandInDeck');
-	actionSearchAttackCard();
-	return true;
-}
-function effectSkillToHandInDeck(amount){
-	console.log('effectSkillToHandInDeck');
-	actionSearchSkillCard();
-	return true;
-}
+
 function effectRandomAttackToHandInDeck(amount){
 	console.log('effectAttackToHandInDeck');
 	if('count' in amount){
 		actionSearchRandomAttackCard(amount.count);
 	}
+	endAction();
 	return true;
 }
 function effectAddRandomCardAndChangeCost(amount){
@@ -8466,6 +8353,151 @@ function effectAllCardsUpgrade(amount){
 	endAction();
 	return true;
 }
+
+
+/*************************************************************************************/
+/* フェイズ跨ぎの効果関数
+/*************************************************************************************/
+function effectDefenseAndUpGrade(amount){
+	// {B}ブロックを得る。戦闘終了まで手札のカード1枚をアップグレードする。
+	console.log('effectDefenseAndUpGrade');
+	if('block' in amount){
+		actionBlock(amount.block, cardPlay);
+	}
+	actionUpGradeCard();
+	return true;
+}
+function effectDefenseAndAllUpGrade(amount){
+	// {B}ブロックを得る。戦闘終了まで手札のカードすべてをアップグレードする。
+	console.log('effectDefenseAndUpGrade');
+	if('block' in amount){
+		actionBlock(amount.block, cardPlay);
+	}
+	actionAllUpGradeCard();
+	return true;
+}
+function effectDrawAndUnshiftDeck(amount){
+	// カードを{Dr}枚引く。手札のカードを山札の1番上に置く。廃棄。
+	console.log('effectDeckTopPlay');
+	if('draw' in amount){
+		const cards = drawCardFromDeck(amount.draw);
+		cards.forEach((card) => {
+			animateDrawDeck(card);
+		});
+	}
+	actionUnshiftDeck();
+	return true;
+}
+function effectReproductionToHand(amount){
+	// 手札にある「アタック」か「パワー」を複製し、1枚手札に加える。
+	console.log('effectReproductionToHand');
+	actionReproductionToHand();
+	
+	return true;
+}
+function effectTwoReproductionToHand(amount){
+	// 手札にある「アタック」か「パワー」を複製し、2枚手札に加える。
+	console.log('effectTwoReproductionToHand');
+	actionTwoReproductionToHand();
+	
+	return true;
+}
+function effectDrawAndTrash(amount){
+	// カードを3枚引く。カードを1枚捨てる。
+	console.log('effectStorm');
+	if('draw' in amount){
+		const cards = drawCardFromDeck(amount.draw);
+		cards.forEach((card) => {
+			animateDrawDeck(card);
+		});
+	}
+	actionTrashCard();
+	return true;
+}
+function effectPutCardDeckTop(amount){
+	console.log('effectPutCardDeckTop');
+	// 手札のカード1枚を山札の1番上に置く。プレイされるまでそのコストは0
+	actionUnshiftDeckAndCostDown();
+
+	return true;
+}
+function effectThreeTrashAndGetEnergy(amount){
+	// カードを3枚捨てる。{E}エナジーを得る。
+	console.log('effectThreeTrashAndGetEnergy');
+	if('energy' in amount){
+		playerStatus.remainEnergy += amount.energy;
+	}
+	actionThreeTrashCard();
+	return true;
+}
+function effectTwoTrashAndGetEnergy(amount){
+	// カードを2枚捨てる。{E}エナジーを得る。
+	console.log('effectTwoTrashAndGetEnergy');
+	if('energy' in amount){
+		playerStatus.remainEnergy += amount.energy;
+	}
+	actionTwoTrashCard();
+	return true;
+}
+function effectReproductionToNextTurn(amount){
+	// 手札のカード1枚を選ぶ、次のターン、そのカードの複製を3枚手札に加える。
+	console.log('effectReproductionToNextTurn');
+	actionReproductionToNextTurn();
+	return true;
+}
+function effectPutCardDeckBottom(amount){
+	// 手札のカード1枚を山札の底に置く。プレイするまでそのコストは0。
+	console.log('effectPutCardDeckBottom');
+	actionPushDeckAndCostDown();
+	return true;
+}
+function effectSelectCardDeckBottom(amount){
+	// 手札のカードを好きな枚数山札の底に置く。プレイするまでそのコストは0。
+	console.log('effectSelectCardDeckBottom');
+	actionSelectPushDeckAndCostDown();
+	return true;
+}
+function effectThreeDiscardCard(amount){
+	console.log('effectThreeDiscardCard');
+	// 手札から3枚まで選び、廃棄する。廃棄。
+	actionThreeDiscardCard();
+
+	return true;
+}
+function effectFiveDiscardCard(amount){
+	console.log('effectFiveDiscardCard');
+	// 手札から5枚まで選び、廃棄する。廃棄。
+	actionFiveDiscardCard();
+
+	return true;
+}
+function effectGetRandomCard(amount){
+	console.log('effectGetRandomCard');
+	// 3枚のランダムなカードから1枚選び、手札に加える。
+	// このターン、そのコストは0。
+	actionGetRandomExclusiveCard();
+
+	return true;
+}
+function effectGetRandomCommonCard(amount){
+	console.log('effectGetRandomCommonCard');
+	// 3枚のランダムな共通カードから1枚選び、手札に加える。
+	actionGetRandomCommonCard();
+
+	return true;
+}
+function effectAttackToHandInDeck(amount){
+	console.log('effectAttackToHandInDeck');
+	actionSearchAttackCard();
+	return true;
+}
+function effectSkillToHandInDeck(amount){
+	console.log('effectSkillToHandInDeck');
+	actionSearchSkillCard();
+	return true;
+}
+
+
 /*************************************************************************************/
 /* 呪いのカード専用効果関数
 /*************************************************************************************/
@@ -8580,7 +8612,7 @@ function calcDamage(amount, targetEnemy){
 	let Mag = 1;
 	// 恐怖（攻撃力25%減少）
 	const weakness = playerStatus.statuses
-		.find((status) => status.id === debuffStatus.weak.id);
+		.find((status) => status.id === buffStatus.weak.id);
 	if (weakness){Mag -= 0.25;}
 	// ダブルアタック（アタックのダメージが2倍になる）
 	const doubleDamage = playerStatus.statuses
@@ -8597,7 +8629,7 @@ function calcDamage(amount, targetEnemy){
 		if (defenseUp){Mag -= 0.5;}
 		// 防御力ダウン（被ダメ50%上昇）
 		const defenseDown = targetEnemy.currentStatus.status
-			.find((status) => status.id === debuffStatus.defenseDown.id);
+			.find((status) => status.id === buffStatus.defenseDown.id);
 		if (defenseDown){
 			const powerfulDefenseDown = myArtifacts.find((artifact) => 
 				artifact.name === normalArtifact.powerfulDefenseDown.name);
@@ -8620,7 +8652,7 @@ function calcDamage(amount, targetEnemy){
 				}
 				totalAttack += status.amount * AttackUpMag;
 				break;
-			case debuffStatus.attackDown.id:// 攻撃力ダウン（攻撃ダメージがｰX。）
+			case buffStatus.attackDown.id:// 攻撃力ダウン（攻撃ダメージがｰX。）
 				if (totalAttack > status.amount){
 					totalAttack -= status.amount;
 				} else {
@@ -8690,12 +8722,21 @@ function calcAttackDamageToTarget(AttackDamage, target, attackCardFlag){
 
 	const enemyBlock = target.currentStatus.block;
 	if(enemyBlock > 0){
-		if(enemyBlock >= totalAttack){
+		if(enemyBlock > totalAttack){
 			target.currentStatus.block -= totalAttack;
 			totalAttack = 0;
-		} else if (enemyBlock < totalAttack){
+		} else if (enemyBlock <= totalAttack){
 			totalAttack -= enemyBlock;
 			target.currentStatus.block = 0;
+			const breakBlockWeak = myArtifacts.find((Artifact) => 
+				Artifact.name === normalArtifact.breakBlockWeak.name);
+			if(breakBlockWeak){
+				actionStatusDebufToTarget(
+					buffStatus[breakBlockWeak.amount.debuffType], 
+					breakBlockWeak.amount.debuff, 
+					target, true);
+			}
+
 		}
 	}
 	//実ダメージを与えた場合
@@ -8716,10 +8757,10 @@ function calcAttackDamageToTarget(AttackDamage, target, attackCardFlag){
 			armor.amount--;
 		}
 		const sleep = target.currentStatus.status
-			.find((status) => status.id === debuffStatus.sleep.id);
+			.find((status) => status.id === buffStatus.sleep.id);
 		if(sleep){
 			sleep.amount = 0;
-			actionStatusDebufToTarget(debuffStatus.fainting, '', target);
+			actionStatusDebufToTarget(buffStatus.fainting, '', target);
 			if('AwakeningFlag' in target.currentStatus.actionCount){
 				target.currentStatus.actionCount.AwakeningFlag = true;
 				const barrier = target.currentStatus.status
@@ -8733,7 +8774,7 @@ function calcAttackDamageToTarget(AttackDamage, target, attackCardFlag){
 		const lich = playerStatus.statuses
 			.find((status) => status.id === buffStatus.lich.id);
 		if(lich){
-			actionStatusDebufToTarget(debuffStatus.poison, lich.amount, target);
+			actionStatusDebufToTarget(buffStatus.poison, lich.amount, target);
 		}
 	}
 	playerStatus.statuses = playerStatus.statuses.filter((status) => {
@@ -8841,7 +8882,7 @@ function calcBlock(blockCount, is_card){
 	}
 	// 回避率ダウンの効果
 	const dexterityDown = playerStatus.statuses
-		.find((status) => status.id === debuffStatus.dexterityDown.id);
+		.find((status) => status.id === buffStatus.dexterityDown.id);
 	if (dexterityDown){
 		if(totalBlock > dexterityDown.amount){
 			totalBlock -= dexterityDown.amount;
@@ -8852,13 +8893,13 @@ function calcBlock(blockCount, is_card){
 	let magnification = 1;
 	// 脆弱化の効果
 	const frail = playerStatus.statuses
-		.find((status) => status.id === debuffStatus.frail.id);
+		.find((status) => status.id === buffStatus.frail.id);
 	if (frail){magnification -= 0.25;}
 
 	totalBlock = Math.floor(totalBlock * magnification);
 
 	const noBlock = playerStatus.statuses
-		.find((status) => status.id === debuffStatus.noBlock.id);
+		.find((status) => status.id === buffStatus.noBlock.id);
 	if (noBlock && is_card){
 		totalBlock = 0;
 	}
@@ -8906,7 +8947,7 @@ function actionStatusBuf(buf, amountCount){
 }
 function actionStatusBufForAnimate(playerInfo, buf, amountCount, animateFlag = true){
 	// 弱体無効がついていれば、無効になる
-	const debuffFlag = Object.values(debuffStatus)
+	const debuffFlag = Object.values(buffStatus)
 		.find((status) => status.id === buf.id);
 	const mount = playerStatus.statuses
 		.find((status) => status.id === buffStatus.mount.id);
@@ -8978,7 +9019,7 @@ function actionStatusDebufToTarget(debuf, amountCount, target, animateFlag = tru
 		actionAttackSimple(extinction.amount);
 	}
 	// 毒の場合の追加効果
-	if(debuf.id === debuffStatus.poison.id){
+	if(debuf.id === buffStatus.poison.id){
 		const AdditionalPoison = myArtifacts.find((artifact) => 
 			artifact.name === normalArtifact.AdditionalPoison.name);
 		if(AdditionalPoison){
@@ -8987,12 +9028,12 @@ function actionStatusDebufToTarget(debuf, amountCount, target, animateFlag = tru
 		}
 	}
 	// 防御ダウンの場合の追加効果
-	if(debuf.id === debuffStatus.defenseDown.id){
+	if(debuf.id === buffStatus.defenseDown.id){
 		const defenseDownAndWeak = myArtifacts.find((artifact) => 
 			artifact.name === normalArtifact.defenseDownAndWeak.name);
 		if(defenseDownAndWeak){
 			// 恐怖を1付与する
-			actionStatusDebufToTarget(debuffStatus.weak, 1, target, animateFlag);
+			actionStatusDebufToTarget(buffStatus.weak, 1, target, animateFlag);
 		}
 	}
 	// すでに同じデバフがかかってないか確認
@@ -9025,10 +9066,10 @@ function actionStatusDebuf(debuf, amountCount){
 /*******************************************************/
 /* 状態異常を与える関数(全体デバフ)
 /*******************************************************/
-function actionStatusAllDebuf(debuf, amountCount){
-	return actionStatusAllDebufForAnimate(currentEnemies, debuf, amountCount, true);
+function actionStatusAllDebuff(debuf, amountCount){
+	return actionStatusAllDebuffForAnimate(currentEnemies, debuf, amountCount, true);
 }
-function actionStatusAllDebufForAnimate(enemiesInfo, debuf, amountCount, animateFlag){
+function actionStatusAllDebuffForAnimate(enemiesInfo, debuf, amountCount, animateFlag){
 	enemiesInfo.forEach((enemy) => {
 		actionStatusDebufToTarget(debuf, amountCount, enemy, animateFlag);
 	});
@@ -9597,17 +9638,18 @@ function actionSearchRandomAttackCard(count){
 		updateHandDom();
 	});
 	updateDeckDom();
-	startPhase(phase.action);
 
 }
 /*******************************************************/
 /* 3枚のランダムなカードから1枚選び、手札に加える。このターン、そのコストは0。廃棄。
 /*******************************************************/
-function actionGetRandomCard(){
-	startPhase(phase.choiceThreeCard);
+function actionGetRandomExclusiveCard(){
+	startPhase(phase.choiceExclusiveCards);
+}
+function actionGetRandomCommonCard(){
+	startPhase(phase.choiceCommonCards);
 }
 function GetChoiceCard(choiceCard){
-
 	$('.black-back-area').removeClass('active');
 	$('.choice-decide-area').removeClass('active');
 	pushHand(choiceCard);
@@ -9618,5 +9660,17 @@ function GetChoiceCard(choiceCard){
 		updateHandDom();
 	});
 	startPhase(phase.action);
-	endAction();
+}
+function GetChoiceCardAndCostDown(choiceCard){
+	$('.black-back-area').removeClass('active');
+	$('.choice-decide-area').removeClass('active');
+	choiceCard.amount.tmpCost = 0;
+	pushHand(choiceCard);
+	setLocalStorage(keyContinueHand, myHand);
+	removeLocalStorage(keyContinueChoice);
+	animatePlayerAddHand([choiceCard]);
+	$.when(cardAddHandPromise).done(() => {
+		updateHandDom();
+	});
+	startPhase(phase.action);
 }

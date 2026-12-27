@@ -62,6 +62,7 @@ function setupCharaStatus(){
 		playerStatus.maxHP = lastPlayerStatus.maxHP;
 		playerStatus.money = lastPlayerStatus.money;
 		playerStatus.maxEnergy = lastPlayerStatus.maxEnergy;
+		playerStatus.Count.deleteServiceCount = lastPlayerStatus.Count?.deleteServiceCount ?? 0;
 	} else{
 		if (selectChara === selectCharacter.gran.name){// グランの場合
 			playerStatus.remainHP = selectCharacter.gran.maxHP;

@@ -421,6 +421,7 @@ function shopCardList(){
 		.append(HukidashiText)
 		.append(deleteImage);
 	if(selectCardsInfo.delete.stock){
+		let selectedCard = null;
 		HukidashiText.html('カード削除サービス');
 		const deletePriceDiv = createCardPrice(selectCardsInfo.delete.price, false);
 		if(selectCardsInfo.delete.price > playerStatus.money){
@@ -442,21 +443,9 @@ function shopCardList(){
 						.attr('id', `shop-card${card.id}`)
 						.addClass('shop-card')
 						.click(() => {
-							const index = findIndexTemporaryArea('id', card.id);
-							if (index === -1) {
-								if (tmpArea.length < 1){
-									pushTemporaryArea(card);
-									deleteCardDiv.addClass('select');
-								} else {
-									const cancelCard = shiftTemporaryArea();
-									$(`#shop-card${cancelCard.id}`).removeClass("select");
-									pushTemporaryArea(card);
-									deleteCardDiv.addClass("select");
-								}
-							} else {
-								spliceTemporaryArea(index);
-								deleteCardDiv.removeClass("select");
-							}
+							selectedCard = selectedCard === card ? null : card;
+							$('.delete-modal-body .select').removeClass('select');
+							if(selectedCard) deleteCardDiv.addClass('select');
 						});
 					$('.delete-modal-body').append(deleteCardDiv);
 				});
@@ -464,13 +453,14 @@ function shopCardList(){
 		$('.delete-cancel-btn').off();
 		$('.delete-cancel-btn')
 			.click(() => {
+				selectedCard = null;
 				$('.delete-area').removeClass('active');
 				$('.delete-modal-body').html('');
 			});
 		$('.delete-btn').off();
 		$('.delete-btn')
 			.click(() => {
-				buyDeleteService(selectCardsInfo.delete);
+				if(!buyDeleteService(selectCardsInfo.delete, selectedCard)) return;
 				setLocalStorage(keyContinueShopLineup, selectCardsInfo);
 				shopCardList();
 			});
@@ -589,22 +579,14 @@ function buyArtifact(selectInfo, selectArtifactWrapperDiv){
 /*******************************************************/
 /* カード削除サービス購入関数
 /*******************************************************/
-function buyDeleteService(deleteInfo){
-	if(tmpArea.length === 0){
+function buyDeleteService(deleteInfo, selectedCard){
+	const index = myOriginalDeck.indexOf(selectedCard);
+	if(!deleteInfo.stock || index === -1 || deleteInfo.price > playerStatus.money){
 		return false;
 	}
-	const deleteCards = deleteAllTemporaryArea();
-	setLocalStorage(keyContinueTemporary, tmpArea);
-	deleteCards.forEach((deleteCard) => {
-		const index = findIndexOriginalDeck('id', deleteCard.id);
-		if (index === -1) {
-			return false;
-		}
-		const card = spliceOriginalDeck(index);
-		if (card === undefined) {
-			return false;
-		}
-	});
+	spliceOriginalDeck(index);
+	payMoney(deleteInfo.price);
+	updateMoneyDom();
 	setupOriginalDeckBtnDom();
 	deleteInfo.stock = false;
 	playerStatus.Count.deleteServiceCount++;
@@ -612,6 +594,7 @@ function buyDeleteService(deleteInfo){
 	setLocalStorage(keyContinuePlayerStatus, playerStatus);
 	$('.delete-area').removeClass('active');
 	$('.delete-modal-body').html('');
+	return true;
 }
 /*****************************************************************************************/
 /* 宝箱イベント

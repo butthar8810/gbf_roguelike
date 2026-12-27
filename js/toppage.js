@@ -9,20 +9,18 @@ function loadTopPage(){
 		$('.select-modal').addClass('active');
 	});
 	$('.close-play-btn').click((e) => {
+		$('.select-chara').removeClass('select');
 		$('.select-modal').removeClass('active');
 	});
-	$('.chara-gran').click((e) => {
+	$('.select-chara').click((e) => {
 		$('.select-chara').removeClass('select');
-		$('.chara-gran').addClass('select');
-		setLocalStorage(keySelectChara, selectCharacter.gran.name);
-	});
-	$('.chara-djeeta').click((e) => {
-		$('.select-chara').removeClass('select');
-		$('.chara-djeeta').addClass('select');
-		setLocalStorage(keySelectChara, selectCharacter.djeeta.name);
+		$(e.currentTarget).addClass('select');
 	});
 	$('.start-btn').click((e) => {
-		if(getLocalStorage(keySelectChara)){
+		const selected = $('.select-chara.select');
+		if(selected.length){
+			const character = selected.hasClass('chara-gran') ? selectCharacter.gran : selectCharacter.djeeta;
+			setLocalStorage(keySelectChara, character.name);
 			removeLocalStorage(keyContinueFlag);
 			removeLocalStorage(keyContinueArtifact);
 			removeLocalStorage(keyContinuePlayerStatus);

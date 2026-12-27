@@ -470,7 +470,7 @@ function enemyAttackAndDebuf(enemyInfo, playerInfo, animationFlag){
 		enemyInfo, 
 		playerInfo, 
 		animationFlag, 
-		debuffStatus[enemyInfo.currentStatus.nextAction.debuffType], 
+		buffStatus[enemyInfo.currentStatus.nextAction.debuffType], 
 		enemyInfo.currentStatus.nextAction.debuff,
 	);
 }
@@ -507,7 +507,7 @@ function enemyBlockAndDebuf(enemyInfo, playerInfo, animationFlag){
 		enemyInfo, 
 		playerInfo, 
 		animationFlag, 
-		debuffStatus[enemyInfo.currentStatus.nextAction.debuffType], 
+		buffStatus[enemyInfo.currentStatus.nextAction.debuffType], 
 		enemyInfo.currentStatus.nextAction.debuff,
 	);
 }
@@ -541,7 +541,7 @@ function enemyDebuf(enemyInfo, playerInfo, animationFlag){
 		enemyInfo, 
 		playerInfo, 
 		animationFlag, 
-		debuffStatus[enemyInfo.currentStatus.nextAction.debuffType], 
+		buffStatus[enemyInfo.currentStatus.nextAction.debuffType], 
 		enemyInfo.currentStatus.nextAction.debuff,
 	);
 }
@@ -551,14 +551,14 @@ function enemyDoubleDebuf(enemyInfo, playerInfo, animationFlag){
 		enemyInfo, 
 		playerInfo, 
 		animationFlag, 
-		debuffStatus[enemyInfo.currentStatus.nextAction.debuffType1], 
+		buffStatus[enemyInfo.currentStatus.nextAction.debuffType1], 
 		enemyInfo.currentStatus.nextAction.debuff1,
 	);
 	enemyActionStatusDebuff(
 		enemyInfo, 
 		playerInfo, 
 		animationFlag, 
-		debuffStatus[enemyInfo.currentStatus.nextAction.debuffType2], 
+		buffStatus[enemyInfo.currentStatus.nextAction.debuffType2], 
 		enemyInfo.currentStatus.nextAction.debuff2,
 	);
 }
@@ -574,7 +574,7 @@ function enemyBuffAndDebuf(enemyInfo, playerInfo, animationFlag){
 		enemyInfo, 
 		playerInfo, 
 		animationFlag, 
-		debuffStatus[enemyInfo.currentStatus.nextAction.debuffType], 
+		buffStatus[enemyInfo.currentStatus.nextAction.debuffType], 
 		enemyInfo.currentStatus.nextAction.debuff,
 	);
 }
@@ -1199,7 +1199,7 @@ function actionIkelos(statuses){
 	];
 	console.log(statuses);
 	const sleep = statuses.status
-		.find((status) => status.id === debuffStatus.sleep.id);
+		.find((status) => status.id === buffStatus.sleep.id);
 	if (sleep){
 		return actions[0].omen;
 	}
@@ -1222,7 +1222,7 @@ function buffBarrier(enemyInfo, playerInfo, animationFlag){
 	// バリアを自身に付与
 	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.barrier, 8);
 	// 睡眠を付与
-	enemyActionStatusBuf(enemyInfo, animationFlag, debuffStatus.sleep, 3);
+	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.sleep, 3);
 }
 /*******************************************************/
 /* 絶望・悲哀
@@ -1363,7 +1363,7 @@ function calcEnemyDamage(attackCount, enemyInfo, playerInfo){
 	let magnification = 1;
 	// 恐怖（攻撃力25%減少）
 	const weakness = enemyInfo.currentStatus.status
-		.find((status) => status.id === debuffStatus.weak.id);
+		.find((status) => status.id === buffStatus.weak.id);
 	if (weakness){
 		const powerfulWeak = myArtifacts.find((artifact) => 
 			artifact.name === normalArtifact.powerfulWeak.name);
@@ -1379,7 +1379,7 @@ function calcEnemyDamage(attackCount, enemyInfo, playerInfo){
 	if (defenseUp){magnification -= 0.5;}
 	// 防御力アップ（被ダメ50%減少）
 	const defenseDown = playerStatus.statuses
-		.find((status) => status.id === debuffStatus.defenseDown.id);
+		.find((status) => status.id === buffStatus.defenseDown.id);
 	if (defenseDown){magnification += 0.5;}
 	totalAttack = Math.floor(totalAttack * magnification);
 		
@@ -1389,7 +1389,7 @@ function calcEnemyDamage(attackCount, enemyInfo, playerInfo){
 			case buffStatus.attackUp.id:// 攻撃力アップ（攻撃ダメージが+X。）
 				totalAttack += status.amount;
 				break;
-			case debuffStatus.attackDown.id:// 攻撃力ダウン（攻撃ダメージがｰX。）
+			case buffStatus.attackDown.id:// 攻撃力ダウン（攻撃ダメージがｰX。）
 				if (totalAttack > status.amount){
 					totalAttack -= status.amount;
 				} else {
@@ -1556,13 +1556,13 @@ function enemyActionStatusDebuff(enemyInfo, playerInfo, animationFlag, debuf, am
 	//恐怖にならない
 	const invalidWeak = myArtifacts.find((artifact) => 
 		artifact.name === normalArtifact.invalidWeak.name);
-	if(invalidWeak && debuf.id === debuffStatus.weak.id){
+	if(invalidWeak && debuf.id === buffStatus.weak.id){
 		return;
 	}
 	//脆弱化にならない。
 	const invalidFrail = myArtifacts.find((artifact) => 
 		artifact.name === normalArtifact.invalidFrail.name);
-	if(invalidFrail && debuf.id === debuffStatus.frail.id){
+	if(invalidFrail && debuf.id === buffStatus.frail.id){
 		return;
 	}
 

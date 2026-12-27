@@ -162,6 +162,9 @@ function endBattle(){
 		}
 	});
 	initialize();
+	// 戦闘終了時の回復をマップの表示と再開データに反映する
+	updateHPDom();
+	setLocalStorage(keyContinuePlayerStatus, playerStatus);
 	removeLocalStorage(keyContinueDeck);
 	removeLocalStorage(keyContinueHand);
 	removeLocalStorage(keyContinueTrash);
@@ -737,7 +740,7 @@ function startPhase(ph = false){
 				createSertchListDom();
 			});
 			break;
-		case phase.choiceThreeCard:
+		case phase.choiceExclusiveCards:
 			disabledEndBtn(true);
 			disabledMyHand(true);
 			updateHandDom();
@@ -750,7 +753,23 @@ function startPhase(ph = false){
 			).done(() => {
 				$('.black-back-area').addClass('active');
 				$('.choice-decide-area').addClass('active');
-				createChoiceCardDom();
+				createChoiceExclusiveCardDom();
+			});
+			break;
+		case phase.choiceCommonCards:
+			disabledEndBtn(true);
+			disabledMyHand(true);
+			updateHandDom();
+			updateChoiceDecideTitleDom('1枚選択してください');
+			$.when(
+				cardDrawPromise,
+				playerAbnormalityPromise,
+				playerGetBlockPromise,
+				enemyAbnormalityPromise,
+			).done(() => {
+				$('.black-back-area').addClass('active');
+				$('.choice-decide-area').addClass('active');
+				createChoiceCommonCardDom();
 			});
 			break;
 		default:
@@ -855,7 +874,7 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 	//ターン開始時効果を発動する
 	playerInfo.statuses.forEach((status) => {
 		switch(status.id){
-			case debuffStatus.invalidAttackUp.id://「攻UP無効」で攻撃力アップが減る
+			case buffStatus.invalidAttackUp.id://「攻UP無効」で攻撃力アップが減る
 				const attackUp = playerInfo.statuses
 					.find((status2) => status2.id === buffStatus.attackUp.id);
 				if(attackUp){
@@ -866,9 +885,9 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 					}
 				}
 				break;
-			case debuffStatus.invalidAttackDown.id://「防Down削除」で攻撃力ダウンが減る
+			case buffStatus.invalidAttackDown.id://「防Down削除」で攻撃力ダウンが減る
 				const attackDown = playerInfo.statuses
-					.find((status2) => status2.id === debuffStatus.attackDown.id);
+					.find((status2) => status2.id === buffStatus.attackDown.id);
 				if(attackDown){
 					if(attackDown.amount > status.amount){
 						attackDown.amount -= status.amount;
@@ -931,7 +950,7 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 				}
 				break;
 			case buffStatus.grudge.id://「怨念」の効果発動
-				actionStatusAllDebufForAnimate(enemiesInfo, debuffStatus.poison, status.amount, animateFlag);
+				actionStatusAllDebuffForAnimate(enemiesInfo, buffStatus.poison, status.amount, animateFlag);
 				break;
 			case buffStatus.end.id://「果ての力」の効果発動
 				actionStatusBufForAnimate(playerInfo, buffStatus.attackUp, status.amount, animateFlag);
@@ -942,10 +961,10 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 				break;
 			case buffStatus.defenseUp.id:
 			case buffStatus.damageCut.id:
-			case debuffStatus.defenseDown.id:
-			case debuffStatus.frail.id:
-			case debuffStatus.weak.id:
-			case debuffStatus.frozen.id:
+			case buffStatus.defenseDown.id:
+			case buffStatus.frail.id:
+			case buffStatus.weak.id:
+			case buffStatus.frozen.id:
 				status.amount--;// ターン制の状態変化のターンを進める
 				break;
 			case buffStatus.reflection.id:
@@ -957,10 +976,10 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 			case buffStatus.nextTurnBlock.id:
 			case buffStatus.nextTurnDraw.id:
 			case buffStatus.reproduction.id:
-			case debuffStatus.noDraw.id:
-			case debuffStatus.invalidAttackUp.id:
-			case debuffStatus.invalidAttackDown.id:
-			case debuffStatus.suffocation.id:
+			case buffStatus.noDraw.id:
+			case buffStatus.invalidAttackUp.id:
+			case buffStatus.invalidAttackDown.id:
+			case buffStatus.suffocation.id:
 				status.amount = 0;
 				break;
 			default:
@@ -976,9 +995,9 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 	enemiesInfo.forEach((enemy) => {
 		enemy.currentStatus.status.forEach((status) => {
 			switch(status.id){
-				case debuffStatus.invalidAttackDown.id://「攻Down削除」で攻撃力ダウンが減る
+				case buffStatus.invalidAttackDown.id://「攻Down削除」で攻撃力ダウンが減る
 					const attackDown = enemy.currentStatus.status
-						.find((status2) => status2.id === debuffStatus.attackDown.id);
+						.find((status2) => status2.id === buffStatus.attackDown.id);
 					if(attackDown){
 						if(attackDown.amount > status.amount){
 							attackDown.amount -= status.amount;
@@ -995,9 +1014,9 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 					break;
 				case buffStatus.defenseUp.id:
 				case buffStatus.damageCut.id:
-				case debuffStatus.defenseDown.id:
-				case debuffStatus.frail.id:
-				case debuffStatus.weak.id:
+				case buffStatus.defenseDown.id:
+				case buffStatus.frail.id:
+				case buffStatus.weak.id:
 					status.amount--;
 					break;
 				case buffStatus.reflection.id:
@@ -1007,14 +1026,14 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 				case buffStatus.lightWall.id:
 				case buffStatus.nextTurnBlock.id:
 				case buffStatus.nextTurnDraw.id:
-				case debuffStatus.noDraw.id:
-				case debuffStatus.invalidAttackUp.id:
-				case debuffStatus.invalidAttackDown.id:
-				case debuffStatus.suffocation.id:
-				case debuffStatus.fainting.id:
+				case buffStatus.noDraw.id:
+				case buffStatus.invalidAttackUp.id:
+				case buffStatus.invalidAttackDown.id:
+				case buffStatus.suffocation.id:
+				case buffStatus.fainting.id:
 					status.amount = 0;
 					break;
-				case debuffStatus.sleep.id:
+				case buffStatus.sleep.id:
 					status.amount--;
 					const barrier = enemy.currentStatus.status
 						.find((status) => status.id === buffStatus.barrier.id);
@@ -1061,12 +1080,17 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 			}
 		});
 	}
-	// 捨て札の枚数をリセットする
+	// カウントをリセットする
 	playerInfo.Count.trashCountPerTurn = 0;
 	playerInfo.Count.playCardPerTurn = 0;
 	playerInfo.Count.playAttackPerTurn = 0;
 	playerInfo.Count.playSkillPerTurn = 0;
 	playerInfo.Count.playPowerPerTurn = 0;
+	const clear = myArtifacts.find((artifact) => 
+		artifact.name === normalArtifact.clear.name);
+	if(clear){
+		clear.amount.flag = true;
+	}
 }
 /*******************************************************/
 /* startTurnProcess：ターン開始時の処理を行う
@@ -1206,11 +1230,11 @@ function endTurn(){
 				battleDamageHP(1, playerStatus);
 				actionAllAttackSimple(status.amount, false);
 				break;
-			case debuffStatus.slowing.id://「鈍化」の効果
-				actionStatusBuf(debuffStatus.dexterityDown, status.amount);
+			case buffStatus.slowing.id://「鈍化」の効果
+				actionStatusBuf(buffStatus.dexterityDown, status.amount);
 				break;
 			case buffStatus.rage.id://「激怒」の効果
-				actionStatusBuf(debuffStatus.attackUp, status.amount);
+				actionStatusBuf(buffStatus.attackUp, status.amount);
 				break;
 			case buffStatus.bomb40.id://「爆弾」の効果
 				status.amount--;
@@ -1242,7 +1266,7 @@ function endTurn(){
 		}
 		// 「毒」の効果発動
 		const poison = enemy.currentStatus.status
-			.find((status) => status.id === debuffStatus.poison.id);
+			.find((status) => status.id === buffStatus.poison.id);
 		if (poison){
 			enemy.currentStatus.remainHP -= poison.amount;
 			poison.amount--;
@@ -1270,7 +1294,7 @@ function drawCardFromDeck(count = 1){
 	let drawCount = count;
 	const drawCards = [];
 	if(	playerStatus.statuses
-		.find((status) => status.id === debuffStatus.noDraw.id)
+		.find((status) => status.id === buffStatus.noDraw.id)
 	){
 		console.log('デバフによって引けません');
 		return true;
@@ -1526,7 +1550,7 @@ function playEffectCard(card, useCost = true){
 	currentEnemies.forEach((enemy) => {
 		//「窒息」効果
 		const suffocation = enemy.currentStatus.status
-			.find((status) => status.id === debuffStatus.suffocation.id);
+			.find((status) => status.id === buffStatus.suffocation.id);
 		if (suffocation){
 			//ブロック無視
 			enemy.currentStatus.remainHP -= suffocation.amount;
@@ -1607,7 +1631,20 @@ function endAction(){
 	// 自分にかかっているすべてのデバフを取り除く。
 	const clear = myArtifacts.find((artifact) => 
 		artifact.name === normalArtifact.clear.name);
-	if(clear){
+	if( clear && clear.amount.count &&
+		playerStatus.Count.playAttackPerTurn >= 1 && 
+		playerStatus.Count.playSkillPerTurn >= 1 && 
+		playerStatus.Count.playPowerPerTurn >= 1
+	){
+		clear.amount.flag = false;
+		playerStatus.statuses.forEach((status) => {
+			if(status.type === statusType.debuff){
+				status.amount = 0;
+			}
+		});
+		playerStatus.statuses = playerStatus.statuses.filter((status) => {
+			return status.amount > 0;
+		});
 	}
 
 	checkEnemyDefeated(currentEnemies, playerStatus);
@@ -1671,7 +1708,7 @@ function clickHandProcess(handCardDiv, hand){
 		case phase.action:
 			//「凍結」の効果
 			const frozen = playerStatus.statuses
-				.find((status) => status.id === debuffStatus.frozen.id);
+				.find((status) => status.id === buffStatus.frozen.id);
 			if(frozen && hand.type === type.attack){
 				alert('デバフによりアタックが使えません');
 				break;
@@ -2084,7 +2121,7 @@ async function startEnemiesTurn(){
 	for (const enemy of currentEnemies) {
 		if(
 			!enemy.currentStatus.status.some(status => status.id === dead.id) ||
-			!enemy.currentStatus.status.some(status => status.id === debuffStatus.fainting.id)
+			!enemy.currentStatus.status.some(status => status.id === buffStatus.fainting.id)
 		){
 			const nextAction = enemy.currentStatus.nextAction;
 			if (Object.keys(nextAction).length > 0) {
@@ -2115,7 +2152,7 @@ async function startEnemiesTurn(){
 			if (Object.keys(nextAction).length > 0) {
 				fadeOutEnemyOmenDom(enemy);
 				await sleep(omenFadeOutWaitTime);
-				if(!enemy.currentStatus.status.some(status => status.id === debuffStatus.fainting.id)){
+				if(!enemy.currentStatus.status.some(status => status.id === buffStatus.fainting.id)){
 					const storedFunc = globalThis[nextAction.func];
 					if( typeof storedFunc === 'function'){
 						ret = await storedFunc(enemy, animatePlayerStatus, true);
@@ -2170,7 +2207,7 @@ function checkEnemyDefeated(Enemies, playerInfo, animationFlag = true){
 				enemy.currentStatus.status.push(dead);
 				//「自壊因子」の効果発動
 				const autophagy = enemy.currentStatus.status
-					.find((status) => status.id === debuffStatus.autophagy.id);
+					.find((status) => status.id === buffStatus.autophagy.id);
 				if (autophagy){
 					autophagyFlag = true;
 					for(const targetenemy of currentEnemies){
@@ -2193,15 +2230,15 @@ function checkEnemyDefeated(Enemies, playerInfo, animationFlag = true){
 				const pollen = enemy.currentStatus.status
 					.find((status) => status.id === buffStatus.pollen.id);
 				if (pollen){
-					enemyActionStatusDebuff(enemy, playerInfo, animationFlag, debuffStatus.defenseDown, pollen.amount);
+					enemyActionStatusDebuff(enemy, playerInfo, animationFlag, buffStatus.defenseDown, pollen.amount);
 				}
 				//倒した敵に蓄積していた毒をランダムな敵に付与する。
 				const poison = enemy.currentStatus.status
-					.find((status) => status.id === debuffStatus.poison.id);
+					.find((status) => status.id === buffStatus.poison.id);
 				const poisonInfection = myArtifacts.find((artifact) => 
 					artifact.name === normalArtifact.poisonInfection.name);
 				if(poison && poisonInfection){
-					actionStatusRandomDebuf(debuffStatus.poison, poison.amount);
+					actionStatusRandomDebuf(buffStatus.poison, poison.amount);
 				}
 				//敵を倒すと、1エナジーを得て、カードを1枚引く。
 				const knockEnergyAndDraw = myArtifacts.find((artifact) => 
