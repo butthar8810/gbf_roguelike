@@ -1230,7 +1230,6 @@ const granCardList = {
 		}
 	},
 	// 堕落
-	// 未実装
 	Manuscript: {
 		No: 143003,
 		key: 'Manuscript',
@@ -1243,7 +1242,7 @@ const granCardList = {
 		effect: '「スキル」がエナジーを消費しない。プレイした「スキル」は廃棄する。',
 		amount: {
 			cost: 3,
-			buff: '',
+			buff: 1,
 			buffType: 'sacred',
 		}
 	},
@@ -2409,7 +2408,6 @@ const granEnhancedCardList = {
 		}
 	},
 	// 堕落
-	// 未実装
 	Manuscript: {
 		No: 243003,
 		name: '<span class="upgrade">禁聖の写本+</span>',
@@ -2421,7 +2419,7 @@ const granEnhancedCardList = {
 		effect: '「スキル」がエナジーを消費しない。プレイした「スキル」は廃棄する。',
 		amount: {
 			cost: 2,
-			buff: '',
+			buff: 1,
 			buffType: 'sacred',
 		}
 	},
@@ -7290,13 +7288,25 @@ function effectTwiceDefense(amount){
 }
 
 /*******************************************************/
+/* isSacredSkill：禁聖の効果で消費エナジーが無料になるスキルか判定する
+/*******************************************************/
+function isSacredSkill(card){
+	return card.type === type.skill && playerStatus.statuses.some((status) =>
+		status.id === buffStatus.sacred.id && status.amount > 0
+	);
+}
+
+/*******************************************************/
 /* effectBuff：自身に指定された強化効果を付与する
 /*******************************************************/
 function effectBuff(amount){
-	// 防御力ダウン{D}を与える。
 	console.log('effectBuff');
 	if('buff' in amount && 'buffType' in amount){
-		actionStatusBuf(buffStatus[amount.buffType], amount.buff);
+		// 実装前のセーブに含まれる写本は効果量が空欄のため、現行の定義で補う。
+		const buff = amount.buffType === 'sacred' && amount.buff === ''
+			? granCardList.Manuscript.amount.buff
+			: amount.buff;
+		actionStatusBuf(buffStatus[amount.buffType], buff);
 	}
 	endAction();
 	return true;
@@ -9476,9 +9486,8 @@ function actionStatusBuf(buf, amountCount){
 /* actionStatusBufForAnimate：対象のステータスを更新し、演出が必要な場合に表示する
 /*******************************************************/
 function actionStatusBufForAnimate(playerInfo, buf, amountCount, animateFlag = true){
-	// 弱体無効がついていれば、無効になる
-	const debuffFlag = Object.values(buffStatus)
-		.find((status) => status.id === buf.id);
+	// 禁聖などの強化効果では弱体無効を消費しない。種別のない攻撃力ダウン等も弱体として扱う。
+	const debuffFlag = buf.type !== statusType.buff;
 	const mount = playerStatus.statuses
 		.find((status) => status.id === buffStatus.mount.id);
 	if(mount && debuffFlag){

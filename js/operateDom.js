@@ -69,7 +69,10 @@ function createCardDom(card){
 			changeFunc(card.amount);
 		}
 	}
-	if('changedCost' in card.amount && card.amount.cost !== 'X'){
+	// 禁聖は戦闘中の表示だけを変更し、効果量が残りエナジーで決まるXは残す。
+	if(currentLevel !== -1 && isSacredSkill(card) && card.amount.cost !== 'X'){
+		costDiv.addClass('costDown').html(0);
+	} else if('changedCost' in card.amount && card.amount.cost !== 'X'){
 		costDiv
 			.addClass('costDown')
 			.html(card.amount.changedCost);

@@ -1405,8 +1405,16 @@ function countCardPlay(){
 /*******************************************************/
 function playEffectCard(card, useCost = true){
 
-	// コスト消費
-	if(useCost){
+	// 禁聖はプレイ時に判定し、自動プレイでも効果解決後に一度だけ廃棄する。
+	const sacredSkill = isSacredSkill(card);
+	if(sacredSkill){
+		card.amount.tmpDiscard = true;
+		delete card.amount.untilPlayCost;
+		delete card.amount.tmpCost;
+	}
+
+	// 禁聖中は固定コストの支払いを省き、Xの効果量は通常どおり計算する。
+	if(useCost && (!sacredSkill || card.amount.cost === 'X')){
 		if(card.amount.cost === 'X'){
 			// コストXのカードの場合
 			card.amount.variable = playerStatus.remainEnergy;
@@ -1414,8 +1422,11 @@ function playEffectCard(card, useCost = true){
 			if(xPlus){
 				card.amount.variable += 2;
 			}
-			playerStatus.remainEnergy = 0;
-			updateEnergyDom();
+			// 禁聖中も残りエナジーとアーティファクトの補正でXを決め、消費だけを省く。
+			if(!sacredSkill){
+				playerStatus.remainEnergy = 0;
+				updateEnergyDom();
+			}
 		} else if('changedCost' in card.amount && playerStatus.remainEnergy >= card.amount.changedCost){
 			// 仮コスト（戦闘終了時まで）
 			playerStatus.remainEnergy -= card.amount.changedCost;
