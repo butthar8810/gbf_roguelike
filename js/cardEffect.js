@@ -9367,8 +9367,8 @@ function actionRandomAttackSimple(attackCount, attackCardFlag = true){
 /*******************************************************/
 function actionAllAttackSimple(attackCount, attackCardFlag = true){
 	currentEnemies.forEach((enemy) => {
-		const totalAttack = attackCount;
-		calcAttackDamageToTarget(totalAttack, currentTarget, attackCardFlag);
+		// 選択中の敵に集中させず、各敵のブロックとHPに個別に反映する。
+		calcAttackDamageToTarget(attackCount, enemy, attackCardFlag);
 	});
 	// アニメーション
 	animatePlayerAttack();
@@ -10200,15 +10200,13 @@ function searchCard(){
 		pushHand(card);
 		setLocalStorage(keyContinueHand, myHand);
 		setLocalStorage(keyContinueDeck, myDeck);
-		animatePlayerAddHand([card]);
-		$.when(cardAddHandPromise).done(() => {
-			updateHandDom();
-		});
-
+		// 手札への追加でIDが振り直される。演出中のクリックも正しいカードを参照できるよう先に描画する。
+		updateHandDom();
 		updateDeckDom();
+		animatePlayerAddHand([card]);
+		// アクションフェイズの開始時に残りの効果を処理する。
 		startPhase(phase.action);
 	}
-	endAction();
 }
 
 /*******************************************************/

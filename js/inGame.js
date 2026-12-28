@@ -265,7 +265,9 @@ function continueInfo(){
 		playerStatus.block = lastPlayerStatus.block;
 		playerStatus.statuses = lastPlayerStatus.statuses;
 		playerStatus.Count.HPDownCount = lastPlayerStatus.Count.HPDownCount;
-		playerStatus.Count.trashCountPerTurn = lastPlayerStatus.Count.trashCountPerTurn;
+		playerStatus.Count.trashCountPerTurn = lastPlayerStatus.Count.trashCountPerTurn ?? 0;
+		// 再開後も同じターンの5枚ごとの発動判定を引き継ぐ。
+		playerStatus.Count.playCardPerTurn = lastPlayerStatus.Count.playCardPerTurn ?? 0;
 		playerStatus.Count.playAttackPerTurn = lastPlayerStatus.Count.playAttackPerTurn;
 	}
 
@@ -406,9 +408,9 @@ function setupBtn(){
 			case phase.reuseToHand:
 				reuseCard();
 				break;
-			case phase.sertchAttackToHand:
-			case phase.sertchSkillToHand:
-				sertchCard();
+			case phase.searchAttackToHand:
+			case phase.searchSkillToHand:
+				searchCard();
 				break;
 			default:
 				break;
@@ -691,7 +693,8 @@ function startPhase(ph = false){
 				createReuseListDom();
 			});
 			break;
-		case phase.sertchAttackToHand:
+		case phase.searchAttackToHand:
+		case phase.searchSkillToHand:
 			if(myDeck.length <= 0){
 				console.log('デッキがありません。');
 				startPhase(phase.action);
@@ -700,7 +703,8 @@ function startPhase(ph = false){
 			disabledEndBtn(true);
 			disabledMyHand(true);
 			updateHandDom();
-			updateReturnDecideTitleDom('1枚選んでください。：アタックカード');
+			const searchType = currentPhase === phase.searchAttackToHand ? 'アタック' : 'スキル';
+			updateReturnDecideTitleDom(`1枚選んでください。：${searchType}カード`);
 			$.when(
 				cardDrawPromise,
 				playerAbnormalityPromise,
@@ -709,28 +713,7 @@ function startPhase(ph = false){
 			).done(() => {
 				$('.black-back-area').addClass('active');
 				$('.return-decide-area').addClass('active');
-				createSertchListDom();
-			});
-			break;
-		case phase.sertchSkillToHand:
-			if(myDeck.length <= 0){
-				console.log('デッキがありません。');
-				startPhase(phase.action);
-				break;
-			}
-			disabledEndBtn(true);
-			disabledMyHand(true);
-			updateHandDom();
-			updateReturnDecideTitleDom('1枚選んでください。：スキルカード');
-			$.when(
-				cardDrawPromise,
-				playerAbnormalityPromise,
-				playerGetBlockPromise,
-				enemyAbnormalityPromise,
-			).done(() => {
-				$('.black-back-area').addClass('active');
-				$('.return-decide-area').addClass('active');
-				createSertchListDom();
+				createSearchListDom();
 			});
 			break;
 		case phase.choiceExclusiveCards:
@@ -1375,6 +1358,21 @@ function reconfigureDeck(){
 }
 
 /*******************************************************/
+/* countCardPlay：プレイ回数を加算し、均衡の秩序の全体ダメージを判定する
+/*******************************************************/
+function countCardPlay(){
+	// 2回プレイの追加分でも5枚目を通過するため、1回加算するたびに判定する。
+	playerStatus.Count.playCardPerTurn++;
+	if(playerStatus.Count.playCardPerTurn % 5 !== 0){
+		return;
+	}
+	const cosmic = playerStatus.statuses.find((status) => status.id === buffStatus.cosmic.id);
+	if(cosmic){
+		actionAllAttackSimple(cosmic.amount, false);
+	}
+}
+
+/*******************************************************/
 /* playEffectCard：カードをプレイする
 /*******************************************************/
 function playEffectCard(card, useCost = true){
@@ -1427,12 +1425,6 @@ function playEffectCard(card, useCost = true){
 	if(parazonium){
 		actionAllAttackSimple(parazonium.amount, false);
 	}
-	// このターンにカードを5枚プレイするたび、敵全体に{X}ダメージを与える。
-	const cosmic = playerStatus.statuses
-		.find((status) => status.id === buffStatus.cosmic.id);
-	if(cosmic && playCardPerTurn % 5 === 0){
-		actionAllAttackSimple(cosmic.amount, false);
-	}
 	// カードを1枚プレイするたび、{X}ブロックを得る。
 	const lamentation = playerStatus.statuses
 		.find((status) => status.id === buffStatus.lamentation.id);
@@ -1459,7 +1451,7 @@ function playEffectCard(card, useCost = true){
 				amount: card.amount,
 			});
 			// カードプレイのカウント
-			playerStatus.Count.playCardPerTurn++;
+			countCardPlay();
 			attackCombo.amount--;
 		}
 		// アーティファクトの効果を発動
@@ -1478,7 +1470,7 @@ function playEffectCard(card, useCost = true){
 				amount: card.amount,
 			});
 			// カードプレイのカウント
-			playerStatus.Count.playCardPerTurn++;
+			countCardPlay();
 			skillCombo.amount--;
 		}
 		// アーティファクトの効果を発動
@@ -1516,7 +1508,7 @@ function playEffectCard(card, useCost = true){
 		amount: card.amount,
 	});
 	// カードプレイのカウント
-	playerStatus.Count.playCardPerTurn++;
+	countCardPlay();
 	pushPlayArea(card);
 	setLocalStorage(keyContinueHand, myHand);
 	setLocalStorage(keyContinueStack, stackCards);
@@ -1940,48 +1932,23 @@ function clickDiscardCardProcess(trashCardDiv, card){
 /* clickDeckCardProcess：デッキクリック時の処理
 /*******************************************************/
 function clickDeckCardProcess(deckCardDiv, card){
-	const discardIndex = findIndexTemporaryArea('id', card.id);
-	switch(currentPhase){
-		case phase.sertchAttackToHand:
-			if(card.type === type.attack){
-				if(discardIndex === -1){
-					if(tmpArea.length < 1){
-						pushTemporaryArea(card);
-						deckCardDiv.addClass('select');
-					} else {
-						const cancelCard = shiftTemporaryArea();
-						$(`#deck-card${cancelCard.id}`).removeClass('select');
-						pushTemporaryArea(card);
-						deckCardDiv.addClass('select');
-					}
-				} else {
-					spliceTemporaryArea(discardIndex);
-					deckCardDiv.removeClass('select');
-				}
-			}
-			break;
-		case phase.sertchSkillToHand:
-			if(card.type === type.skill){
-				if(discardIndex === -1){
-					if(tmpArea.length < 1){
-						pushTemporaryArea(card);
-						deckCardDiv.addClass('select');
-					} else {
-						spliceTemporaryArea(discardIndex);
-						$('.show-card').removeClass('select');
-						pushTemporaryArea(card);
-						deckCardDiv.addClass('select');
-					}
-				} else {
-					spliceTemporaryArea(discardIndex);
-					deckCardDiv.removeClass('select');
-				}
-			}
-
-			break;
-		default:
-			break;
+	// 対象外のカードをクリックしても、それまでの選択を維持する。
+	const canSelect = (currentPhase === phase.searchAttackToHand && card.type === type.attack) ||
+		(currentPhase === phase.searchSkillToHand && card.type === type.skill);
+	if(!canSelect){
+		return false;
 	}
+
+	// 選択は常に1枚まで。同じカードを再度クリックした場合は選択を解除する。
+	const selected = shiftTemporaryArea();
+	if(selected){
+		$(`#deck-card${selected.id}`).removeClass('select');
+		if(selected.id === card.id){
+			return true;
+		}
+	}
+	pushTemporaryArea(card);
+	deckCardDiv.addClass('select');
 	return true;
 }
 

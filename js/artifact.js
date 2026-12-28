@@ -1957,8 +1957,10 @@ function effectGetEnergyFlag(amount){
 /*******************************************************/
 function effectGetEnergyFirstTrash(amount){
 	console.log('effectGetEnergyFirstTrash');
-	if('energy' in amount && trashCountPerTurn === 0){
+	// 捨てた枚数は効果発動後に増えるため、発動前が0枚のときだけ回復する。
+	if('energy' in amount && playerStatus.Count.trashCountPerTurn === 0){
 		playerStatus.remainEnergy += amount.energy;
+		updateEnergyDom();
 	}
 	endAction();
 	return true;
