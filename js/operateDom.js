@@ -315,6 +315,102 @@ function updateArtifactDom(){
 }
 
 /*******************************************************/
+/* showTowerMapDom：塔のマップを描画し、次の移動先と現在地が見える位置までスクロールする
+/*******************************************************/
+function showTowerMapDom(){
+	const body = $('.map-modal-body').empty();
+	const legacy = !map[fixedStageBoss].some(node => node?.next);
+	const canvas = $('<div>').addClass('tower-map').toggleClass('legacy-map', legacy).appendTo(body);
+	const height = mapTopMargin + mapRows * mapRowHeight;
+	if(!legacy){
+		canvas.height(height);
+		drawTowerPathsDom(canvas, height);
+	}
+	const boss = bossEnemyList[getTowerBossKey()];
+	map.forEach((floor, row) => {
+		if(!legacy){
+			$('<span>').addClass('map-floor').css('top', mapTopMargin + row * mapRowHeight)
+				.text(`${mapRows - row}F`).appendTo(canvas);
+		}
+		floor.forEach((node, column) => {
+			if(!node?.name){
+				return;
+			}
+			const isBoss = !legacy && row === fixedStageBoss && boss;
+			const label = isBoss ? boss.name : node.name;
+			const button = $('<button>').addClass('stage')
+				.attr({type: 'button', title: label, 'aria-label': `${mapRows - row}階 ${label}`})
+				.prop('disabled', true)
+				.append($('<img>').attr({src: isBoss ? boss.image : node.image, alt: label}));
+			if(legacy){
+				button.css({gridRow: row + 1, gridColumn: column + 1});
+			} else {
+				button.css({left: `${node.x}%`, top: node.y});
+				if(isBoss){
+					button.addClass('map-boss');
+				}
+			}
+			bindStageChoice(button, row, column);
+			canvas.append(button);
+		});
+	});
+	showMapLegendDom();
+	$('.map-modal').addClass('active');
+	const focus = canvas.find('.stage.choices:not(.flight)').first()[0];
+	if(focus){
+		body.scrollTop(focus.offsetTop - body.height() * 0.54);
+	}
+	setLocalStorage(keyContinueFlag, continueFlag.outGame);
+}
+
+/*******************************************************/
+/* drawTowerPathsDom：保存した接続先を曲線で結び、通過した道と次に進める道を濃く描く
+/*******************************************************/
+function drawTowerPathsDom(canvas, height){
+	const namespace = 'http://www.w3.org/2000/svg';
+	const svg = document.createElementNS(namespace, 'svg');
+	svg.setAttribute('viewBox', `0 0 1000 ${height}`);
+	svg.setAttribute('preserveAspectRatio', 'none');
+	svg.setAttribute('aria-hidden', 'true');
+	canvas.append(svg);
+	map.forEach((floor, row) => {
+		floor.forEach((node, column) => {
+			node?.next.forEach(index => {
+				const target = map[row - 1][index];
+				const middle = (node.y + target.y) / 2;
+				const path = document.createElementNS(namespace, 'path');
+				path.setAttribute('d', `M${node.x * 10} ${node.y} C${node.x * 10} ${middle} ${target.x * 10} ${middle} ${target.x * 10} ${target.y}`);
+				if(mapHistory[row] === column){
+					if(row === currentMap.row){
+						path.classList.add('available');
+					} else if(mapHistory[row - 1] === index){
+						path.classList.add('traveled');
+					}
+				}
+				svg.append(path);
+			});
+		});
+	});
+}
+
+/*******************************************************/
+/* showMapLegendDom：マスの種類と現在の移動方法を凡例に表示する
+/*******************************************************/
+function showMapLegendDom(){
+	const legend = $('.map-legend').empty();
+	$('<h2>').text('マップ').appendTo(legend);
+	for(const stage of [stages.event, stages.shop, stages.gift, stages.rest, stages.normal, stages.special]){
+		$('<div>').append($('<img>').attr({src: stage.image, alt: ''}), stage.name).appendTo(legend);
+	}
+	$('<p>').text('◯ 通過済み').appendTo(legend);
+	$('<p>').text('◆ 移動先').addClass('map-next-key').appendTo(legend);
+	const flying = ownedArtifact('flying');
+	if(flying?.amount.Count > 0){
+		$('<p>').addClass('map-flight-key').text(`◇ 金華羽飾 ×${flying.amount.Count}`).appendTo(legend);
+	}
+}
+
+/*******************************************************/
 /* showReadyCardsDom：初期ボーナスの選択枚数を表示し、必要枚数が揃ったら確定を許可する
 /*******************************************************/
 function showReadyCardsDom(cards, title, count, onConfirm){
@@ -752,6 +848,18 @@ function updatePlayerStatusDom(argPlayerStatus){
 }
 
 /*******************************************************/
+/* getOmenDamage：攻撃力補正後の1発のダメージと連撃回数を予兆に表示する
+/*******************************************************/
+function getOmenDamage(enemy){
+	const action = enemy.currentStatus.nextAction;
+	if(!action.damage){
+		return '';
+	}
+	const damage = calcEnemyDamage(action.damage, enemy, playerStatus);
+	return action.count > 1 ? `${damage}×${action.count}` : String(damage);
+}
+
+/*******************************************************/
 /* updateEnemyAreaDom：エネミーエリアを生成
 /*******************************************************/
 function updateEnemyAreaDom(argEnemies, omenFlag = false){
@@ -865,7 +973,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 					.addClass('omen-inner')
 					.append(nextActionImage);
 				if(enemy.currentStatus.nextAction.damage > 0){
-					const totalAttack = calcEnemyDamage(enemy.currentStatus.nextAction.damage, enemy, playerStatus);
+					const totalAttack = getOmenDamage(enemy);
 					const damageDiv = $('<div>')
 						.addClass('damage')
 						.html(totalAttack);
@@ -879,6 +987,19 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 					.append(omenInnerDiv);
 				enemyAreaDiv.append(omenDiv);
 			}
+		}
+		// 別の敵の行動で再描画されても、分裂演出が終わった親を再表示しない。
+		if(enemy.actionAlgorithm === 'actionTowerSlime'){
+			enemyImage.attr('alt', enemy.name);
+			enemyAreaDiv.attr('aria-label', enemy.name);
+			enemyAreaDiv.addClass('tower-slime');
+			if(enemy.currentStatus.actionCount.splitPending){
+				enemyAreaDiv.css('visibility', 'hidden');
+			}
+		}
+		if(enemy.size === 'boss'){
+			enemyImage.attr('alt', enemy.name);
+			enemyAreaDiv.append($('<div>').addClass('boss-name').text(enemy.name));
 		}
 		$('.enemies-area').append(enemyAreaDiv);
 		if(enemy.currentStatus.status.some(status => status.id === dead.id)){
@@ -959,7 +1080,7 @@ function updateEnemyStatusDom(argEnemies){
 			const omenModalDiv = $('<div>')
 				.addClass('enemy-modal')
 				.append(omenName)
-				.append(omenText(enemy.currentStatus.nextAction));
+				.append(omenText(enemy.currentStatus.nextAction, getOmenDamage(enemy)));
 			modalsDiv.append(omenModalDiv);
 		}
 		enemy.currentStatus.status.forEach((status) => {
@@ -1003,7 +1124,7 @@ function fadeInEnemyOmenDom(){
 		if(enemy.currentStatus.nextAction.damage > 0){
 			const damageDiv = $('<div>')
 				.addClass('damage')
-				.html(enemy.currentStatus.nextAction.damage);
+				.html(getOmenDamage(enemy));
 			omenInnerDiv.append(damageDiv);
 		}
 		const omenDiv = $('<div>')

@@ -32,6 +32,8 @@ function loadTopPage(){
 			setLocalStorage(keySelectChara, character.name);
 			removeLocalStorage(keyContinueFlag);
 			removeLocalStorage(keyContinueBattleCount);
+			removeLocalStorage(keyContinueTowerStartCount);
+			removeLocalStorage(keyContinueTowerBoss);
 			removeLocalStorage(keyContinueReady);
 			removeLocalStorage(keyContinueArtifact);
 			removeLocalStorage(keyContinuePlayerStatus);

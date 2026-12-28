@@ -4,7 +4,7 @@
 /* エネミー情報
 /*****************************************************************************/
 const enemyList = {
-	test: {
+	Test: {
 		name: 'ういなす',
 		size: 'small',
 		minHP: 10,
@@ -21,78 +21,12 @@ const enemyList = {
 			divId: ''
 		}
 	},
-	bronze: {
-		name: 'スライム',
-		size: 'small',
-		minHP: 8,
-		maxHP: 12,
-		image: 'images/enemy/gifs/kingbronze.gif',
-		actionAlgorithm: 'actionBronze',
-		actionFirst: '',
-		currentStatus: {
-			remainHP: 0,
-			maxHP: 0,
-			block: 0,
-			status: [],
-			nextAction: {},
-			actionCount: {},
-			divId: ''
-		}
-	},
-	bronze_battle: {
-		name: 'スライム(バトル)',
-		size: 'small',
-		minHP: 10,
-		maxHP: 14,
-		image: 'images/enemy/gifs/kingbronze.gif',
-		actionAlgorithm: 'actionBronzeBattle',
-		actionFirst: '',
-		currentStatus: {
-			remainHP: 0,
-			maxHP: 0,
-			block: 0,
-			status: [],
-			nextAction: {},
-			actionCount: {},
-			divId: ''
-		}
-	},
-	silver: {
-		name: 'シルバースライム',
-		size: 'small',
-		minHP: 28,
-		maxHP: 32,
-		image: 'images/enemy/gifs/kingsilver.gif',
-		actionAlgorithm: 'actionSilver',
-		actionFirst: '',
-		currentStatus: {
-			remainHP: 0,
-			maxHP: 0,
-			block: 0,
-			status: [],
-			nextAction: {},
-			actionCount: {},
-			divId: ''
-		}
-	},
-	silver_battle: {
-		name: 'シルバースライム(バトル)',
-		size: 'small',
-		minHP: 28,
-		maxHP: 32,
-		image: 'images/enemy/gifs/kingsilver.gif',
-		actionAlgorithm: 'actionSilverBattle',
-		actionFirst: '',
-		currentStatus: {
-			remainHP: 0,
-			maxHP: 0,
-			block: 0,
-			status: [],
-			nextAction: {},
-			actionCount: {},
-			divId: ''
-		}
-	},
+	AcidS: createSlimeEnemy('bronze', 'S', 8, 12),
+	SpikeS: createSlimeEnemy('silver', 'S', 10, 14),
+	AcidM: createSlimeEnemy('bronze', 'M', 28, 32),
+	SpikeM: createSlimeEnemy('silver', 'M', 28, 32),
+	AcidL: createSlimeEnemy('bronze', 'L', 65, 69),
+	SpikeL: createSlimeEnemy('silver', 'L', 64, 70),
 	Minotaur: {
 		name: 'ミノタウロス',
 		size: 'middle',
@@ -260,7 +194,7 @@ const enemyList = {
 			divId: ''
 		}
 	},
-	despair: {
+	Despair: {
 		name: '絶望',
 		size: 'small',
 		minHP: 36,
@@ -278,7 +212,7 @@ const enemyList = {
 			divId: ''
 		}
 	},
-	grief: {
+	Grief: {
 		name: '悲哀',
 		size: 'small',
 		minHP: 36,
@@ -296,7 +230,7 @@ const enemyList = {
 			divId: ''
 		}
 	},
-	branwen: {
+	Branwen: {
 		name: 'ブランウェン',
 		size: 'tall',
 		minHP: 20,
@@ -316,18 +250,71 @@ const enemyList = {
 	},
 };
 const bossEnemyList = {
-
+	GoldSlime: {
+		name: 'ゴールドスライム',
+		size: 'boss',
+		minHP: 140,
+		maxHP: 140,
+		image: 'images/enemy/gifs/kinggold.gif',
+		actionAlgorithm: 'actionTowerSlime',
+		actionFirst: '',
+		currentStatus: {
+			remainHP: 140,
+			maxHP: 140,
+			block: 0,
+			status: [{...buffStatus.slimeSplit, amount: 70}],
+			nextAction: {},
+			actionCount: {color: 'gold', step: 0},
+			divId: 'enemy0',
+		},
+	},
+	Dogu: {
+		name: 'ドグー',
+		size: 'boss',
+		minHP: 240,
+		maxHP: 240,
+		image: 'images/enemy/boss/Dogu.png',
+		actionAlgorithm: 'actionDogu',
+		actionFirst: 'setupDogu',
+		currentStatus: {
+			remainHP: 240,
+			maxHP: 240,
+			block: 0,
+			status: [],
+			nextAction: {},
+			actionCount: {step: 0, threshold: 30},
+			divId: 'enemy0',
+		},
+	},
+	Diablo: {
+		name: 'ディアボロス',
+		size: 'boss',
+		minHP: 250,
+		maxHP: 250,
+		image: 'images/enemy/boss/Diablo.png',
+		actionAlgorithm: 'actionDiablo',
+		actionFirst: '',
+		currentStatus: {
+			remainHP: 250,
+			maxHP: 250,
+			block: 0,
+			status: [],
+			nextAction: {},
+			actionCount: {step: 0, inferno: false},
+			divId: 'enemy0',
+		},
+	},
 };
 const testEnemies = [
 	{weight: 100, enemiesFunc(){
-		return [enemyList.test, enemyList.test, enemyList.test, enemyList.test, enemyList.test];
+		return [enemyList.Test, enemyList.Test, enemyList.Test, enemyList.Test, enemyList.Test];
 	}},
 ];
 const easyEnemiesPool = [
 	{weight: 25000, enemiesFunc(){
 		return enemyComboOrganize(
-			[enemyList.silver, enemyList.silver_battle],
-			[enemyList.bronze, enemyList.bronze_battle]
+			[enemyList.AcidM, enemyList.SpikeM],
+			[enemyList.AcidS, enemyList.SpikeS]
 		);
 	}},
 	{weight: 25000, enemiesFunc(){
@@ -343,6 +330,10 @@ const easyEnemiesPool = [
 	}},
 ];
 const strongEnemiesPool = [
+	// Lの単体枠を抽選後、2種類のうち1体だけを等確率で選ぶ。
+	{weight: 12500, enemiesFunc(){
+		return enemyRandomOrganize(1, [enemyList.AcidL, enemyList.SpikeL]);
+	}},
 	{weight: 12500, enemiesFunc(){
 		return [enemyList.Skeleton];
 	}},
@@ -358,21 +349,21 @@ const strongEnemiesPool = [
 	}},
 	{weight: 9375, enemiesFunc(){
 		return enemyComboOrganize(
-			[enemyList.Skewerfish, enemyList.Rivacuda, enemyList.silver, enemyList.silver_battle],
+			[enemyList.Skewerfish, enemyList.Rivacuda, enemyList.AcidM, enemyList.SpikeM],
 			[enemyList.Skeleton, enemyList.Purgatorian, enemyList.Minotaur]
 		);
 	}},
 	{weight: 9375, enemiesFunc(){
 		return enemyComboOrganize(
 			[enemyList.Sleepyhead, enemyList.Crusher],
-			[enemyList.Skewerfish, enemyList.Rivacuda, enemyList.silver, enemyList.silver_battle]
+			[enemyList.Skewerfish, enemyList.Rivacuda, enemyList.AcidM, enemyList.SpikeM]
 		);
 	}},
 	{weight: 6250, enemiesFunc(){
 		return [enemyList.Purgatorian];
 	}},
 	{weight: 6250, enemiesFunc(){
-		return [enemyList.bronze_battle, enemyList.bronze, enemyList.bronze_battle, enemyList.bronze, enemyList.bronze_battle];
+		return [enemyList.SpikeS, enemyList.AcidS, enemyList.SpikeS, enemyList.AcidS, enemyList.SpikeS];
 	}},
 ];
 const eliteEnemiesPool = [
@@ -380,7 +371,7 @@ const eliteEnemiesPool = [
 		return [enemyList.QueenBee];
 	}},
 	{weight: 1000, enemiesFunc(){
-		return [enemyList.despair, enemyList.grief, enemyList.despair];
+		return [enemyList.Despair, enemyList.Grief, enemyList.Despair];
 	}},
 	{weight: 1000, enemiesFunc(){
 		return [enemyList.Ikelos];
@@ -398,6 +389,13 @@ const enemyActionType = {
 	buffAndAttack: 'バフとアタック',
 	debuffAndAttack: 'デバフとアタック',
 };
+
+const goldSlimeActions = [
+	{name: '粘液散布', type: enemyActionType.debuff, mucus: 3, image: 'images/enemy/omen/Weakness2.png', detail: '粘液を3枚捨て札に加える。'},
+	{name: '溜め', type: enemyActionType.none, image: 'images/enemy/omen/Power2.png', detail: '次のターンに強打を放つ。'},
+	{name: '強打', type: enemyActionType.attack, damage: 35, image: 'images/enemy/omen/Attack.png'},
+];
+
 /*******************************************************/
 /* 絶望と悲哀の行動候補
 /*******************************************************/
@@ -427,6 +425,53 @@ const emotionsActions = [
 /*****************************************************************************/
 /* エネミー編成生成関数
 /*****************************************************************************/
+/*******************************************************/
+/* getTowerBossKey：旧セーブの小文字始まりのボスキーも現在の表記で読み込む
+/*******************************************************/
+function getTowerBossKey(){
+	const key = getLocalStorage(keyContinueTowerBoss);
+	if(typeof key !== 'string'){
+		return '';
+	}
+	return key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+/*******************************************************/
+/* createSlimeEnemy：通常戦と分裂後に共通のスライムを種類・サイズ別に定義する
+/*******************************************************/
+function createSlimeEnemy(color, rank, minHP, maxHP){
+	const species = color === 'bronze' ? 'アシッド' : 'スパイク';
+	const sizes = {S: 'small', M: 'middle', L: 'tall'};
+	return {
+		name: `${species}スライム${rank}`,
+		size: sizes[rank],
+		minHP,
+		maxHP,
+		image: `images/enemy/gifs/king${color}.gif`,
+		actionAlgorithm: 'actionTowerSlime',
+		actionFirst: rank === 'L' ? 'setupLargeSlime' : '',
+		currentStatus: {
+			remainHP: 0,
+			maxHP: 0,
+			block: 0,
+			status: [],
+			nextAction: {},
+			actionCount: {color, rank},
+			divId: '',
+		},
+	};
+}
+
+/*******************************************************/
+/* setupLargeSlime：通常戦の抽選または親からの引き継ぎで最大HPが確定してから分裂値を設定する
+/*******************************************************/
+function setupLargeSlime(enemy){
+	const status = enemy.currentStatus;
+	if(status.maxHP > 1){
+		status.status.push({...buffStatus.slimeSplit, amount: Math.floor(status.maxHP / 2)});
+	}
+}
+
 /*******************************************************/
 /* enemyRandomOrganize：敵候補から指定数の敵を抽選して編成する
 /*******************************************************/
@@ -713,6 +758,300 @@ function enemyAttackAndCardDebuf(enemyInfo, playerInfo, animationFlag){
 /* エネミーアクション
 /*****************************************************************************/
 /*******************************************************/
+/* actionTowerSlime：分裂を優先し、親は固定順、子は色と大きさで予兆を決める
+/*******************************************************/
+function actionTowerSlime(status){
+	const split = status.status.find(item => item.id === buffStatus.slimeSplit.id);
+	if(split && status.remainHP <= split.amount){
+		return {
+			name: '分裂', func: 'executeSlimeSplit', type: enemyActionType.none,
+			image: 'images/enemy/omen/Power1.png',
+			detail: '残りHPと同じHPの2体に分裂する。分裂前に倒すと阻止できる。',
+		};
+	}
+
+	const state = status.actionCount;
+	if(state.color === 'gold'){
+		return {...goldSlimeActions[state.step], func: 'executeGoldSlime'};
+	}
+
+	// 旧ボス戦の途中セーブではサイズをlargeだけで保持していた。
+	const rank = state.rank ?? (state.large ? 'L' : 'M');
+	const large = rank === 'L';
+	const bronze = state.color === 'bronze';
+	if(rank === 'S'){
+		// アシッドSは恐怖と攻撃を交互に使い、スパイクSは毎ターン攻撃する。
+		if(bronze && currentTurn % 2 === 1){
+			return createSlimeDebuff('weak', 1);
+		}
+		return {
+			name: '体当たり', func: 'enemyAttack', type: enemyActionType.attack,
+			damage: bronze ? 3 : 5, image: 'images/enemy/omen/Attack.png',
+		};
+	}
+
+	const roll = Math.random();
+	// MとLは両種とも粘液攻撃が30%。アシッドのみ通常攻撃を40%で行う。
+	if(roll < 0.3){
+		const mucus = large ? 2 : 1;
+		return {
+			name: '粘液弾', func: 'executeSlimeShot', type: enemyActionType.debuffAndAttack,
+			damage: bronze ? (large ? 11 : 7) : (large ? 16 : 8), mucus,
+			image: 'images/enemy/omen/Break.png', detail: `粘液を${mucus}枚捨て札に加える。`,
+		};
+	}
+	if(bronze && roll < 0.7){
+		return {
+			name: '体当たり', func: 'enemyAttack', type: enemyActionType.attack,
+			damage: large ? 16 : 10, image: 'images/enemy/omen/Attack.png',
+		};
+	}
+	return createSlimeDebuff(bronze ? 'weak' : 'frail', large ? 2 : 1);
+}
+
+/*******************************************************/
+/* createSlimeDebuff：種類に対応する弱体効果と有効ターンを予兆に表示する
+/*******************************************************/
+function createSlimeDebuff(debuffType, turns){
+	return {
+		name: '舐める', func: 'executeSlimeDebuff', type: enemyActionType.debuff,
+		debuffType, debuff: turns, image: 'images/enemy/omen/Weakness1.png',
+		detail: `${buffStatus[debuffType].name}を${turns}ターン付与する。`,
+	};
+}
+
+/*******************************************************/
+/* executeSlimeDebuff：直後のターン開始処理で減る1回分を初回だけ補う
+/*******************************************************/
+function executeSlimeDebuff(enemy, player, animate){
+	const action = enemy.currentStatus.nextAction;
+	const debuff = buffStatus[action.debuffType];
+	const active = player.statuses.some(item => item.id === debuff.id);
+	enemyActionStatusDebuff(enemy, player, animate, debuff, action.debuff + (active ? 0 : 1));
+}
+
+/*******************************************************/
+/* executeGoldSlime：粘液散布、溜め、強打の順に行動する
+/*******************************************************/
+function executeGoldSlime(enemy, player, animate){
+	const status = enemy.currentStatus;
+	if(status.nextAction.mucus){
+		executeSlimeShot(enemy, player, animate);
+	} else if(status.nextAction.damage){
+		enemyAttack(enemy, player, animate);
+	}
+	status.actionCount.step = (status.actionCount.step + 1) % goldSlimeActions.length;
+}
+
+/*******************************************************/
+/* executeSlimeShot：攻撃の有無に応じてダメージを処理し、粘液を捨て札に加える
+/*******************************************************/
+function executeSlimeShot(enemy, player, animate){
+	const action = enemy.currentStatus.nextAction;
+	if(action.damage){
+		enemyAttack(enemy, player, animate);
+	}
+	if(player.remainHP > 0){
+		enemyActionAbnormal(animate, Array.from({length: action.mucus}, () => deepCopyCard(abnormalCardList.Mucus)));
+	}
+}
+
+/*******************************************************/
+/* executeSlimeSplit：実際に行動できた個体だけを編成の入れ替え対象にする
+/*******************************************************/
+function executeSlimeSplit(enemy, player, animate){
+	enemy.currentStatus.actionCount.splitPending = true;
+	if(animate){
+		return animateSlimeSplit(enemy);
+	}
+}
+
+/*******************************************************/
+/* resolveSlimeSplits：行動済みの親を子に置き換え、同じターンの追加行動を防ぐ
+/*******************************************************/
+function resolveSlimeSplits(){
+	if(!currentEnemies.some(enemy => enemy.currentStatus.actionCount?.splitPending)){
+		return;
+	}
+	currentEnemies = currentEnemies.flatMap(enemy => {
+		const status = enemy.currentStatus;
+		const state = status.actionCount;
+		if(!state.splitPending || status.remainHP <= 0){
+			return [enemy];
+		}
+		// ボスは異種のLを1体ずつ、通常戦を含むLは同種のMを2体出す。
+		const medium = state.color === 'bronze' ? enemyList.AcidM : enemyList.SpikeM;
+		const children = state.color === 'gold' ? [enemyList.AcidL, enemyList.SpikeL] : [medium, medium];
+		return deepCopyEnemies(children).map(child => {
+			// 通常戦のHP抽選は行わず、親の残りHPを各個体の最大HPにも設定する。
+			child.minHP = status.remainHP;
+			child.maxHP = status.remainHP;
+			child.currentStatus.maxHP = status.remainHP;
+			child.currentStatus.remainHP = status.remainHP;
+			if(child.currentStatus.actionCount.rank === 'L'){
+				setupLargeSlime(child);
+			}
+			return child;
+		});
+	});
+	// 片側だけ分裂しても選択中の別個体は維持し、表示順にIDを振り直す。
+	currentEnemies.forEach((enemy, index) => {
+		enemy.currentStatus.divId = `enemy${index}`;
+	});
+	if(!currentEnemies.includes(currentTarget)){
+		targetingEnemy();
+	}
+}
+
+/*******************************************************/
+/* setupDogu：攻撃態勢の開始時に次の変形までの必要ダメージを表示する
+/*******************************************************/
+function setupDogu(enemy){
+	const status = enemy.currentStatus;
+	status.status.push({...buffStatus.modeShift, amount: status.actionCount.threshold});
+}
+
+/*******************************************************/
+/* applyEnemyHPDamage：ブロックを通過したダメージを反映し、ボスの予兆を更新する
+/*******************************************************/
+function applyEnemyHPDamage(enemy, damage){
+	const status = enemy.currentStatus;
+	status.remainHP -= damage;
+	// 反撃で攻撃中に半減した場合も、その場では分裂せず次の予兆だけを変更する。
+	if(enemy.actionAlgorithm === 'actionTowerSlime' && status.remainHP > 0 &&
+		status.status.some(item => item.id === buffStatus.slimeSplit.id && status.remainHP <= item.amount)){
+		status.nextAction = actionTowerSlime(status);
+	}
+	const shift = status.status.find(item => item.id === buffStatus.modeShift.id);
+	if(!shift || damage <= 0 || status.remainHP <= 0){
+		return;
+	}
+	shift.amount -= damage;
+	if(shift.amount > 0){
+		return;
+	}
+	// 連撃の途中でも次の一撃からブロックを適用し、表示中の大技も取り消す。
+	status.status = status.status.filter(item => item !== shift);
+	status.block += 20;
+	status.actionCount.step = 4;
+	status.nextAction = actionDogu(status);
+}
+
+/*******************************************************/
+/* actionDogu：現在の攻撃・防御態勢から予兆を決定する
+/*******************************************************/
+function actionDogu(status){
+	const doguActions = [
+		{name: '蓄力', type: enemyActionType.block, block: 9, image: 'images/enemy/omen/Defense1.png', detail: '9ブロックを得る。'},
+		{name: '巨腕粉砕', type: enemyActionType.attack, damage: 32, image: 'images/enemy/omen/Attack.png'},
+		{name: '封印の咆哮', type: enemyActionType.debuff, image: 'images/enemy/omen/Weakness2.png', detail: '恐怖と防御力ダウンを2ターン付与する。'},
+		{name: '回転掃打', type: enemyActionType.attack, damage: 5, count: 4, image: 'images/enemy/omen/Attack.png'},
+		{name: '反撃装甲', type: enemyActionType.buff, image: 'images/enemy/omen/Power1.png', detail: 'アタックを1枚使うたびに3ダメージを返す装甲を展開する。'},
+		{name: '迎撃', type: enemyActionType.attack, damage: 9, image: 'images/enemy/omen/Attack.png'},
+		{name: '双拳解放', type: enemyActionType.attack, damage: 8, count: 2, image: 'images/enemy/omen/Attack.png', detail: '攻撃後に反撃装甲を解除する。'},
+	];
+	return {...doguActions[status.actionCount.step], func: 'executeDogu'};
+}
+
+/*******************************************************/
+/* executeDogu：予兆の行動を実行し、次の態勢と行動を記録する
+/*******************************************************/
+function executeDogu(enemy, player, animate){
+	const status = enemy.currentStatus;
+	const state = status.actionCount;
+	const step = state.step;
+	const action = status.nextAction;
+	if(step === 0){
+		enemyBlock(enemy, player, animate);
+	} else if(step === 2){
+		// 敵の行動直後に残りターンが1減るため、次の自ターン開始時に2となるようにする。
+		enemyActionStatusDebuff(enemy, player, animate, buffStatus.weak, 3);
+		enemyActionStatusDebuff(enemy, player, animate, buffStatus.defenseDown, 3);
+	} else if(step === 4){
+		enemyActionStatusBuf(enemy, animate, buffStatus.sharpArmor, 3);
+	} else {
+		// 反射で態勢が変わっても実行中の攻撃の威力と回数は変えない。
+		for(let i = 0; i < (action.count ?? 1) && player.remainHP > 0 && status.remainHP > 0; i++){
+			enemyActionAttack(enemy, player, animate, action.damage);
+		}
+	}
+	if(state.step !== step){
+		return;
+	}
+	if(step === 6){
+		status.status = status.status.filter(item => item.id !== buffStatus.sharpArmor.id);
+		state.threshold += 10;
+		setupDogu(enemy);
+		state.step = 3;
+	} else {
+		state.step = step === 3 ? 0 : step + 1;
+	}
+}
+
+/*******************************************************/
+/* actionDiablo：初回の溜めとHP依存攻撃の後は7手を繰り返す
+/*******************************************************/
+function actionDiablo(status){
+	const diabloActions = {
+		wait: {name: '魔力収束', type: enemyActionType.none, image: 'images/enemy/omen/Power2.png', detail: 'このターンは何もしない。'},
+		burst: {name: '六獄の呪弾', type: enemyActionType.attack, count: 6, image: 'images/enemy/omen/Attack.png'},
+		burn: {name: '灼熱弾', type: enemyActionType.debuffAndAttack, damage: 6, image: 'images/enemy/omen/Break.png'},
+		double: {name: '双爪', type: enemyActionType.attack, damage: 5, count: 2, image: 'images/enemy/omen/Attack.png'},
+		power: {name: '魔炎の障壁', type: enemyActionType.blockAndBuff, block: 12, buff: 2, buffType: 'attackUp', image: 'images/enemy/omen/Defense2.png', detail: '攻撃力を2上げ、12ブロックを得る。'},
+		inferno: {name: '獄炎解放', type: enemyActionType.debuffAndAttack, damage: 2, count: 6, image: 'images/enemy/omen/Break.png', detail: '火傷をすべて強化し、火傷＋を3枚捨て札に加える。'},
+	};
+	const diabloCycle = ['burn', 'double', 'burn', 'power', 'double', 'burn', 'inferno'];
+	const state = status.actionCount;
+	const key = state.step === 0 ? 'wait' : state.step === 1 ? 'burst' : diabloCycle[state.step - 2];
+	const action = {...diabloActions[key], key, func: 'executeDiablo'};
+	if(key === 'burst'){
+		// 予兆を出した時点のHPを使い、セーブ再開時も予告と実ダメージを一致させる。
+		action.damage = Math.floor(playerStatus.remainHP / 12) + 1;
+	} else if(key === 'burn'){
+		action.detail = state.inferno ? '火傷＋を1枚捨て札に加える。' : '火傷を1枚捨て札に加える。';
+	}
+	return action;
+}
+
+/*******************************************************/
+/* executeDiablo：攻撃・強化を実行し、獄炎解放以降の火傷を強化する
+/*******************************************************/
+function executeDiablo(enemy, player, animate){
+	const status = enemy.currentStatus;
+	const state = status.actionCount;
+	const action = status.nextAction;
+	if(action.key === 'power'){
+		enemyBlockAndBuff(enemy, player, animate);
+	} else if(action.damage){
+		for(let i = 0; i < (action.count ?? 1) && player.remainHP > 0 && status.remainHP > 0; i++){
+			enemyActionAttack(enemy, player, animate, action.damage);
+		}
+	}
+	if(player.remainHP <= 0){
+		return;
+	}
+	if(action.key === 'inferno'){
+		state.inferno = true;
+		// 演出用の再実行では実際のカードに触れず、所有デッキと廃棄札も変更しない。
+		if(!animate){
+			for(const pile of [myDeck, myTrash, myHand, holdCard]){
+				pile.forEach((card, index) => {
+					if(card.No === abnormalCardList.Burn.No){
+						pile[index] = createZoneCard(deepCopyCard(abnormalCardList.BurnPlus), card.id);
+					}
+				});
+			}
+		}
+	}
+	if(action.key === 'burn' || action.key === 'inferno'){
+		const count = action.key === 'inferno' ? 3 : 1;
+		const card = state.inferno ? abnormalCardList.BurnPlus : abnormalCardList.Burn;
+		enemyActionAbnormal(animate, Array.from({length: count}, () => deepCopyCard(card)));
+	}
+	state.step = action.key === 'inferno' ? 2 : state.step + 1;
+}
+
+/*******************************************************/
 /* actionTEST：テスト用の敵の行動を決定する
 /*******************************************************/
 function actionTEST(statuses){
@@ -785,6 +1124,7 @@ function testFirst(enemyInfo, playerInfo, animationFlag){
 	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.defenseUp, 2);
 }
 
+// 旧セーブの通常戦には行動関数名が保存されているため、従来の4種類の行動も残す。
 /*******************************************************/
 /* actionBronze：スライムの次の行動を決定する
 /*******************************************************/
@@ -1589,7 +1929,7 @@ function enemyActionAttack(enemyInfo, playerInfo, animationFlag, attackCount){
 				enemyInfo.currentStatus.block = 0;
 			}
 		}
-		enemyInfo.currentStatus.remainHP -= playerReflection;
+		applyEnemyHPDamage(enemyInfo, playerReflection);
 	}
 	// 「カウンター」の効果
 	const counter = playerInfo.statuses
@@ -1606,7 +1946,7 @@ function enemyActionAttack(enemyInfo, playerInfo, animationFlag, attackCount){
 				enemyInfo.currentStatus.block = 0;
 			}
 		}
-		enemyInfo.currentStatus.remainHP -= playerCounter;
+		applyEnemyHPDamage(enemyInfo, playerCounter);
 	}
 
 	// ダメージを受けるたび、敵に3の反撃ダメージを与える。(アーティファクト)
@@ -1623,7 +1963,7 @@ function enemyActionAttack(enemyInfo, playerInfo, animationFlag, attackCount){
 				enemyInfo.currentStatus.block = 0;
 			}
 		}
-		enemyInfo.currentStatus.remainHP -= playerCounter;
+		applyEnemyHPDamage(enemyInfo, playerCounter);
 	}
 	if(animationFlag){
 		enemyAttackWaitFlag = true;
@@ -1676,11 +2016,12 @@ function enemyActionStatusBuf(enemyInfo, animationFlag, buf, amountCount){
 function enemyActionStatusDebuff(enemyInfo, playerInfo, animationFlag, debuf, amountCount){
 	let sameDebufFlag = false;
 	// 弱体無効がついていれば、無効になる
-	const mount = playerStatus.statuses
+	// 連続で弱体を付与する際も、演出ではコピー側の弱体無効だけを消費する。
+	const mount = playerInfo.statuses
 		.find((status) => status.id === buffStatus.mount.id);
 	if(mount){
 		mount.amount--;
-		playerStatus.statuses = playerStatus.statuses.filter((status) => {
+		playerInfo.statuses = playerInfo.statuses.filter((status) => {
 			return status.amount > 0;
 		});
 		return;

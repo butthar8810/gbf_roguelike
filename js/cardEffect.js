@@ -6543,9 +6543,26 @@ const abnormalCardList = {
 		image: 'images/card/abnormal_Burn.jpg',
 		effect: '使用不可。ターン終了時に2ダメージを受ける。',
 		amount: {
+			burnDamage: 2,
 			conditions: 'conditionsAbnormal',
 			cost: 0,
 			discard: true,
+		}
+	},
+	BurnPlus: {
+		No: 914006,
+		name: '<span class="upgrade">火傷＋</span>',
+		class: cardClass.abnormal,
+		rarity: rarity.common,
+		type: type.abnormal,
+		func: '',
+		image: 'images/card/abnormal_Burn.jpg',
+		effect: '使用不可。ターン終了時に4ダメージを受ける。',
+		amount: {
+			conditions: 'conditionsAbnormal',
+			cost: 0,
+			discard: true,
+			burnDamage: 4,
 		}
 	},
 	Dizziness: {
@@ -9271,7 +9288,7 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 			totalAttack = 5;
 		}
 		// ダメージ発生
-		target.currentStatus.remainHP -= totalAttack;
+		applyEnemyHPDamage(target, totalAttack);
 
 		const armor = target.currentStatus.status
 			.find((status) => status.id === buffStatus.armor.id);

@@ -157,7 +157,8 @@ function endBattle(){
 	// currentEnemies削除
 	removeLocalStorage(keyContinueEnemy);
 	currentEnemies = [];
-	// currentLevel削除
+	// ボス報酬を受け取ってから、戦闘情報だけを初期化して次の塔へ進む。
+	const clearedTower = currentLevel === stageLevel.boss;
 	removeLocalStorage(keyContinueLevel);
 	currentLevel = -1;
 	// rewards削除
@@ -172,8 +173,11 @@ function endBattle(){
 
 	hiddenBattleArea();
 
-	map = getLocalStorage(keyContinueMap);
-	climbTowerContinue();
+	if(clearedTower){
+		climbTowerStart();
+	} else {
+		climbTowerContinue();
+	}
 }
 
 /*******************************************************/
@@ -994,6 +998,8 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 							attackDown.amount = 0;
 						}
 					}
+					// 一時的な低下分を戻したら、次のターン以降の攻撃力ダウンを消さないようにする。
+					status.amount = 0;
 					break;
 				case buffStatus.rage.id:// 「激怒」の効果
 					enemyActionStatusBuf(enemy, animateFlag, buffStatus.attackUp, status.amount);
@@ -1017,7 +1023,6 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 				case buffStatus.nextTurnDraw.id:
 				case buffStatus.noDraw.id:
 				case buffStatus.invalidAttackUp.id:
-				case buffStatus.invalidAttackDown.id:
 				case buffStatus.suffocation.id:
 				case buffStatus.fainting.id:
 					status.amount = 0;
@@ -1148,6 +1153,17 @@ function startAbility(){
 }
 
 /*******************************************************/
+/* takeBlockableDamage：反撃装甲や火傷の固定ダメージをブロックで軽減する
+/*******************************************************/
+function takeBlockableDamage(damage){
+	const blocked = Math.min(playerStatus.block, damage);
+	playerStatus.block -= blocked;
+	if(damage > blocked){
+		battleDamageHP(damage - blocked);
+	}
+}
+
+/*******************************************************/
 /* endTurn：ターン終了処理を行う
 /*******************************************************/
 function endTurn(){
@@ -1156,6 +1172,24 @@ function endTurn(){
 	}
 	// カードに触れれなくする
 	disabledMyHand(true);
+	// 手札と保留札の火傷だけを取り出す。手札を維持する効果があっても火傷は捨て札に移す。
+	const burns = [];
+	for(const pile of [myHand, holdCard]){
+		for(let i = pile.length - 1; i >= 0; i--){
+			const card = pile[i];
+			if(card.No === abnormalCardList.Burn.No || card.No === abnormalCardList.BurnPlus.No){
+				pile.splice(i, 1);
+				burns.push(card);
+				pushTrash(card);
+				if(pile === myHand){
+					animateHandToTrash(card);
+				}
+			}
+		}
+	}
+	if(burns.length){
+		setLocalStorage(keyContinueHold, holdCard);
+	}
 	// 手札を捨て札エリアに格納
 	const noTrash = ownedArtifact('NoTrash');
 	if(!noTrash){
@@ -1239,6 +1273,13 @@ function endTurn(){
 	if(isDefeated){
 		return;
 	}
+	// ターン終了時に得たブロックも使えるよう、火傷は1枚ずつ強化効果の解決後に処理する。
+	for(const card of burns){
+		takeBlockableDamage(card.amount.burnDamage ?? abnormalCardList.Burn.amount.burnDamage);
+		if(isDefeated){
+			return;
+		}
+	}
 	// エネミーの状態変化処理
 	currentEnemies.forEach((enemy) => {
 		// ブロックの初期化
@@ -1251,7 +1292,7 @@ function endTurn(){
 		const poison = enemy.currentStatus.status
 			.find((status) => status.id === buffStatus.poison.id);
 		if(poison){
-			enemy.currentStatus.remainHP -= poison.amount;
+			applyEnemyHPDamage(enemy, poison.amount);
 			poison.amount--;
 		}
 		// 効果が切れた状態変化を削除する
@@ -1456,6 +1497,16 @@ function playEffectCard(card, useCost = true){
 			card.amount.variable = playerStatus.remainEnergy;
 		}
 	}
+	// 反撃装甲はヒット数によらず、アタックの使用が確定した時点で1回だけ発動する。
+	if(card.type === type.attack && currentLevel === stageLevel.boss){
+		const armor = currentEnemies[0]?.currentStatus.status.find(status => status.id === buffStatus.sharpArmor.id);
+		if(armor){
+			takeBlockableDamage(armor.amount);
+			if(isDefeated){
+				return false;
+			}
+		}
+	}
 	// アーティファクトの効果を発動
 	triggerArtifactEffects('playFunc');
 	// カードを1枚プレイするたび、敵全体に{X}ダメージを与える。
@@ -1528,7 +1579,7 @@ function playEffectCard(card, useCost = true){
 			.find((status) => status.id === buffStatus.suffocation.id);
 		if(suffocation){
 			// ブロック無視
-			enemy.currentStatus.remainHP -= suffocation.amount;
+			applyEnemyHPDamage(enemy, suffocation.amount);
 		}
 		// 「激怒」効果
 		const strategy = enemy.currentStatus.status
@@ -2012,7 +2063,9 @@ function setupEnemy(){
 	} else {
 		switch(currentLevel){
 			case stageLevel.normal:
-				if(battleCount < 3){
+				// 前の塔での戦闘を除き、各塔で最初の2戦には弱い編成を使う。
+				const towerBattles = battleCount - (getLocalStorage(keyContinueTowerStartCount) ?? 0);
+				if(towerBattles < 3){
 					// 弱プール
 					const totalWeight = easyEnemiesPool.reduce((sum, item) => sum + item.weight, 0);
 					let enemyGroupWeight = mt.nextInt(0, totalWeight);
@@ -2071,8 +2124,16 @@ function setupEnemy(){
 					enemy.currentStatus.divId = `enemy${i}`;
 				});
 				break;
-			case stageLevel.boss:
+			case stageLevel.boss: {
+				// 実装前に生成された塔は初回入室時にだけボスを抽選して補う。
+				let bossKey = getTowerBossKey();
+				if(!bossEnemyList[bossKey]){
+					bossKey = shuffleArray(Object.keys(bossEnemyList))[0];
+					setLocalStorage(keyContinueTowerBoss, bossKey);
+				}
+				currentEnemies = deepCopyEnemies([bossEnemyList[bossKey]]);
 				break;
+			}
 			default:
 				const enemiesOrganization = testEnemies[0].enemiesFunc();
 				currentEnemies = deepCopyEnemies(enemiesOrganization);
@@ -2128,6 +2189,8 @@ async function startEnemiesTurn(){
 			}
 		}
 	}
+	// ターン開始効果とセーブは分裂後の編成に適用し、演出には行動前のコピーを使う。
+	resolveSlimeSplits();
 	startTurnStatuses(playerStatus, currentEnemies, false);
 	startTurnProcess();
 	if(isDefeated){
@@ -2295,6 +2358,11 @@ function targetingEnemy(){
 /* omenText：予兆行動のテキストを出力する
 /*******************************************************/
 function omenText(omenAction, totalAttack = 0){
+	// ボスの複合行動は攻撃回数と追加効果を併記する。
+	if(omenAction.detail){
+		const attack = omenAction.damage ? `<span>${totalAttack}</span>ダメージ。<br>` : '';
+		return attack + omenAction.detail;
+	}
 	const omenText = 'この敵が予定しているのは<br>';
 	switch(omenAction.type){
 		case enemyActionType.attack:
@@ -2389,7 +2457,7 @@ function allEnemiesDefeated(){
 	updateResultContentDom();
 	$('.result-title').html('QUEST RESULT');
 	$('.skip-btn').off()
-		.click((e) => {
+		.one('click', () => {
 			endBattle();
 		});
 	$('.result-modal').addClass('active');

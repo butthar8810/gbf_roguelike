@@ -1004,12 +1004,57 @@ header{
 	height: 350px;
 	width: 320px;
 }
+.boss-name{
+	position: absolute;
+	bottom: 28px;
+	left: 50%;
+	transform: translateX(-50%);
+	font-size: 18px;
+	font-weight: 900;
+	color: white;
+	text-shadow: 0 1px 4px black, 0 0 3px black;
+	pointer-events: none;
+}
+.omen .damage{
+	white-space: nowrap;
+}
 .enemy-area.boss{
 	height: 470px;
 	width: 480px;
 }
 .defeated{
 	opacity: 0;
+}
+/* 右に余白があるスライムのGIFをHPバーの中央に寄せ、選択範囲は各個体に限定する */
+.enemy-area.tower-slime.boss > img{
+	transform: translateX(20%);
+	width: 100%;
+	object-fit: contain;
+	object-position: bottom;
+	pointer-events: none;
+}
+/* 編成数によってHPバーの幅が縮んでも、立ち絵の大きさはS・M・Lで固定する */
+.tower-slime.small{
+	--slime-height: 72px;
+}
+.tower-slime.middle{
+	--slime-height: 120px;
+}
+.tower-slime.tall{
+	--slime-height: 180px;
+}
+.enemy-area.tower-slime:not(.boss) > img{
+	width: auto;
+	height: calc(var(--slime-height) * 222 / 132);
+	margin-left: 50%;
+	bottom: 22px;
+	transform: translate(-31%, 8%);
+	pointer-events: none;
+}
+/* 同じ272×222のGIFでもアシッドは本体が小さく、足元の余白も広い */
+.enemy-area.tower-slime:not(.boss) > img[src*="/kingbronze"]{
+	height: calc(var(--slime-height) * 222 / 82);
+	transform: translate(-28%, 15%);
 }
 .enemy-area:hover{
 	border: 1px dotted white;
@@ -1973,15 +2018,15 @@ header{
 /*****************************************************************************/
 .map-modal{
 	position: fixed;
-	top: 0;
+	/* 固定ヘッダーとアーティファクト欄を避け、最上段もクリックできるようにする。 */
+	top: 100px;
 	left: 0;
 	width: 100%;
-	height: 100%;
+	bottom: 0;
 	text-align: center;
 	visibility: hidden;
 	transition: all .3s;
 	box-sizing: border-box;
-	margin-top: 20px;
 	display: flex;
 	justify-content: center;
 	align-items: center;
@@ -1997,35 +2042,173 @@ header{
 }
 .map-modal-body{
 	position: relative;
-	width: 900px;
-	height: 800px;
-	background-color: #eee9d8;
-	border: 3px solid #432d23;
-	padding: 0 5px;
-	z-index: 2000;
-	overflow-y: scroll;
+	width: min(900px, 100%);
+	height: min(800px, 100%);
+	overflow-y: auto;
+	overflow-x: hidden;
+	background:
+		linear-gradient(90deg, #89623535, transparent 6% 94%, #89623535),
+		radial-gradient(ellipse at center, #fff7da, #e9d6ac);
+	border: 3px double #78542c;
+	box-shadow: inset 0 0 30px #875e2738, 0 8px 24px #17293544;
+	scrollbar-color: #8e7351 #ddcba5;
+}
+.tower-map{
+	position: relative;
+	width: 100%;
+}
+.tower-map svg{
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.tower-map path{
+	fill: none;
+	stroke: #73624f88;
+	stroke-width: 2.4;
+	stroke-linecap: round;
+	stroke-dasharray: 5 8;
+	vector-effect: non-scaling-stroke;
+}
+.tower-map .traveled,
+.tower-map .available{
+	stroke: #213853;
+	stroke-width: 3.5;
+}
+.tower-map .available{
+	stroke: #9e5817;
+}
+.map-floor{
+	position: absolute;
+	left: 1%;
+	transform: translateY(-50%);
+	color: #806a4c;
+	font-size: 13px;
+	font-weight: bold;
+}
+.tower-map .stage{
+	--size: clamp(32px, 5vw, 60px);
+	position: absolute;
+	width: var(--size);
+	height: var(--size);
+	transform: translate(-50%, -50%);
+	background: transparent;
+	border: none;
 	display: grid;
-	grid-template-columns: repeat(11, 1fr);
-	grid-template-rows: repeat(16, 80px);
-	gap: 2px;
-	padding-bottom: 300px;
-}
-.stage{
-	display: flex;
-	justify-content: center;
-	align-items: center;
-}
-.stage.choices{
-	border-width: 3px;
-	border-style: dashed;
-	border-color: rgb(253, 24, 24);
-}
-.stage.choices.flight{
-	border: 3px dotted #ffe16b;
-	cursor: pointer;
+	place-items: center;
 }
 .stage img{
+	width: 64%;
+	opacity: .58;
+	filter: grayscale(.8);
+	transition: transform .15s;
+}
+.stage.visited img{
+	opacity: 1;
+	filter: none;
+}
+.stage.visited::after{
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: 4px solid #192f48;
+	border-width: 4px 3px 5px 4px;
+	border-radius: 54% 47% 51% 48%;
+	transform: rotate(-14deg);
+	pointer-events: none;
+}
+.stage.current::after{
+	box-shadow: 0 0 0 2px #fff1be, 0 0 0 4px #192f48;
+}
+.stage.choices{
+	cursor: pointer;
+}
+.stage.choices img{
 	width: 100%;
+	opacity: 1;
+	filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #c97300);
+}
+.stage.choices.flight img{
+	width: 80%;
+	filter: drop-shadow(0 0 5px #00749e);
+}
+.stage.choices:hover img,
+.stage.choices:focus-visible img{
+	transform: scale(1.13);
+}
+.tower-map .map-boss{
+	--size: 132px;
+}
+.map-boss img{
+	width: 100%;
+	opacity: .85;
+	filter: drop-shadow(0 3px 3px #402f1f70);
+}
+.map-legend{
+	width: 164px;
+	margin-left: 16px;
+	padding: 18px;
+	border: 3px double #806442;
+	border-radius: 8px;
+	background: #fff5db;
+	color: #293a49;
+	box-shadow: 0 6px 16px #17293533;
+	text-align: left;
+	font-weight: bold;
+}
+.map-legend h2{
+	text-align: center;
+	font-size: 19px;
+	border-bottom: 1px solid #b0996a;
+	padding-bottom: 10px;
+}
+.map-legend div{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 10px 0;
+}
+.map-legend img{
+	width: 30px;
+}
+.map-legend p{
+	font-size: 14px;
+	padding-top: 5px;
+}
+.map-legend .map-next-key{
+	color: #98510d;
+}
+.map-legend .map-flight-key{
+	color: #00749e;
+}
+/* 保存済みの格子状マップは元の列と行を保ち、移動判定を変えない。 */
+.legacy-map{
+	display: grid;
+	grid-template-columns: repeat(11, 1fr);
+	grid-auto-rows: 80px;
+	place-items: center;
+}
+.legacy-map .stage{
+	position: relative;
+	transform: none;
+}
+@media (max-width: 960px), (max-height: 540px){
+	.map-legend{
+		display: none;
+	}
+}
+@media (max-width: 580px){
+	.map-floor{
+		display: none;
+	}
+	.tower-map .map-boss{
+		--size: 106px;
+	}
+	.stage.visited::after{
+		border-width: 2px;
+	}
 }
 @keyframes fade-in{
 	0%{
@@ -2267,13 +2450,13 @@ header{
 /*****************************************************************************/
 /* artifact-select: アーティファクト報酬選択の要素
 /*****************************************************************************/
+/* ボス報酬の選択中だけ、親の黒い背景を固定ヘッダーの上まで表示する。 */
+.result-modal:has(.artifact-select.active){
+	z-index: 9999;
+}
 .artifact-select{
 	position: fixed;
-	top: 0;
-	left: 0;
-	width: 900px;
-	height: 600px;
-	background: rgba(0,0,0,0.8);
+	inset: 0;
 	visibility: hidden;
 	opacity: 0;
 	display: flex;
@@ -2298,7 +2481,7 @@ header{
 	-webkit-text-stroke: 1px gray;
 }
 .select-artifacts-area{
-	width: 400px;
+	width: min(400px, 100%);
 	height: 180px;
 	display: flex;
 	justify-content: space-between;

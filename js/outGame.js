@@ -26,23 +26,23 @@ function startGame(){
 			showDefeatDom();
 			break;
 		case continueFlag.inGame:
-			console.log('戦闘再開');
+			//戦闘再開
 			continueBattle();
 			break;
 		case continueFlag.restArea:
-			console.log('休憩再開');
+			//休憩再開
 			startRestEvent();
 			break;
 		case continueFlag.shopArea:
-			console.log('ショップ再開');
+			//ショップ再開
 			startShopEvent();
 			break;
 		case continueFlag.giftArea:
-			console.log('宝箱再開');
+			//宝箱再開
 			startGiftEvent();
 			break;
 		case continueFlag.outGame:
-			console.log('再開');
+			//再開
 			climbTowerContinue();
 			break;
 		default:
@@ -112,122 +112,167 @@ function setupOutGameInformation(){
 /* climbTowerStart：塔を上る（クライムスタート）
 /*******************************************************/
 function climbTowerStart(){
-	const mt = new MersenneTwister();
-	const totalWeight = Object.values(stages).reduce((sum, item) => sum + item.weight, 0);
-	currentMap = initialMap;
-	setLocalStorage(keyContinueCurrentMap, currentMap);
-	// ステージを生成する
-	$('.map-modal-body').html('');
-	for(let row = 0; row < mapRows; row++){
-		const mapRows = [];
-		for(let column = 0; column < mapColumns; column++){
-			const mapDiv = $('<div>').addClass('stage');
-			if(
-				(row === 15 && (column < 4 || column > 6)) ||
-				(row === 14 && (column < 3 || column > 7)) ||
-				(row === 13 && (column < 2 || column > 8)) ||
-				(row === 12 && (column < 1 || column > 9))
-			){
-				// 空白を入れる
-				$('.map-modal-body').append(mapDiv);
-				mapRows.push({name: '', weight: 0, image: ''});
-				continue;
-			}
-			if(row === fixedStageBoss){
-				// 最終ステージはボス部屋
-				mapDiv.html(`<img src='${stages.boss.image}'>`);
-				mapRows.push(stages.boss);
-			} else if(row === fixedStageRest){
-				// ボス前は休憩ステージ
-				mapDiv.html(`<img src='${stages.rest.image}'>`);
-				mapRows.push(stages.rest);
-			} else if(row === fixedStageGift){
-				// 中間は宝箱ステージ
-				mapDiv.html(`<img src='${stages.gift.image}'>`);
-				mapRows.push(stages.gift);
-			} else if(row === fixedStageNormal){
-				mapDiv.html(`<img src='${stages.normal.image}'>`);
-				mapRows.push(stages.normal);
-			} else {
-				let randomMap = mt.nextInt(0, totalWeight);
-				for(const stage of Object.values(stages)){
-					if(randomMap < stage.weight){
-						mapDiv.html(`<img src='${stage.image}'>`);
-						mapRows.push(stage);
-						break;
-					}
-					randomMap -= stage.weight;
-				}
-			}
-			bindStageChoice(mapDiv, row, column);
-			$('.map-modal-body').append(mapDiv);
-		}
-		map.push(mapRows);
-	}
-	$('.map-modal').addClass('active');
-	$('.map-modal-body').scrollTop($('.map-modal-body')[0].scrollHeight);
+	// ボスと経路は塔ごとに一度だけ決め、前の塔の足跡を持ち越さない。
+	setLocalStorage(keyContinueTowerStartCount, battleCount);
+	setLocalStorage(keyContinueTowerBoss, shuffleArray(Object.keys(bossEnemyList))[0]);
+	mapHistory.length = 0;
+	currentMap = {...initialMap};
+	map = createTowerMap();
 	setLocalStorage(keyContinueMap, map);
-	setLocalStorage(keyContinueFlag, continueFlag.outGame);
+	setLocalStorage(keyContinueCurrentMap, currentMap);
+	showTowerMapDom();
 }
 
 /*******************************************************/
-/* climbTowerContinue：塔登頂を再開する（クライムコンティニュー）
+/* createTowerMap：下から6本の道を伸ばし、分岐と合流のある塔を生成する
+/*******************************************************/
+function createTowerMap(){
+	const tower = Array.from({length: mapRows}, () => Array(mapColumns).fill(null));
+	const columns = Array.from({length: mapColumns}, (_, index) => index);
+	const starts = shuffleArray(columns).slice(0, 3 + Math.floor(Math.random() * 3));
+	let routes = [...starts, ...shuffleArray(starts).slice(0, mapRouteCount - starts.length)].sort((a, b) => a - b);
+
+	for(let row = fixedStageNormal; row >= fixedStageBoss; row--){
+		// 同じ列に入った経路は1マスにまとめ、位置の揺らぎも保存して再開時に固定する。
+		for(const column of new Set(routes)){
+			const stage = decideMapStage(tower, row, column);
+			const boss = row === fixedStageBoss;
+			tower[row][column] = {
+				...stage,
+				x: boss ? 50 : 50 + (column - 3) * 13 + Math.random() * 4 - 2,
+				y: mapTopMargin + row * mapRowHeight + (boss ? 0 : Math.round(Math.random() * 22) - 11),
+				next: [],
+			};
+		}
+		if(row === fixedStageBoss){
+			break;
+		}
+		const next = row === fixedStageRest
+			? routes.map(() => Math.floor(mapColumns / 2))
+			: decideNextColumns(routes, row);
+		routes.forEach((column, index) => {
+			const exits = tower[row][column].next;
+			if(!exits.includes(next[index])){
+				exits.push(next[index]);
+			}
+		});
+		routes = next;
+	}
+	return tower;
+}
+
+/*******************************************************/
+/* decideNextColumns：経路の左右の順序を保ちながら次の段の列を決める
+/*******************************************************/
+function decideNextColumns(routes, row){
+	// 左右1列以内で移動し、同じ順番で接続することで、経路同士の交差を防ぐ。
+	for(let attempt = 0; attempt < 32; attempt++){
+		const next = routes.map(column => {
+			const offset = Math.floor(Math.random() * 3) - 1;
+			return Math.max(0, Math.min(mapColumns - 1, column + offset));
+		}).sort((a, b) => a - b);
+		const count = new Set(next).size;
+		if(count >= 3 && (row !== fixedStageNormal || count > new Set(routes).size)){
+			return next;
+		}
+	}
+	// 候補が偏ったときも直進なら必ず次の階へ進める。
+	return routes.slice();
+}
+
+/*******************************************************/
+/* decideMapStage：固定階と前後の接続条件を考慮してマスの種類を抽選する
+/*******************************************************/
+function decideMapStage(tower, row, column){
+	switch(row){
+		case fixedStageBoss:
+			return stages.boss;
+		case fixedStageRest:
+			return stages.rest;
+		case fixedStageGift:
+			return stages.gift;
+		case fixedStageNormal:
+			return stages.normal;
+	}
+	const parents = tower[row + 1].filter(node => node?.next.includes(column));
+	const limited = [stages.shop, stages.special, stages.rest];
+	const candidates = Object.values(stages).filter(stage => {
+		if(stage.weight <= 0 || (mapRows - row <= 5 && [stages.special, stages.rest].includes(stage))){
+			return false;
+		}
+		// 固定の休憩階に入る直前も、休憩が連続しないようにする。
+		if(row === fixedStageRest + 1 && stage === stages.rest){
+			return false;
+		}
+		return !limited.includes(stage) || !parents.some(parent => parent.name === stage.name);
+	});
+	// 同じ分岐から選べる別のマスとは、可能な限り違う種類にする。
+	const alternatives = candidates.filter(stage => !parents.some(parent =>
+		parent.next.some(index => tower[row][index]?.name === stage.name)
+	));
+	const pool = alternatives.length ? alternatives : candidates;
+	let roll = Math.random() * pool.reduce((sum, stage) => sum + stage.weight, 0);
+	for(const stage of pool){
+		roll -= stage.weight;
+		if(roll < 0){
+			return stage;
+		}
+	}
+	return stages.normal;
+}
+
+/*******************************************************/
+/* climbTowerContinue：保存した経路と移動履歴を復元して現在地を表示する
 /*******************************************************/
 function climbTowerContinue(){
 	map = getLocalStorage(keyContinueMap);
-	// 保存済みのマップ上で現在地を復元してから、次の段の移動先を判定する。
-	const lastCurrentMap = getLocalStorage(keyContinueCurrentMap);
-	if(lastCurrentMap){
-		currentMap = lastCurrentMap;
-	} else {
-		alert('マップが保存されていません');
+	currentMap = getLocalStorage(keyContinueCurrentMap);
+	if(!map || !currentMap){
 		climbTowerStart();
+		return;
 	}
-	$('.map-modal-body').html('');
-	for(let row = 0; row < mapRows; row++){
-		for(let column = 0; column < mapColumns; column++){
-			const mapDiv = $('<div>').addClass('stage');
-			if(
-				(row === 15 && (column < 4 || column > 6)) ||
-				(row === 14 && (column < 3 || column > 7)) ||
-				(row === 13 && (column < 2 || column > 8)) ||
-				(row === 12 && (column < 1 || column > 9))
-			){
-				$('.map-modal-body').append(mapDiv);
-				continue;
-			}
-			bindStageChoice(mapDiv, row, column);
-			mapDiv.html(`<img src='${map[row][column].image}'>`);
-			$('.map-modal-body').append(mapDiv);
-		}
+	// 旧セーブには履歴がないため、判明している現在地から丸を付ける。
+	mapHistory.length = 0;
+	mapHistory.push(...(currentMap.history ?? []));
+	if(currentMap.row < mapRows){
+		mapHistory[currentMap.row] = currentMap.column;
 	}
-	$('.map-modal').addClass('active');
-	setLocalStorage(keyContinueFlag, continueFlag.outGame);
+	showTowerMapDom();
 }
 
 /*******************************************************/
-/* bindStageChoice：次の段で選べるマスに移動処理を登録する
+/* bindStageChoice：通過済みのマスと、通常移動または金華羽飾で進めるマスを区別する
 /*******************************************************/
 function bindStageChoice(mapDiv, row, column){
+	if(mapHistory[row] === column){
+		mapDiv.addClass('visited');
+		if(currentMap.row === row){
+			mapDiv.addClass('current').attr('aria-current', 'step');
+		}
+	}
 	if(row !== currentMap.row - 1){
 		return;
 	}
+	const exits = map[currentMap.row]?.[currentMap.column]?.next;
+	// 新しい塔では最初の全入口が選択可能。格子状の旧マップは従来の隣接判定を維持する。
+	const useFlight = exits ? !exits.includes(column) :
+		currentMap.row < mapRows && Math.abs(currentMap.column - column) > 1;
 	const flying = ownedArtifact('flying');
-	// 真上と左右の隣接マスは通常移動で、それより離れたマスを選んだときだけ金華羽飾を消費する。
-	const useFlight = Math.abs(currentMap.column - column) > 1;
 	if(useFlight){
 		if(!flying || flying.amount.Count <= 0){
 			return;
 		}
 		mapDiv.addClass('flight').attr('title', '金華羽飾を使う（残り' + flying.amount.Count + '回）');
 	}
-	mapDiv.addClass('choices').one('click', () => {
+	mapDiv.addClass('choices').prop('disabled', false).one('click', () => {
 		if(useFlight){
 			flying.amount.Count--;
 			setLocalStorage(keyContinueArtifact, myArtifacts);
 			updateArtifactDom();
 		}
-		currentMap = {row, column};
+		// 戦闘中の再読み込みにも備え、入室する前に現在地と足跡をまとめて保存する。
+		mapHistory[row] = column;
+		currentMap = {row, column, history: mapHistory.slice()};
 		setLocalStorage(keyContinueCurrentMap, currentMap);
 		admissionStage(map[row][column]);
 	});

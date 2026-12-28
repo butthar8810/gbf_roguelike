@@ -499,10 +499,24 @@ function animatePlayerBlocked(){
 }
 
 /*******************************************************/
+/* animateSlimeSplit：親の立ち絵を左右に分けてから次の編成を表示する
+/*******************************************************/
+function animateSlimeSplit(enemy){
+	const sprite = $(`#${enemy.currentStatus.divId}`).children('img');
+	const twin = sprite.clone().appendTo(sprite.parent());
+	sprite.animate({left: '-22%', opacity: 0}, 400);
+	twin.animate({left: '22%', opacity: 0}, 400);
+	return sprite.add(twin).promise();
+}
+
+/*******************************************************/
 /* animateEnemyAttack：エネミーが攻撃する
 /*******************************************************/
 function animateEnemyAttack(animateEnemy){
 	const sprite = $(`#${animateEnemy.currentStatus.divId}`).children('img');
+	if(animateEnemy.actionAlgorithm === 'actionTowerSlime'){
+		sprite.attr('src', animateEnemy.image.replace('.gif', '_attack.gif'));
+	}
 	// 復路の完了を待たず、前進が終わった時点で呼び出し元に着弾を知らせる。
 	sprite.animate({left: '50px'}, enemyAttackGoWaitTime, 'easeInQuart');
 	enemyAttackPromise = sprite.promise().then(() => {

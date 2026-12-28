@@ -85,6 +85,9 @@ const buffStatus = {
 	invincible: {id: '0043', type: statusType.buff, name: '無敵', amount: '', effect: 'このターン中に減らせるHPは、残り{X}。', image: 'images/status/status_62.png'},
 
 	// エネミー専用
+	modeShift: {id: '0405', type: statusType.buff, name: '態勢変化', amount: '', effect: 'あと{X}ダメージで行動を変更し、20ブロックを得る。', image: 'images/status/block.png'},
+	slimeSplit: {id: '0407', type: statusType.buff, name: '分裂', amount: '', effect: 'HPが{X}以下になると、次の行動で残りHPを引き継いだ2体に分裂する。', image: 'images/enemy/omen/Power1.png'},
+	sharpArmor: {id: '0406', type: statusType.buff, name: '反撃装甲', amount: '', effect: 'アタックを1枚使うたびに{X}ダメージを返す。ブロック可能。', image: 'images/status/status_1004.png'},
 	rage: {id: '0401', type: statusType.buff, name: '激怒', amount: '', effect: 'ターン終了時、攻撃力アップ{X}を得る。', image: 'images/status/status_9999_2.png'},
 	pollen: {id: '0402', type: statusType.buff, name: '花粉', amount: '', effect: '死亡時、プレイヤーに防御力ダウン{X}を与える。', image: 'images/status/status_7176.png'},
 	strategy: {id: '0403', type: statusType.buff, name: '戦略', amount: '', effect: '「スキル」を1枚プレイするたび、攻撃力アップ{X}を得る', image: 'images/status/status_6022_1.png'},
@@ -139,7 +142,10 @@ const initialHandNum = 5;
 const initialEnergy = 3;
 const initialMap = {row: 16, column: 5};
 const maxHandCardNum = 10;
-const mapColumns = 11;
+const mapColumns = 7;
+const mapRouteCount = 6;
+const mapTopMargin = 105;
+const mapRowHeight = 116;
 const mapRows = 16;
 const cardPlay = true;
 const otherPaly = false;
@@ -160,6 +166,8 @@ const keyContinueArtifact = 'Babu.Continue.Artifact';
 const keyContinuePlayerStatus = 'Babu.Continue.Player.Status';
 const keyContinueMap = 'Babu.Continue.Map';
 const keyContinueCurrentMap = 'Babu.Continue.Current.Map';
+const keyContinueTowerStartCount = 'Babu.Continue.Tower.Start.Count';
+const keyContinueTowerBoss = 'Babu.Continue.Tower.Boss';
 const keyContinueBattleCount = 'Babu.Continue.Battle.Count';
 const keyContinueOriginalDeck = 'Babu.Continue.Original.Deck';
 const keyContinueShopLineup = 'Babu.Continue.Shop.Lineup';
