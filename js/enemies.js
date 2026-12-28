@@ -1545,6 +1545,9 @@ function calcEnemyDamage(attackCount, enemyInfo, playerInfo){
 /* enemyActionAttack：与ダメージ関数
 /*******************************************************/
 function enemyActionAttack(enemyInfo, playerInfo, animationFlag, attackCount){
+	if(isDefeated && !animationFlag){
+		return;
+	}
 	let totalAttack = calcEnemyDamage(attackCount, enemyInfo, playerInfo);
 	console.log(`totalAttack: ${totalAttack}`);
 	const playerBlock = playerInfo.block;
@@ -1568,7 +1571,8 @@ function enemyActionAttack(enemyInfo, playerInfo, animationFlag, attackCount){
 		if(armor){
 			armor.amount--;
 		}
-		battleDamageHP(totalAttack, playerInfo, animationFlag);
+		// 敗北の表示は、攻撃と被ダメージの演出が終わるまで待つ。
+		battleDamageHP(totalAttack, playerInfo, animationFlag, true);
 	}
 	// 「反射」の効果
 	const reflection = playerInfo.statuses

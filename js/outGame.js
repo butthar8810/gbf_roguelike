@@ -4,6 +4,12 @@
 /* startGame：ゲームスタート
 /*******************************************************/
 function startGame(){
+	// ブラウザの履歴から古い戦闘画面が復元された場合も、保存済みの敗北を優先する。
+	window.addEventListener('pageshow', (event) => {
+		if(event.persisted && getLocalStorage(keyContinueFlag) === continueFlag.defeat && !isDefeated){
+			window.location.reload();
+		}
+	});
 	const continued = getLocalStorage(keyContinueFlag);
 	// セットアップ
 	setupCharaStatus();
@@ -11,6 +17,14 @@ function startGame(){
 	setupArtifact();
 	setupOutGameInformation();
 	switch(continued){
+		case continueFlag.defeat:
+			isDefeated = true;
+			currentEnemies = getLocalStorage(keyContinueEnemy) ?? [];
+			currentTurn = getLocalStorage(keyContinueTurn) ?? 1;
+			displayBattleArea();
+			updateEnemyAreaDom(currentEnemies);
+			showDefeatDom();
+			break;
 		case continueFlag.inGame:
 			console.log('戦闘再開');
 			continueBattle();

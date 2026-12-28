@@ -7251,6 +7251,9 @@ function effectAttackAndSelfHarm(amount){
 	console.log('effectAttackAndSelfHarm');
 	if('harm' in amount){
 		actionLoseHP(amount.harm);
+		if(isDefeated){
+			return false;
+		}
 	}
 	if('attack' in amount){
 		actionAttack(amount);
@@ -7324,6 +7327,9 @@ function effectBuffAndSelfHarm(amount){
 	console.log('effectBuffAndSelfHarm');
 	if('harm' in amount){
 		actionLoseHP(amount.harm);
+		if(isDefeated){
+			return false;
+		}
 	}
 	if('buff' in amount && 'buffType' in amount){
 		actionStatusBuf(buffStatus[amount.buffType], amount.buff);
@@ -7592,6 +7598,9 @@ function effectGetEnergyAndSelfHarm(amount){
 	console.log('effectGetEnergy');
 	if('harm' in amount){
 		actionLoseHP(amount.harm);
+		if(isDefeated){
+			return false;
+		}
 	}
 	if('energy' in amount){
 		playerStatus.remainEnergy += amount.energy;
@@ -7964,6 +7973,9 @@ function effectGetEnergyAndDrawAndSelfHarm(amount){
 	console.log('effectGetEnergyAndDrawAndSelfHarm');
 	if('harm' in amount){
 		actionLoseHP(amount.harm);
+		if(isDefeated){
+			return false;
+		}
 	}
 	if('energy' in amount){
 		playerStatus.remainEnergy += amount.energy;
@@ -9508,6 +9520,9 @@ function actionStatusBufForAnimate(playerInfo, buf, amountCount, animateFlag = t
 /*******************************************************/
 function actionLoseHP(loseHP){
 	battleDamageHP(loseHP, playerStatus);
+	if(isDefeated){
+		return;
+	}
 	// 「血の代償」の効果発動
 	const compensation = playerStatus.statuses
 		.find((status) => status.id === buffStatus.compensation.id);

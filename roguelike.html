@@ -265,5 +265,21 @@
 	<div class="insert-card-area">
 		<div class="insert-card-display"></div>
 	</div>
+	<!-- 敗北時は背後の戦闘操作を停止し、続行後に戦績を表示する -->
+	<dialog class="defeat-dialog" aria-label="敗北">
+		<img class="defeat-logo" src="images/gifs/jp_lose.png" alt="LOSE">
+		<p class="defeat-message">騎空団は力尽きた……</p>
+		<section class="defeat-record" hidden>
+			<h2>戦績</h2>
+			<dl>
+				<dt>到達階</dt><dd class="defeat-floor"></dd>
+				<dt>戦闘回数</dt><dd class="defeat-battles"></dd>
+				<dt>所有カード</dt><dd class="defeat-cards"></dd>
+				<dt>アーティファクト</dt><dd class="defeat-artifacts"></dd>
+				<dt>所持ゴールド</dt><dd class="defeat-gold"></dd>
+			</dl>
+		</section>
+		<button type="button" class="defeat-next" autofocus>続行</button>
+	</dialog>
 </body>
 </html>

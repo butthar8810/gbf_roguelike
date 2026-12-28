@@ -38,6 +38,9 @@ function payMoney(money){
 /* recoveryHP：HPを回復する
 /*******************************************************/
 function recoveryHP(recovery){
+	if(isDefeated){
+		return;
+	}
 	if(playerStatus.remainHP + recovery > playerStatus.maxHP){
 		playerStatus.remainHP = playerStatus.maxHP;
 	} else {
@@ -48,7 +51,10 @@ function recoveryHP(recovery){
 /*******************************************************/
 /* damageHP：HPが減少する
 /*******************************************************/
-function damageHP(damage, playerInfo = playerStatus){
+function damageHP(damage, playerInfo = playerStatus, deferDefeat = false){
+	if(isDefeated && playerInfo === playerStatus){
+		return 0;
+	}
 	console.log(`Damage: ${damage}`);
 	let totalDamage = damage;
 
@@ -57,25 +63,35 @@ function damageHP(damage, playerInfo = playerStatus){
 		totalDamage--;
 	}
 
-	// HPの喪失
-	setLocalStorage(keyContinuePlayerStatus, playerStatus);
+	// 敵の行動は結果計算と演出で2回通る。演出用のコピーでは所持品を消費しない。
+	const isActualPlayer = playerInfo === playerStatus;
 	if(playerInfo.remainHP > totalDamage){
 		playerInfo.remainHP -= totalDamage;
 	} else {
-		playerInfo.remainHP -= 0;
-		// 戦闘不能になりそうになると最大HPの50%を回復する(一度きり)
 		const reraise = ownedArtifact('Reraise');
-		if(reraise && reraise.amount.Count > 0){
-			playerInfo.remainHP = Math.floor(playerInfo.maxHP / 2);
-			reraise.amount.Count--;
-			return true;
+		const canRevive = isActualPlayer ? reraise?.amount.Count > 0 : playerInfo.canRevive;
+		if(canRevive){
+			playerInfo.remainHP = Math.max(1, Math.floor(playerInfo.maxHP / 2));
+			if(isActualPlayer){
+				reraise.amount.Count--;
+				setLocalStorage(keyContinueArtifact, myArtifacts);
+			} else {
+				playerInfo.canRevive = false;
+			}
+		} else {
+			playerInfo.remainHP = 0;
+			if(isActualPlayer){
+				finishDefeat(deferDefeat);
+			}
 		}
-		console.log('敗北処理');
 	}
 
 	playerInfo.statuses = playerInfo.statuses.filter((status) => {
 		return status.amount !== 0;
 	});
+	if(isActualPlayer && !isDefeated){
+		setLocalStorage(keyContinuePlayerStatus, playerStatus);
+	}
 	return totalDamage;
 }
 
@@ -476,7 +492,10 @@ function getLocalStorage(key){
 /* setLocalStorage：値をJSONに変換して保存する
 /*******************************************************/
 function setLocalStorage(key, value){
-	localStorage.setItem(key, JSON.stringify(value));
+	// 敗北後は、演出完了時のコールバックで戦闘中の状態に戻さない。
+	if(!isDefeated){
+		localStorage.setItem(key, JSON.stringify(value));
+	}
 }
 
 /*******************************************************/

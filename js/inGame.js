@@ -82,7 +82,10 @@ function battleRecoveryHP(recovery){
 /*******************************************************/
 /* battleDamageHP：戦闘中のダメージ
 /*******************************************************/
-function battleDamageHP(damage, playerInfo, animationFlag = false){
+function battleDamageHP(damage, playerInfo = playerStatus, animationFlag = false, deferDefeat = false){
+	if(isDefeated && !animationFlag){
+		return;
+	}
 	const totalDamage = damage;
 	if(!animationFlag){
 		playerInfo.Count.HPDownCount++;
@@ -95,7 +98,7 @@ function battleDamageHP(damage, playerInfo, animationFlag = false){
 	if(illusion){
 		illusion.amount--;
 	} else if(totalDamage > 0){
-		damageHP(totalDamage, playerInfo);
+		damageHP(totalDamage, playerInfo, deferDefeat);
 	}
 }
 
@@ -134,6 +137,9 @@ function startBattle(){
 /* endBattle：戦闘の終了処理を開始する
 /*******************************************************/
 function endBattle(){
+	if(isDefeated){
+		return;
+	}
 	// アーティファクトの効果を発動
 	triggerArtifactEffects('endFunc');
 	initialize();
@@ -434,6 +440,9 @@ function changePhase(ph){
 /* startPhase：startPhase: 各フェイズを開始する
 /*******************************************************/
 function startPhase(ph = false){
+	if(isDefeated){
+		return;
+	}
 	if(ph){
 		changePhase(ph);
 	}
@@ -758,6 +767,9 @@ function startPhase(ph = false){
 /* startTurn：ターン開始処理を行う
 /*******************************************************/
 async function startTurn(){
+	if(isDefeated){
+		return;
+	}
 	console.log(`turn: ${currentTurn}`);
 	updateTrashDom();
 	updateDiscardDom();
@@ -1071,6 +1083,9 @@ function startTurnProcess(){
 		.find((status) => status.id === buffStatus.hrunting.id);
 	if(hrunting){
 		battleDamageHP(1, playerStatus);
+		if(isDefeated){
+			return;
+		}
 		drawCardFromDeck(hrunting.amount).forEach((drawCard) => {
 			drawCardQueue.push(drawCard);
 		});
@@ -1136,6 +1151,9 @@ function startAbility(){
 /* endTurn：ターン終了処理を行う
 /*******************************************************/
 function endTurn(){
+	if(isDefeated){
+		return;
+	}
 	// カードに触れれなくする
 	disabledMyHand(true);
 	// 手札を捨て札エリアに格納
@@ -1187,6 +1205,9 @@ function endTurn(){
 				break;
 			case buffStatus.madness.id://「狂化」の効果
 				battleDamageHP(1, playerStatus);
+				if(isDefeated){
+					return;
+				}
 				actionAllAttackSimple(status.amount, false);
 				break;
 			case buffStatus.slowing.id://「鈍化」の効果
@@ -1215,6 +1236,9 @@ function endTurn(){
 	playerStatus.statuses = playerStatus.statuses.filter((status) => {
 		return status.amount !== 0;
 	});
+	if(isDefeated){
+		return;
+	}
 	// エネミーの状態変化処理
 	currentEnemies.forEach((enemy) => {
 		// ブロックの初期化
@@ -1249,6 +1273,9 @@ function endTurn(){
 /* drawCardFromDeck：追加ドローも含めて処理の深さを管理し、引いたカードを返す
 /*******************************************************/
 function drawCardFromDeck(count = 1){
+	if(isDefeated){
+		return [];
+	}
 	// シャッフル時のアーティファクトが endAction を呼んでも、進行中のドローを優先する。
 	drawDepth++;
 	try{
@@ -1542,6 +1569,9 @@ function drawIfEmptyHand(){
 /* endAction：待機中のカード効果を順に処理し、使用済みカードの移動と戦闘状態の更新を行う
 /*******************************************************/
 function endAction(){
+	if(isDefeated){
+		return false;
+	}
 	console.log('endAction');
 	let ret = false;
 	if(stackCards.length === 0){
@@ -1586,6 +1616,9 @@ function endAction(){
 		if(typeof storedFunc === 'function'){
 			ret = storedFunc(cardInfo.amount);
 		}
+	}
+	if(isDefeated){
+		return false;
 	}
 	// 同じターン内で「パワー」「アタック」「スキル」を1枚ずつプレイした時、
 	// 自分にかかっているすべてのデバフを取り除く。
@@ -2053,13 +2086,18 @@ function setupEnemy(){
 /* startEnemiesTurn：敵のターン処理を行う
 /*******************************************************/
 async function startEnemiesTurn(){
+	if(isDefeated){
+		return;
+	}
 	// 先に確定した戦闘結果を保存し、画面では行動前のコピーを使って敵の攻撃を順に再現する。
 	const animatePlayerStatus = deepCopyPlayerStatus(playerStatus);
+	// 計算前の復活可否を演出用に保持する。
+	animatePlayerStatus.canRevive = ownedArtifact('Reraise')?.amount.Count > 0;
 	const animateCurrentEnemies = deepCopyEnemies(currentEnemies);
 	// 敵の予測した攻撃を内部的に行う
-	for(const enemy of currentEnemies){
+	for(const [index, enemy] of currentEnemies.entries()){
 		if(
-			!enemy.currentStatus.status.some(status => status.id === dead.id) ||
+			!enemy.currentStatus.status.some(status => status.id === dead.id) &&
 			!enemy.currentStatus.status.some(status => status.id === buffStatus.fainting.id)
 		){
 			const nextAction = enemy.currentStatus.nextAction;
@@ -2067,12 +2105,21 @@ async function startEnemiesTurn(){
 				const storedFunc = globalThis[nextAction.func];
 				if(typeof storedFunc === 'function'){
 					storedFunc(enemy, playerStatus, false);
+					if(isDefeated){
+						// 次のターンには進まず、致死攻撃を行った敵までを順に再生する。
+						await animateEnemyActions(animateCurrentEnemies, animatePlayerStatus, index);
+						showDefeatDom();
+						return;
+					}
 				}
 			}
 		}
 	}
 	startTurnStatuses(playerStatus, currentEnemies, false);
 	startTurnProcess();
+	if(isDefeated){
+		return;
+	}
 	// 次の予測を決定する
 	decideNextAction();
 	setLocalStorage(keyContinueArtifact, myArtifacts);
@@ -2084,8 +2131,17 @@ async function startEnemiesTurn(){
 	setLocalStorage(keyContinueEnemy, currentEnemies);
 	setLocalStorage(keyContinuePlayerStatus, playerStatus);
 
-	// 攻撃のアニメーションを行う
-	for(const enemy of animateCurrentEnemies){
+	await animateEnemyActions(animateCurrentEnemies, animatePlayerStatus);
+	startTurnStatuses(animatePlayerStatus, animateCurrentEnemies, true);
+	startTurn();
+}
+
+/*******************************************************/
+/* animateEnemyActions：敵の行動を順番に再生し、致死攻撃ではHP0の表示を残して終了する
+/*******************************************************/
+async function animateEnemyActions(animateCurrentEnemies, animatePlayerStatus, lethalIndex = -1){
+	for(const [index, enemy] of animateCurrentEnemies.entries()){
+		const isLethalHit = index === lethalIndex;
 		if(!enemy.currentStatus.status.some(status => status.id === dead.id)){
 			const nextAction = enemy.currentStatus.nextAction;
 			if(Object.keys(nextAction).length > 0){
@@ -2097,13 +2153,20 @@ async function startEnemiesTurn(){
 						await storedFunc(enemy, animatePlayerStatus, true);
 					}
 					updateEnemyStatusDom(animateCurrentEnemies);
-					if(enemyAttackWaitFlag){
-						animateEnemyAttack(enemy);
-						await sleep(enemyAttackGoWaitTime);
-						animatePlayerDamage();
+					if(enemyAttackWaitFlag || isLethalHit){
+						// 敵の前進が完了した瞬間に、被弾演出と両方のHP表示を同期する。
+						await animateEnemyAttack(enemy);
+						animatePlayerDamage(isLethalHit);
+						if(isLethalHit){
+							animatePlayerStatus.remainHP = 0;
+						}
 						updatePlayerStatusDom(animatePlayerStatus);
 					}
-					await sleep(1500);
+					await sleep(enemyActionDisplayTime);
+					if(isLethalHit){
+						enemyAttackWaitFlag = false;
+						return;
+					}
 				}
 				enemy.currentStatus.nextAction = {};
 			}
@@ -2112,8 +2175,6 @@ async function startEnemiesTurn(){
 		updateEnemyAreaDom(animateCurrentEnemies, true);
 		enemyAttackWaitFlag = false;
 	}
-	startTurnStatuses(animatePlayerStatus, animateCurrentEnemies, true);
-	startTurn();
 }
 
 /*******************************************************/
@@ -2137,6 +2198,9 @@ function decideNextAction(){
 /* checkEnemyDefeated：敵が倒されたかチェックする
 /*******************************************************/
 function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
+	if(isDefeated){
+		return;
+	}
 	allDefeatedFlag = true;
 	let autophagyFlag = false;
 	enemies.forEach((enemy) => {
@@ -2255,6 +2319,9 @@ function omenText(omenAction, totalAttack = 0){
 /* allEnemiesDefeated：敵がすべて倒された時の処理
 /*******************************************************/
 function allEnemiesDefeated(){
+	if(isDefeated){
+		return;
+	}
 	console.log('allEnemiesDefeated');
 	const lastReward = getLocalStorage(keyContinueReward);
 	if(lastReward){
@@ -2339,4 +2406,24 @@ function decideMoneyReward(){
 			break;
 	}
 	return {type: rewardType.money, getFlag: true, amount: money};
+}
+
+/*******************************************************/
+/* finishDefeat：敗北を確定して戦闘の続行を止め、最後の戦場を保存する
+/*******************************************************/
+function finishDefeat(deferDefeat = false){
+	if(isDefeated){
+		return;
+	}
+	// HPと戦場を先に保存し、再読み込み時は戦闘を再開せずに敗北画面を復元する。
+	setLocalStorage(keyContinuePlayerStatus, playerStatus);
+	setLocalStorage(keyContinueEnemy, currentEnemies);
+	setLocalStorage(keyContinueTurn, currentTurn);
+	setLocalStorage(keyContinueArtifact, myArtifacts);
+	setLocalStorage(keyContinueFlag, continueFlag.defeat);
+	isDefeated = true;
+	disabledEndBtn(true);
+	if(!deferDefeat){
+		showDefeatDom();
+	}
 }

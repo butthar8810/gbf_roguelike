@@ -786,7 +786,8 @@ header{
 /*****************************************************************************/
 /* player-status: プレイヤー情報要素
 /*****************************************************************************/
-.player-area{
+.player-area,
+.fallen-player{
 	height: 250px;
 	width: 316.67px;
 	position: absolute;
@@ -2511,4 +2512,141 @@ header{
 .display-card .effect{
 	font-size: 20px;
 	line-height: 23px;
+}
+
+/*****************************************************************************/
+/* 敗北時の戦場と戦績
+/*****************************************************************************/
+/* ヘッダーの余白と戦場を維持し、戦闘中の立ち絵と演出だけを切り替える。 */
+.battle-lost > :not(header, .header-space, .stage-area, .info-area, .defeat-dialog),
+.battle-lost .battle-area > :not(img, .enemies-area, .fallen-player),
+.battle-lost .enemy-area > :not(img){
+	display: none;
+}
+.battle-lost .info-area{
+	visibility: hidden;
+}
+.battle-lost .enemy-area{
+	filter: none;
+	border-color: transparent;
+	box-shadow: none;
+}
+.fallen-player{
+	filter: drop-shadow(0 4px 3px #0008);
+	animation: defeat-fade .4s ease-out;
+}
+.fallen-player > img{
+	display: block;
+	height: 100%;
+	width: auto;
+}
+/* 戦闘背景と同じ横幅と縦横比で、戦場内に敗北表示を収める。 */
+.defeat-dialog{
+	position: absolute;
+	inset: 50px 0 auto;
+	margin: 0 auto;
+	width: min(1100px, 100%);
+	aspect-ratio: 1200 / 650;
+	max-width: none;
+	max-height: calc(100dvh - 50px);
+	border: 0;
+	background: transparent;
+	color: #fff4dd;
+	text-align: center;
+}
+.defeat-dialog[open]{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	padding: min(3vw, 32px) 1rem;
+	background: radial-gradient(ellipse at 50% 54%, #0e081320 22%, #0805134d 65%, #03040b99);
+	animation: defeat-fade .6s ease-out;
+}
+.defeat-dialog::backdrop{
+	background: #09061782;
+}
+@keyframes defeat-fade{
+	from{
+		opacity: 0;
+	}
+}
+.defeat-logo{
+	width: min(445px, 44vw, 52vh);
+	filter: drop-shadow(0 5px 12px #090411);
+}
+.defeat-message{
+	margin: 1.5vh 0 auto;
+	color: #bdefff;
+	font-weight: bold;
+	font-size: clamp(15px, 2.3vh, 23px);
+	letter-spacing: .1em;
+	text-shadow: 0 2px 4px #000;
+}
+.defeat-dialog.show-record{
+	padding-top: min(2vw, 20px);
+	background: #060512a8;
+}
+.show-record .defeat-message{
+	display: none;
+}
+.show-record .defeat-logo{
+	width: min(300px, 30vw, 32vh);
+}
+.defeat-record{
+	width: min(360px, 86vw);
+	background: radial-gradient(ellipse, #090510b0, transparent 75%);
+	text-shadow: 0 2px 3px #000;
+	animation: defeat-fade .35s ease-out;
+}
+.defeat-record h2{
+	font-size: clamp(18px, 3vh, 26px);
+	letter-spacing: .3em;
+	color: #ffe4aa;
+}
+.defeat-record dl{
+	display: grid;
+	grid-template-columns: 1fr auto;
+	text-align: left;
+	font-size: clamp(14px, 1.74vw, 19px);
+	font-weight: bold;
+	line-height: 1.85;
+	border-block: 1px solid #cdac70;
+	padding: min(1vw, 10px) 6%;
+	margin: min(1.2vw, 14px) auto;
+}
+.defeat-record dd{
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: #ffe6b9;
+}
+.defeat-next{
+	width: 205px;
+	height: 62px;
+	max-height: 10vh;
+	flex-shrink: 0;
+	background: center / 100% 100% no-repeat url('../images/btn2.png');
+	border: none;
+	color: #fff;
+	text-shadow: 0 1px 3px #001425, 0 0 5px #15222c;
+	font-size: clamp(15px, 2.25vh, 20px);
+	font-weight: bold;
+	letter-spacing: .12em;
+	cursor: pointer;
+}
+.defeat-next:focus-visible{
+	outline: 1px solid #ebd59b;
+	outline-offset: 3px;
+	border-radius: 20px;
+}
+.defeat-next:hover{
+	filter: brightness(1.2);
+}
+.defeat-next:active{
+	transform: translateY(2px);
+}
+@media (prefers-reduced-motion: reduce){
+	.fallen-player, .defeat-dialog[open], .defeat-record{
+		animation: none;
+	}
 }

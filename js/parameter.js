@@ -187,6 +187,7 @@ const keyContinueChoice = 'Babu.Continue.Choice.Card';
 const continueFlag = {
 	outGame: '道中',
 	inGame: 'バトル中',
+	defeat: '敗北',
 	restArea: '休憩エリア',
 	shopArea: 'ショップエリア',
 	giftArea: '宝箱エリア',
@@ -263,6 +264,7 @@ let discard = [];
 let stackCards = [];
 let holdCard = [];
 let currentTurn = 0;
+let isDefeated = false;
 let currentEnemies = [];
 let currentTarget = {};
 let currentLevel = -1;

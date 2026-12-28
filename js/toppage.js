@@ -5,6 +5,12 @@
 /*******************************************************/
 function loadTopPage(){
 	createStartBtnDom();
+	// 戻る操作でタイトルが復元された場合は、敗北前の再開ボタンを残さない。
+	window.addEventListener('pageshow', (event) => {
+		if(event.persisted && getLocalStorage(keyContinueFlag) === continueFlag.defeat){
+			$('.toppage-continue-btn').remove();
+		}
+	});
 
 	// モーダルの設定
 	$('.toppage-play-btn').click((e) => {
@@ -25,6 +31,7 @@ function loadTopPage(){
 			const character = selected.hasClass('chara-gran') ? selectCharacter.gran : selectCharacter.djeeta;
 			setLocalStorage(keySelectChara, character.name);
 			removeLocalStorage(keyContinueFlag);
+			removeLocalStorage(keyContinueBattleCount);
 			removeLocalStorage(keyContinueArtifact);
 			removeLocalStorage(keyContinuePlayerStatus);
 			removeLocalStorage(keyContinueMap);

@@ -23,6 +23,7 @@ const trashWaitTime = 500;
 const showWaitTime = 1200;
 const enemyAttackGoWaitTime = 500;
 const enemyAttackReturnWaitTime = 500;
+const enemyActionDisplayTime = 1500;
 /*************************************************************************************/
 /* カード移動処理関連(アウトゲーム)
 /*************************************************************************************/
@@ -442,29 +443,22 @@ function animatePlayerPower(){
 /*******************************************************/
 /* animatePlayerDamage：プレイヤーが攻撃を受ける
 /*******************************************************/
-function animatePlayerDamage(){
+function animatePlayerDamage(isLethalHit = false){
 	const selectChara = getLocalStorage(keySelectChara);
 	const playerImage = $('.player-area-inner').children('.player-picture');
-
-	if(selectChara){
-		$('.name-space').html(selectChara);
-		if(selectChara === selectCharacter.gran.name){
-			playerImage.attr('src', 'images/gifs/gran_dmg.gif');
-			setTimeout(() => {
-				playerImage.attr('src', 'images/gifs/gran_idle.gif');
-			}, playerDamageWaitTime);
-		} else if(selectChara === selectCharacter.djeeta.name){
-			playerImage.attr('src', 'images/gifs/djeeta_dmg.gif');
-			setTimeout(() => {
-				playerImage.attr('src', 'images/gifs/djeeta_idle.gif');
-			}, playerDamageWaitTime);
-		} else {
-			alert('別キャラが選択されています。');
-			window.location.href = 'index.html';
-		}
-	} else {
+	if(selectChara !== selectCharacter.gran.name && selectChara !== selectCharacter.djeeta.name){
 		alert('キャラが選択されていません。');
 		window.location.href = 'index.html';
+		return;
+	}
+	const character = selectChara === selectCharacter.gran.name ? 'gran' : 'djeeta';
+	$('.name-space').html(selectChara);
+	playerImage.attr('src', `images/gifs/${character}_dmg.gif`);
+	// 致死攻撃では待機姿勢に戻さず、そのまま敗北用GIFへ切り替える。
+	if(!isLethalHit){
+		setTimeout(() => {
+			playerImage.attr('src', `images/gifs/${character}_idle.gif`);
+		}, playerDamageWaitTime);
 	}
 }
 
@@ -508,13 +502,17 @@ function animatePlayerBlocked(){
 /* animateEnemyAttack：エネミーが攻撃する
 /*******************************************************/
 function animateEnemyAttack(animateEnemy){
-	enemyAttackPromise = $(`#${animateEnemy.currentStatus.divId}`).children('img')
-		.animate({left: '50px'}, enemyAttackGoWaitTime, 'easeInQuart')
-		.animate({left: '0px'}, enemyAttackReturnWaitTime, 'easeOutQuart');
+	const sprite = $(`#${animateEnemy.currentStatus.divId}`).children('img');
+	// 復路の完了を待たず、前進が終わった時点で呼び出し元に着弾を知らせる。
+	sprite.animate({left: '50px'}, enemyAttackGoWaitTime, 'easeInQuart');
+	enemyAttackPromise = sprite.promise().then(() => {
+		sprite.animate({left: '0px'}, enemyAttackReturnWaitTime, 'easeOutQuart');
+	});
 	$('.front-effect')
 		.animate({opacity: '0'}, 400, 'easeInQuart')
 		.animate({opacity: '1'}, 10, 'easeInQuart')
 		.animate({opacity: '0'}, 600, 'easeInQuart');
+	return enemyAttackPromise;
 }
 
 /*******************************************************/

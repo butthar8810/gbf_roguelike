@@ -243,7 +243,8 @@ function createStartBtnDom(){
 		.append(playSpan);
 	$('.start-btn-area').append(playAnchor);
 
-	if(getLocalStorage(keyContinueFlag)){
+	const savedState = getLocalStorage(keyContinueFlag);
+	if(savedState && savedState !== continueFlag.defeat){
 		const continueBtn1Image = $('<img>')
 			.attr('src', 'images/btn1.png');
 		const continueSpan = $('<span>')
@@ -538,6 +539,10 @@ function updateEnergyDom(){
 /* updatePlayerAreaDom：プレイヤーエリアを生成
 /*******************************************************/
 function updatePlayerAreaDom(argPlayerStatus){
+	// 敗北確定後は、遅れて完了した処理で演出中のHPを上書きしない。
+	if(isDefeated && argPlayerStatus === playerStatus){
+		return;
+	}
 	updateHPDom(argPlayerStatus);
 	console.log('updatePlayerAreaDom');
 	const selectChara = getLocalStorage(keySelectChara);
@@ -638,6 +643,10 @@ function updatePlayerAreaDom(argPlayerStatus){
 /* updatePlayerStatusDom：プレイヤーのステータス部を生成
 /*******************************************************/
 function updatePlayerStatusDom(argPlayerStatus){
+	// 敗北確定後は、遅れて完了した処理で演出中のHPを上書きしない。
+	if(isDefeated && argPlayerStatus === playerStatus){
+		return;
+	}
 	updateHPDom(argPlayerStatus);
 	console.log('updatePlayerStatusDom');
 	$('.player-hp').html('');
@@ -1670,4 +1679,49 @@ function appendArtifactGroup(selector, rarityKey){
 		.forEach((artifact) => {
 			group.append(createArtifactDom(artifact).addClass('display-list'));
 		});
+}
+
+/*******************************************************/
+/* showDefeatDom：戦場を暗くし、敗北演出から戦績とタイトルへの導線を表示する
+/*******************************************************/
+function showDefeatDom(){
+	const dialog = $('.defeat-dialog')[0];
+	if(dialog.open){
+		return;
+	}
+	const locationOnMap = getLocalStorage(keyContinueCurrentMap) ?? currentMap;
+	const character = getLocalStorage(keySelectChara);
+	$('body').addClass('battle-lost');
+	updateHPDom();
+	showFallenPlayerDom(character);
+	$('.defeat-floor').text(Number.isInteger(locationOnMap.row) ? `${initialMap.row - locationOnMap.row}階` : '―');
+	$('.defeat-battles').text(`${battleCount}回`);
+	$('.defeat-cards').text(`${myOriginalDeck.length}枚`);
+	$('.defeat-artifacts').text(`${myArtifacts.length}個`);
+	$('.defeat-gold').text(playerStatus.money.toLocaleString('ja-JP'));
+
+	// Escで戦闘に戻れないようにし、戦績を表示した後の操作だけでタイトルへ戻す。
+	dialog.addEventListener('cancel', (event) => event.preventDefault());
+	$('.defeat-next').one('click', (event) => {
+		$(dialog).addClass('show-record');
+		$('.defeat-record').prop('hidden', false);
+		$(event.currentTarget).text('タイトルへ').one('click', () => {
+			window.location.replace('index.html');
+		});
+	});
+	dialog.showModal();
+}
+
+/*******************************************************/
+/* showFallenPlayerDom：主人公に合わせた敗北時のGIFを戦場に表示する
+/*******************************************************/
+function showFallenPlayerDom(character){
+	const imagePath = character === selectCharacter.gran.name
+		? 'images/gifs/gran_down.gif'
+		: 'images/gifs/djeeta_down.gif';
+	// 通常の立ち絵が更新されても再生を保つため、戦場に独立した画像を置く。
+	const sprite = $('<img>')
+		.attr('src', imagePath)
+		.attr('alt', `力尽きた${character}`);
+	$('<div>').addClass('fallen-player').append(sprite).appendTo('.battle-area');
 }
