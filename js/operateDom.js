@@ -190,6 +190,8 @@ function createTopPageArtifactListDom(){
 	appendArtifactGroup('.boss-list', artifactRarity.boss);
 
 	appendArtifactGroup('.shop-list', artifactRarity.shop);
+
+	appendArtifactGroup('.event-list', artifactRarity.event);
 }
 
 /*******************************************************/
@@ -309,6 +311,52 @@ function updateArtifactDom(){
 		const artifactDiv = createArtifactDom(artifact);
 		$('.artifact-area')
 			.append(artifactDiv);
+	});
+}
+
+/*******************************************************/
+/* showReadyCardsDom：初期ボーナスの選択枚数を表示し、必要枚数が揃ったら確定を許可する
+/*******************************************************/
+function showReadyCardsDom(cards, title, count, onConfirm){
+	const area = $('.show-original-deck-area').addClass('active');
+	const heading = area.find('.show-original-deck-title');
+	const originalTitle = heading.text();
+	const body = area.find('.show-original-deck-modal-body').empty();
+	const button = area.find('.show-original-deck-btn').off('click');
+	const selected = new Map();
+	const updateSelection = () => {
+		heading.text(`${title}カードを選んでください（${selected.size}/${count}）`);
+		button.attr('aria-disabled', selected.size !== count);
+	};
+	cards.forEach((card) => {
+		const item = createCardDom(card).addClass('show-original-deck-card').appendTo(body);
+		item.on('click', () => {
+			if(selected.has(card)){
+				selected.delete(card);
+				item.removeClass('select');
+			} else {
+				// 上限に達したら最初の1枚を入れ替え、同名カードも別々に選べるようにする。
+				if(selected.size === count){
+					const first = selected.keys().next().value;
+					selected.get(first).removeClass('select');
+					selected.delete(first);
+				}
+				selected.set(card, item);
+				item.addClass('select');
+			}
+			updateSelection();
+		});
+	});
+	updateSelection();
+	button.on('click', () => {
+		if(selected.size !== count){
+			return;
+		}
+		button.off('click').removeAttr('aria-disabled');
+		area.removeClass('active');
+		heading.text(originalTitle);
+		body.empty();
+		onConfirm([...selected.keys()]);
 	});
 }
 
@@ -1676,7 +1724,8 @@ function renderCardPanel(selector, cards){
 /* appendArtifactGroup：指定したレアリティの所持品候補を図鑑に追加する
 /*******************************************************/
 function appendArtifactGroup(selector, rarityKey){
-	const group = $(selector);
+	// 一覧を開き直しても同じアーティファクトを重複表示しない。
+	const group = $(selector).empty();
 	Object.values(normalArtifact)
 		.filter((artifact) => artifact.rarity === rarityKey)
 		.forEach((artifact) => {

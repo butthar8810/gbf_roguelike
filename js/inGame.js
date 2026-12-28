@@ -2085,6 +2085,8 @@ function setupEnemy(){
 				break;
 		}
 		console.log(`currentLevel: ${currentLevel}`);
+		// 初回表示前に敵HPを確定する。戦闘再開時は保存済みの編成を使い、回数を消費しない。
+		triggerArtifactEffects('enemySetupFunc');
 		setLocalStorage(keyContinueLevel, currentLevel);
 		setLocalStorage(keyContinueEnemy, currentEnemies);
 	}

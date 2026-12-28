@@ -155,6 +155,7 @@ const moneyReward = {
 /*****************************************************************************/
 const keySelectChara = 'Babu.Select.Chara';
 const keyContinueFlag = 'Babu.Continue.Flag';// 途中プレイがあるかのフラグ
+const keyContinueReady = 'Babu.Continue.Ready';
 const keyContinueArtifact = 'Babu.Continue.Artifact';
 const keyContinuePlayerStatus = 'Babu.Continue.Player.Status';
 const keyContinueMap = 'Babu.Continue.Map';
@@ -185,6 +186,7 @@ const keyContinueChoice = 'Babu.Continue.Choice.Card';
 /* フェイズ定数
 /*****************************************************************************/
 const continueFlag = {
+	ready: '初期ボーナス',
 	outGame: '道中',
 	inGame: 'バトル中',
 	defeat: '敗北',

@@ -3,7 +3,7 @@
 /*****************************************************************************/
 /* アーティファクト情報
 /*****************************************************************************/
-const artifactRarity = {starter: 'starter', common: 'common', uncommon: 'uncommon', rare: 'rare', boss: 'boss', shop: 'shop'};
+const artifactRarity = {starter: 'starter', common: 'common', uncommon: 'uncommon', rare: 'rare', boss: 'boss', shop: 'shop', event: 'event'};
 const artifactdedicated = {common: 'common', gran: 'gran', djeeta: 'djeeta'};
 
 const starterTest = {
@@ -1380,6 +1380,18 @@ const normalArtifact = {
 			debuffType: 'poison',
 		}
 	},
+	/*******************************イベント***************************************/
+	deathCard: {
+		name: 'デスが描かれたカード',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '最初の3回の戦闘で、敵のHPを1にする。',
+		image: 'images/artifact/Death.png',
+		enemySetupFunc: 'effectDeathCard',
+		amount: {
+			Count: 3,
+		}
+	},
 };
 /*******************************************************/
 /* ショップのアーティファクト価格帯
@@ -1403,6 +1415,18 @@ function setupArtifact(){
 	if(lastArtifact && continued){
 		// 続きからの場合
 		myArtifacts = lastArtifact;
+		// 旧ボーナスで開始済みの戦闘は消費済みとし、移行後は所持品の残り回数だけを使う。
+		const ready = getLocalStorage(keyContinueReady);
+		if(ready?.weakenBattles > 0){
+			if(!ownedArtifact('deathCard')){
+				const started = getLocalStorage(keyContinueBattleCount) ?? 0;
+				getArtifact(normalArtifact.deathCard);
+				ownedArtifact('deathCard').amount.Count = Math.max(0, ready.weakenBattles - started);
+				setLocalStorage(keyContinueArtifact, myArtifacts);
+			}
+			delete ready.weakenBattles;
+			setLocalStorage(keyContinueReady, ready);
+		}
 		// 実装前のセーブには回数がないため、未使用の初期値を補う。
 		for(const key of ['randomRoom', 'flying']){
 			const artifact = ownedArtifact(key);
@@ -1432,7 +1456,7 @@ function setupArtifact(){
 /*******************************************************/
 /* getArtifact：アーティファクト獲得関数
 /*******************************************************/
-function getArtifact(artifact){
+function getArtifact(artifact, applyGetEffect = true){
 	// 所持品の残り回数を抽選元の定義と共有しない。
 	if(artifact.amount?.Count != null){
 		artifact = {...artifact, amount: {...artifact.amount}};
@@ -1448,7 +1472,8 @@ function getArtifact(artifact){
 		console.log(target);
 	}
 	// 獲得時効果発動
-	if('getFunc' in artifact){
+	// 初期ボーナスでカード選択を済ませた場合は、獲得時効果を二重に実行しない。
+	if(applyGetEffect && 'getFunc' in artifact){
 		if(artifact.getFunc !== ''){
 			const storedFunc = globalThis[artifact.getFunc];
 			if(typeof storedFunc === 'function'){
@@ -1553,6 +1578,12 @@ function filteringNormalArtifact(){
 		artifact.rarity === artifactRarity.uncommon ||
 		artifact.rarity === artifactRarity.rare
 	);
+	// 初期ボーナスでは終末の暗晶からの追加抽選も含め、ポーション専用のAFを保留する。
+	if(getLocalStorage(keyContinueFlag) === continueFlag.ready){
+		filteringArtifact = filteringArtifact.filter(item =>
+			item !== normalArtifact.potionRecovery && item !== normalArtifact.potionDrop
+		);
+	}
 	filteringArtifact = filteringArtifact.filter((artifact) => {
 		return !myArtifacts.find((myArtifact) => myArtifact.name === artifact.name);
 	});
@@ -1657,8 +1688,17 @@ function decideArtifactsReward(){
 /* decideBossArtifactReward：報酬用ボスアーティファクト決定関数
 /*******************************************************/
 function decideBossArtifactReward(){
+	const filteringArtifact = filteringBossArtifact();
+	console.log(filteringArtifact);
+	const selectArtifacts = shuffleArray(filteringArtifact).slice(0, 3);
+	return {type: rewardType.boss, getFlag: true, amount: selectArtifacts};
+}
+
+/*******************************************************/
+/* filteringBossArtifact：キャラ・所持品・置換条件に合うボスAFを返す
+/*******************************************************/
+function filteringBossArtifact(){
 	const selectChara = getLocalStorage(keySelectChara);
-	let selectArtifacts = {};
 	let filteringArtifact = Object.values(normalArtifact)
 		.filter((artifact) => artifact.rarity === artifactRarity.boss)
 		.filter((artifact) => {
@@ -1684,9 +1724,7 @@ function decideBossArtifactReward(){
 			artifact.dedicated === artifactdedicated.djeeta
 		);
 	}
-	console.log(filteringArtifact);
-	selectArtifacts = shuffleArray(filteringArtifact).splice(0, 3);
-	return {type: rewardType.boss, getFlag: true, amount: selectArtifacts};
+	return filteringArtifact;
 }
 
 /*******************************************************/
@@ -1699,6 +1737,21 @@ function ownedArtifact(key){
 /*****************************************************************************/
 /* アーティファクト効果
 /*****************************************************************************/
+/*******************************************************/
+/* effectDeathCard：デスが描かれたカードで新規戦闘の敵全員の現在HPを1にする
+/*******************************************************/
+function effectDeathCard(amount){
+	if(amount.Count <= 0 || currentEnemies.length === 0){
+		return;
+	}
+	// 敵の数に関係なく1戦で1回だけ消費し、戦闘の再開前に残り回数を保存する。
+	currentEnemies.forEach(enemy => {
+		enemy.currentStatus.remainHP = 1;
+	});
+	amount.Count--;
+	setLocalStorage(keyContinueArtifact, myArtifacts);
+}
+
 /*******************************************************/
 /* effectCount：カウントを増やす
 /*******************************************************/
