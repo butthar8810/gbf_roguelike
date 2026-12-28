@@ -2056,7 +2056,7 @@ function effectAttackEveryskill(amount){
 	console.log('effectAttackEveryskill');
 	if('attack' in amount &&
 		playerStatus.Count.playSkillPerTurn % 3 === 0){
-		actionAttack(amount);
+		actionAttack(amount, false);
 	}
 	endAction();
 	return true;
@@ -2565,7 +2565,8 @@ function triggerArtifactEffects(hook){
 		// セーブには関数名を保存しているため、発動時に同名の関数を探す。
 		const storedFunc = globalThis[artifact[hook]];
 		if(typeof storedFunc === 'function'){
-			storedFunc(artifact.amount);
+			// カードと同じ攻撃関数を使う場合も、アーティファクトのダメージはアタックに含めない。
+			storedFunc(artifact.amount, false);
 		}
 	});
 }

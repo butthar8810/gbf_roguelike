@@ -13,9 +13,10 @@ let drawDepth = 0;
 function trashCardProcess(trashCard){
 	console.log('trashCardProcess');
 	console.log(playerStatus);
+	// 捨てたカードの効果名と効果量はどちらもamountに保存されている。
 	if('trashFunc' in trashCard.amount && trashCard.amount.trashFunc !== ''){
 		pushStackCards({
-			func: trashCard.trashFunc,
+			func: trashCard.amount.trashFunc,
 			amount: trashCard.amount,
 		});
 	}
@@ -2180,14 +2181,12 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 				// 敵を倒すと、1エナジーを得て、カードを1枚引く。
 				const knockEnergyAndDraw = ownedArtifact('knockEnergyAndDraw');
 				if(knockEnergyAndDraw){
-					if(!animationFlag){
-						const drawCard = drawCardFromDeck(knockEnergyAndDraw.amount.draw);
-						drawCard.forEach((card) => {
-							animateDrawDeck(card);
-						});
-					}
-
+					// 討伐状態を付けた直後にだけ付与し、演出の有無で獲得数を変えない。
 					playerInfo.remainEnergy += knockEnergyAndDraw.amount.energy;
+					const cards = drawCardFromDeck(knockEnergyAndDraw.amount.draw);
+					if(animationFlag){
+						cards.forEach((card) => animateDrawDeck(card));
+					}
 				}
 				animateDefeated(enemy);
 				targetingEnemy();
@@ -2196,8 +2195,11 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 			}
 		}
 	});
-	if(autophagyFlag){
-		checkEnemyDefeated(enemies, playerInfo);
+	// 撃破時のドローで弾幕が発動すると、判定済みの敵が新たに倒れることがある。
+	const pendingDefeat = enemies.some(enemy => enemy.currentStatus.remainHP <= 0 &&
+		!enemy.currentStatus.status.some(status => status.id === dead.id));
+	if(autophagyFlag || pendingDefeat){
+		checkEnemyDefeated(enemies, playerInfo, animationFlag);
 	}
 }
 

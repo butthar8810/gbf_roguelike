@@ -7003,11 +7003,11 @@ function effectAttack(amount){
 /*******************************************************/
 /* effectAllAttack：敵全体を攻撃する
 /*******************************************************/
-function effectAllAttack(amount){
+function effectAllAttack(amount, attackCardFlag = true){
 	// 敵全体に{A}のダメージを与える。
 	console.log('effectAllAttack');
 	if('attack' in amount){
-		actionAllAttack(amount);
+		actionAllAttack(amount, attackCardFlag);
 	}
 	endAction();
 	return true;
@@ -7016,11 +7016,11 @@ function effectAllAttack(amount){
 /*******************************************************/
 /* effectRandomAttack：ランダムな敵を攻撃する
 /*******************************************************/
-function effectRandomAttack(amount){
+function effectRandomAttack(amount, attackCardFlag = true){
 	// ランダムな敵に{A}のダメージ与える。
 	console.log('effectRandomAttack');
 	if('attack' in amount){
-		actionRandomAttack(amount, true);
+		actionRandomAttack(amount, attackCardFlag);
 	}
 	endAction();
 	return true;
@@ -9208,6 +9208,10 @@ function calcDamage(amount, targetEnemy){
 /* calcAttackDamageToTarget：与ダメージ計算関数
 /*******************************************************/
 function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
+	// 全体攻撃や連撃では、討伐処理を待つHPゼロの敵にも追加効果を与えない。
+	if(target.currentStatus.remainHP <= 0 || target.currentStatus.status.some(status => status.id === dead.id)){
+		return 0;
+	}
 	let totalAttack = attackDamage;
 	const firstAttackUp = playerStatus.statuses
 		.find((status) => status.id === buffStatus.firstAttackUp.id);
@@ -9266,10 +9270,10 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 				}
 			}
 		}
-		// 「不死王の刃」の効果発動
+		// リッチはブロックを超えたアタックのダメージにだけ毒を追加する。
 		const lich = playerStatus.statuses
 			.find((status) => status.id === buffStatus.lich.id);
-		if(lich){
+		if(lich && attackCardFlag){
 			actionStatusDebufToTarget(buffStatus.poison, lich.amount, target);
 		}
 	}
@@ -9284,10 +9288,10 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 /*******************************************************/
 /* actionAttack：与ダメージ関数
 /*******************************************************/
-function actionAttack(amount){
+function actionAttack(amount, attackCardFlag = true){
 	const totalAttack = calcDamage(amount, currentTarget);
 	// ブロック計算
-	calcAttackDamageToTarget(totalAttack, currentTarget, true);
+	calcAttackDamageToTarget(totalAttack, currentTarget, attackCardFlag);
 	// アニメーション
 	animatePlayerAttack();
 }
@@ -9532,7 +9536,7 @@ function actionStatusDebufToTarget(debuf, amountCount, target, animateFlag = tru
 	const extinction = target.currentStatus.status
 		.find((status) => status.id === buffStatus.extinction.id);
 	if(extinction){
-		actionAttackSimple(extinction.amount);
+		actionAttackSimple(extinction.amount, false);
 	}
 	// 毒の場合の追加効果
 	if(debuf.id === buffStatus.poison.id){
@@ -9635,23 +9639,25 @@ function trashCard(){
 		return false;
 	}
 	closeHandDecideArea();
-	const trashCards = deleteAllTemporaryArea();
-	trashCards.forEach((trashCard) => {
-		setLocalStorage(keyContinueTemporary, tmpArea);
-		const index = findIndexHand('id', trashCard.id);
-		if(index === -1){
-			return false;
+	const selectedCards = deleteAllTemporaryArea();
+	setLocalStorage(keyContinueTemporary, tmpArea);
+	// 戦術のドローで手札のIDが振り直される前に、選択したカードをすべて取り出す。
+	const trashCards = [];
+	selectedCards.forEach((selected) => {
+		const index = findIndexHand('id', selected.id);
+		if(index !== -1){
+			trashCards.push(spliceHand(index));
 		}
-		const card = spliceHand(index);
-		if(card === undefined){
-			return false;
-		}
+	});
+
+	// 捨てた順に効果を発動し、途中で獲得した手札とエナジーもまとめて保存する。
+	trashCards.forEach((card) => {
 		trashCardProcess(card);
-		setLocalStorage(keyContinuePlayerStatus, playerStatus);
-		setLocalStorage(keyContinueHand, myHand);
-		setLocalStorage(keyContinueTrash, myTrash);
 		animateHandToTrash(card);
 	});
+	setLocalStorage(keyContinuePlayerStatus, playerStatus);
+	setLocalStorage(keyContinueHand, myHand);
+	setLocalStorage(keyContinueTrash, myTrash);
 	updateHandDom();
 	$.when(cardTrashPromise).done(() => {
 		updateTrashDom();
