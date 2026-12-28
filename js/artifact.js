@@ -1444,9 +1444,6 @@ function setupArtifact(){
 			getArtifact(normalArtifact.recovery);
 		} else if(selectChara === selectCharacter.djeeta.name){
 			getArtifact(normalArtifact.startDraw);
-			getArtifact(normalArtifact.eye);
-			getArtifact(normalArtifact.AllAttackUp);
-			getArtifact(normalArtifact.randomCommonCard);
 		}
 		setLocalStorage(keyContinueArtifact, myArtifacts);
 	}

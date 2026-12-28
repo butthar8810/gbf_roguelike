@@ -146,11 +146,8 @@ function climbTowerStart(){
 				mapDiv.html(`<img src='${stages.gift.image}'>`);
 				mapRows.push(stages.gift);
 			} else if(row === fixedStageNormal){
-/*				mapDiv.html(`<img src='${stages.normal.image}'>`);
+				mapDiv.html(`<img src='${stages.normal.image}'>`);
 				mapRows.push(stages.normal);
-*/
-				mapDiv.html(`<img src='${stages.shop.image}'>`);
-				mapRows.push(stages.shop);
 			} else {
 				let randomMap = mt.nextInt(0, totalWeight);
 				for(const stage of Object.values(stages)){

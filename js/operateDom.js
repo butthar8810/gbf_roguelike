@@ -646,11 +646,7 @@ function updatePlayerAreaDom(argPlayerStatus){
 		.addClass('player-statuses');
 	// 状態変化モーダルの枠
 	const modalsDiv = $('<div>')
-		.addClass('player-modals')
-		.addClass('hidden')
-		.hover(() => {
-			modalsDiv.addClass('hidden');
-		}, () => {});
+		.addClass('player-modals');
 	effectivePlayerStatuses(argPlayerStatus).forEach((status) => {
 		// ステータス[status]の要素
 		const statusImage = $('<img>')
@@ -680,12 +676,7 @@ function updatePlayerAreaDom(argPlayerStatus){
 		.append(playerImage)
 		.append(innerDiv)
 		.append(statusesDiv)
-		.append(modalsDiv)
-		.hover(() => {
-			modalsDiv.removeClass('hidden');
-		}, () => {
-			modalsDiv.addClass('hidden');
-		});
+		.append(modalsDiv);
 	$('.player-area')
 		.append(playerAreaInnerDiv);
 }
@@ -806,11 +797,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 			.addClass('statuses');
 		// 状態変化モーダルの枠
 		const modalsDiv = $('<div>')
-			.addClass('enemy-modals')
-			.addClass('hidden')
-			.hover(() => {
-				modalsDiv.addClass('hidden');
-			}, () => {});
+			.addClass('enemy-modals');
 		const omenModalDiv = $('<div>')
 			.addClass('enemy-modal');
 		modalsDiv.append(omenModalDiv);
@@ -846,12 +833,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 			.append(enemyImage)
 			.append(hpContainerDiv)
 			.append(statusesDiv)
-			.append(modalsDiv)
-			.hover(() => {
-				modalsDiv.removeClass('hidden');
-			}, () => {
-				modalsDiv.addClass('hidden');
-			});
+			.append(modalsDiv);
 
 		if(omenFlag || Object.keys(enemy.currentStatus.nextAction).length === 0){
 			const energyNotOmen = ownedArtifact('energyNotOmen');

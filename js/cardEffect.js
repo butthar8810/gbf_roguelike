@@ -6661,16 +6661,16 @@ function setupDeck(){
 			addCardToOriginalDeck(granCardList.Wide, 5);
 			addCardToOriginalDeck(granCardList.Defense, 4);
 			addCardToOriginalDeck(granCardList.PowerSwing, 1);
-			addCardToOriginalDeck(granCardList.OverPower, 2);
-			addCardToOriginalDeck(testCardList.testAttack, 2);
+			//テスト用カード
+			addCardToOriginalDeck(testCardList.testAttack, 1);
 
 		} else if(selectChara === selectCharacter.djeeta.name){
 			addCardToOriginalDeck(djeetaCardList.Wide, 5);
+			addCardToOriginalDeck(djeetaCardList.Assassin, 1);
 			addCardToOriginalDeck(djeetaCardList.Defense, 5);
 			addCardToOriginalDeck(djeetaCardList.Pulverizer, 1);
-			addCardToOriginalDeck(commonCardList.Temperance, 2);
-			addCardToOriginalDeck(djeetaCardList.Leiomano, 2);
-			addCardToOriginalDeck(testCardList.testAttack, 2);
+			//テスト用カード
+			addCardToOriginalDeck(testCardList.testAttack, 1);
 		}
 		setLocalStorage(keyContinueOriginalDeck, myOriginalDeck);
 	}

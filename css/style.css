@@ -899,7 +899,12 @@ header{
 	-webkit-text-stroke: 1px white;
 }
 /* 状態変化情報UI */
+.player-area-inner:not(:hover) > .player-modals{
+	display: none;
+}
 .player-modals{
+	/* 説明欄が立ち絵の左端と重なっても、カーソルはキャラクター側で判定する。 */
+	pointer-events: none;
 	position: absolute;
 	top: 0;
 	left: calc(-300px + 30%);
@@ -1115,7 +1120,12 @@ header{
 }
 
 /* 予兆・状態変化モーダルUI */
+.enemy-area:not(:hover) > .enemy-modals{
+	display: none;
+}
 .enemy-modals{
+	/* 説明欄が敵の右端や隣の敵と重なっても、ホバーやクリックは敵側で判定する。 */
+	pointer-events: none;
 	position: absolute;
 	top: 0;
 	right: -305px;
