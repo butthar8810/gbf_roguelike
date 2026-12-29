@@ -13,7 +13,7 @@ const secondReadyBonuses = [
 	{text: '「デスが描かれたカード」を獲得<br>最初の3回の戦闘で、敵のHPを1にする', action: 'weaken'},
 	{text: 'ゴールド100獲得', action: 'gold', amount: 100},
 	{text: '最大HP+10%', action: 'maxHP', percent: 10},
-	// 保留：ポーション実装後に「ランダムなポーションを3個獲得」を追加する。
+	{text: 'ランダムなポーションを3個獲得', action: 'potions', amount: 3},
 ];
 const thirdReadyBonuses = [
 	{text: 'レアカードを1枚選んで獲得', action: 'choose', level: stageLevel.boss},
@@ -92,9 +92,7 @@ function startReadyBonus(bonus){
 		bonus.count = 1;
 	} else if(bonus.action === 'artifact'){
 		const pool = bonus.rarity === artifactRarity.boss ? filteringBossArtifact() : filteringNormalArtifact();
-		// ポーションだけに作用するものは初期ボーナスの候補から外す。
-		const candidates = pool.filter(item => item.rarity === bonus.rarity &&
-			item !== normalArtifact.twicePotion);
+		const candidates = pool.filter(item => item.rarity === bonus.rarity);
 		bonus.artifact = structuredClone(shuffleArray(candidates)[0]);
 
 		// ボスAFの獲得時選択も初期ボーナスの画面で行い、交換とデッキ変更を一度に確定する。
@@ -211,6 +209,9 @@ function completeReadyBonus(bonus, selected = []){
 		case 'changeAndUpgrade':
 		case 'upgrade':
 			changeReadyDeck(bonus.action, selected);
+			break;
+		case 'potions':
+			grantPotions(bonus.amount);
 			break;
 		case 'weaken':
 			getArtifact(normalArtifact.deathCard);

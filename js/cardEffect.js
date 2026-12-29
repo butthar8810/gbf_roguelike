@@ -336,15 +336,15 @@ const granCardList = {
 		}
 	},
 	// 武装
-	Adrenal: {
+	Skillshard: {
 		No: 122004,
-		key: 'Adrenal',
-		name: 'アドレナル',
+		key: 'Skillshard',
+		name: 'スキルシャード',
 		class: cardClass.gran,
 		rarity: rarity.common,
 		type: type.skill,
 		func: 'effectDefenseAndUpGrade',
-		image: 'images/card/gran_Adrenal.jpg',
+		image: 'images/card/gran_Skillshard.jpg',
 		effect: '{B}ブロックを得る。戦闘終了まで手札のカード1枚をアップグレードする。',
 		amount: {
 			cost: 1,
@@ -1596,14 +1596,14 @@ const granEnhancedCardList = {
 			discard: false,
 		}
 	},
-	Adrenal: {
+	Skillshard: {
 		No: 222004,
-		name: '<span class="upgrade">アドレナル+</span>',
+		name: '<span class="upgrade">スキルシャード+</span>',
 		class: cardClass.gran,
 		rarity: rarity.common,
 		type: type.skill,
 		func: 'effectDefenseAndAllUpGrade',
-		image: 'images/card/gran_Adrenal.jpg',
+		image: 'images/card/gran_Skillshard.jpg',
 		effect: '{B}ブロックを得る。戦闘終了まで手札のカード<span class="upgrade">すべて</span>をアップグレードする。',
 		amount: {
 			cost: 1,

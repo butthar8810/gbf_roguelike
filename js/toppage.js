@@ -33,6 +33,7 @@ function loadTopPage(){
 			setLocalStorage(keySelectChara, character.name);
 			removeLocalStorage(keyContinueFlag);
 			removeLocalStorage(keyContinueBattleCount);
+			removeLocalStorage(keyContinuePotions);
 			removeLocalStorage(keyContinueClearedTowers);
 			removeLocalStorage(keyContinueTowerStartCount);
 			removeLocalStorage(keyContinueTowerBoss);
@@ -77,6 +78,7 @@ function loadTopPage(){
 	$('.menu-close-btn').click((e) => {
 		$('.menu-list-area').removeClass('active');
 	});
+	$('.menu-potion-list-btn').on('click', showPotionCollectionDom);
 	// カード一覧の設定
 	$('.menu-card-list-btn').click((e) => {
 		$('.list-back-area').addClass('active');
@@ -88,15 +90,10 @@ function loadTopPage(){
 			createTopPageCardListDom();
 		}
 	});
-	$('.menu-artifact-list-btn').click((e) => {
-		$('.list-back-area').addClass('active');
-		$('.artifacts-list').addClass('active');
-		createTopPageArtifactListDom();
-	});
+	$('.menu-artifact-list-btn').on('click', createTopPageArtifactListDom);
 	$('.close-list-btn').click((e) => {
 		$('.list-back-area').removeClass('active');
 		$('.cards-list').removeClass('active');
-		$('.artifacts-list').removeClass('active');
 	});
 
 	// Infoモーダルの設定

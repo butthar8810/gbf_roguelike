@@ -258,12 +258,7 @@ function shopCardList(){
 		// 共通（無色）カードのラインナップ
 		const selectCommonCards = decideShopCommonCardLineup();
 		// アーティファクトのラインナップ
-//		const selectArtifacts = decideArtifactLineup();
-		const selectArtifacts = [
-			{id: 1, stock: true, artifact: normalArtifact.insertDeck, originPrice: 100, price: 100,},
-			{id: 1, stock: true, artifact: normalArtifact.insertDeck, originPrice: 100, price: 100,},
-			{id: 1, stock: true, artifact: normalArtifact.insertDeck, originPrice: 100, price: 100,},
-		];
+		const selectArtifacts = decideArtifactLineup();
 		// カード削除サービスのラインナップ
 		const deletePrice = 75 + (25 * playerStatus.Count.deleteServiceCount);
 		const deleteService = {
@@ -279,6 +274,12 @@ function shopCardList(){
 		};
 		setLocalStorage(keyContinueShopLineup, selectCardsInfo);
 	}
+	// 商品を保存して再入店時の再抽選を防ぐ。再入荷の対象は売れた枠だけ。
+	selectCardsInfo.potions ??= Array.from({length: 3}, () => createPotionStock());
+	if(ownedArtifact('newArrival')){
+		selectCardsInfo.potions = selectCardsInfo.potions.map(item => item.stock ? item : createPotionStock());
+	}
+	setLocalStorage(keyContinueShopLineup, selectCardsInfo);
 	// 再入荷する（アーティファクトがある場合）
 	const newArrival = ownedArtifact('newArrival');
 	if(newArrival){
@@ -377,6 +378,8 @@ function shopCardList(){
 		}
 
 	});
+
+	showShopPotionsDom(selectCardsInfo, artifactWrapperDiv);
 
 	// カード削除のラインナップ
 	const hukidashiImage = $('<img>')

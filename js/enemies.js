@@ -375,7 +375,7 @@ const second_strongEnemiesPool = [
 		return [enemyList.Nopal];
 	}},
 	{weight: 21000, enemiesFunc(){
-		return [enemyList.GoblinStranger, enemyList.GoblinMagi];
+		return [enemyList.GoblinMagi, enemyList.GoblinStranger];
 	}},
 	{weight: 14000, enemiesFunc(){
 		return [enemyList.Hitodama];

@@ -56,7 +56,8 @@ function damageHP(damage, playerInfo = playerStatus, deferDefeat = false){
 		return 0;
 	}
 	console.log(`Damage: ${damage}`);
-	let totalDamage = damage;
+	// ダメージカットは自傷や火傷によるHP喪失も軽減する。
+	let totalDamage = playerInfo.statuses.some(status => status.id === buffStatus.damageCut.id) ? Math.min(1, damage) : damage;
 
 	const hpMitigation = ownedArtifact('HPMitigation');
 	if(hpMitigation){
@@ -70,6 +71,13 @@ function damageHP(damage, playerInfo = playerStatus, deferDefeat = false){
 	} else {
 		const reraise = ownedArtifact('Reraise');
 		const canRevive = isActualPlayer ? reraise?.amount.Count > 0 : playerInfo.canRevive;
+		// 自動復活ポーションを先に消費し、同じ致死ダメージで復活AFまで失わないようにする。
+		if(reviveWithPotion(playerInfo)){
+			if(isActualPlayer){
+				setLocalStorage(keyContinuePlayerStatus, playerStatus);
+			}
+			return totalDamage;
+		}
 		if(canRevive){
 			playerInfo.remainHP = Math.max(1, Math.floor(playerInfo.maxHP / 2));
 			if(isActualPlayer){

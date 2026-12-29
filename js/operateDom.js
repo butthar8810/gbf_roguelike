@@ -73,7 +73,7 @@ function createCardDom(card){
 		}
 	}
 	// 禁聖は戦闘中の表示だけを変更し、効果量が残りエナジーで決まるXは残す。
-	if(currentLevel !== -1 && isSacredSkill(card) && card.amount.cost !== 'X'){
+	if(card.amount.potionFree || (currentLevel !== -1 && isSacredSkill(card) && card.amount.cost !== 'X')){
 		costDiv.addClass('costDown').html(0);
 	} else if('changedCost' in card.amount && card.amount.cost !== 'X'){
 		costDiv
@@ -182,19 +182,8 @@ function createTopPageEnhancedCardListDom(){
 /*******************************************************/
 function createTopPageArtifactListDom(){
 	console.log('createTopPageArtifactListDom');
-	appendArtifactGroup('.starter-list', artifactRarity.starter);
-
-	appendArtifactGroup('.common-list', artifactRarity.common);
-
-	appendArtifactGroup('.uncommon-list', artifactRarity.uncommon);
-
-	appendArtifactGroup('.rare-list', artifactRarity.rare);
-
-	appendArtifactGroup('.boss-list', artifactRarity.boss);
-
-	appendArtifactGroup('.shop-list', artifactRarity.shop);
-
-	appendArtifactGroup('.event-list', artifactRarity.event);
+	const labels = {starter: 'スターター', ...potionLabels, boss: 'ボス', shop: 'ショップ', event: 'イベント'};
+	showItemCollectionDom('アーティファクト一覧', labels, Object.values(normalArtifact));
 }
 
 /*******************************************************/
@@ -842,6 +831,24 @@ function updatePlayerStatusDom(argPlayerStatus){
 }
 
 /*******************************************************/
+/* createOmenModalDom：技名とアイコンを見出しに表示し、本文は予兆の共通説明に統一する
+/*******************************************************/
+function createOmenModalDom(action, totalAttack){
+	const modal = $('<div>').addClass('enemy-modal');
+	// 予測不能時は技名・アイコンから行動を判別できないようにする。
+	if(!action){
+		modal.append($('<p>').text('予測不能'));
+	} else if(action.name){
+		const title = $('<p>').text(action.name);
+		if(action.image){
+			title.append($('<img>').attr({src: action.image, alt: ''}));
+		}
+		modal.append(title);
+	}
+	return modal.append(omenText(action, totalAttack));
+}
+
+/*******************************************************/
 /* getOmenDamage：攻撃力補正後の1発のダメージと連撃回数を予兆に表示する
 /*******************************************************/
 function getOmenDamage(enemy){
@@ -900,9 +907,6 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 		// 状態変化モーダルの枠
 		const modalsDiv = $('<div>')
 			.addClass('enemy-modals');
-		const omenModalDiv = $('<div>')
-			.addClass('enemy-modal');
-		modalsDiv.append(omenModalDiv);
 		enemy.currentStatus.status.forEach((status) => {
 			// ステータス[status]の要素
 			const statusImage = $('<img>')
@@ -938,49 +942,19 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 			.append(modalsDiv);
 
 		if(omenFlag || Object.keys(enemy.currentStatus.nextAction).length === 0){
-			const energyNotOmen = ownedArtifact('energyNotOmen');
-			if(energyNotOmen){
-				const omenName = $('<p>')
-					.append('予測不能');
-				omenModalDiv.append(omenName);
-				const nextActionImage = $('<img>')
-					.attr('src', '');
-				const omenInnerDiv = $('<div>')
-					.addClass('omen-inner')
-					.append(nextActionImage);
-				omenModalDiv.append('この敵が予定している<br>行動を予測できません。');
-				const omenDiv = $('<div>')
-					.addClass('omen')
-					.append(omenInnerDiv);
-				enemyAreaDiv.append(omenDiv);
-			} else {
-				// 予測攻撃[omen]の要素
-				const omenModalImage = $('<img>')
-					.attr('src', enemy.currentStatus.nextAction.image);
-				const omenName = $('<p>')
-					.append(enemy.currentStatus.nextAction.name)
-					.append(omenModalImage);
-				omenModalDiv.append(omenName);
-				const nextActionImage = $('<img>')
-					.attr('src', enemy.currentStatus.nextAction.image);
-				const omenInnerDiv = $('<div>')
-					.addClass('omen-inner')
-					.append(nextActionImage);
-				if(enemy.currentStatus.nextAction.damage > 0){
-					const totalAttack = getOmenDamage(enemy);
-					const damageDiv = $('<div>')
-						.addClass('damage')
-						.html(totalAttack);
-					omenInnerDiv.append(damageDiv);
-					omenModalDiv.append(omenText(enemy.currentStatus.nextAction, totalAttack));
-				} else {
-					omenModalDiv.append(omenText(enemy.currentStatus.nextAction));
+			const action = ownedArtifact('energyNotOmen') ? null : enemy.currentStatus.nextAction;
+			const totalAttack = action ? getOmenDamage(enemy) : '';
+			modalsDiv.prepend(createOmenModalDom(action, totalAttack));
+
+			// 頭上のアイコンと攻撃回数は予兆の説明欄とは別に表示する。
+			const omenInnerDiv = $('<div>').addClass('omen-inner');
+			if(action){
+				omenInnerDiv.append($('<img>').attr('src', action.image));
+				if(action.damage > 0){
+					omenInnerDiv.append($('<div>').addClass('damage').text(totalAttack));
 				}
-				const omenDiv = $('<div>')
-					.addClass('omen')
-					.append(omenInnerDiv);
-				enemyAreaDiv.append(omenDiv);
 			}
+			enemyAreaDiv.append($('<div>').addClass('omen').append(omenInnerDiv));
 		}
 		// 別の敵の行動で再描画されても、分裂演出が終わった親を再表示しない。
 		if(enemy.actionAlgorithm === 'actionTowerSlime'){
@@ -1056,27 +1030,9 @@ function updateEnemyStatusDom(argEnemies){
 		const modalsDiv =
 			$(`#${enemy.currentStatus.divId}`).children('.enemy-modals');
 		modalsDiv.html('');
-		const energyNotOmen = ownedArtifact('energyNotOmen');
-		if(energyNotOmen){
-			const omenName = $('<p>')
-				.append('予測不能');
-			const omenModalDiv = $('<div>')
-				.addClass('enemy-modal')
-				.append(omenName)
-				.append('この敵が予定している<br>行動を予測できません。');
-			modalsDiv.append(omenModalDiv);
-		} else {
-			const omenModalImage = $('<img>')
-				.attr('src', enemy.currentStatus.nextAction.image);
-			const omenName = $('<p>')
-				.append(enemy.currentStatus.nextAction.name)
-				.append(omenModalImage);
-			const omenModalDiv = $('<div>')
-				.addClass('enemy-modal')
-				.append(omenName)
-				.append(omenText(enemy.currentStatus.nextAction, getOmenDamage(enemy)));
-			modalsDiv.append(omenModalDiv);
-		}
+		const action = ownedArtifact('energyNotOmen') ? null : enemy.currentStatus.nextAction;
+		const totalAttack = action ? getOmenDamage(enemy) : '';
+		modalsDiv.append(createOmenModalDom(action, totalAttack));
 		enemy.currentStatus.status.forEach((status) => {
 			// ステータス[status]の要素
 			const statusImage = $('<img>')
@@ -1543,6 +1499,9 @@ function updateResultContentDom(){
 	rewards.forEach((reward) => {
 		if(reward.getFlag){
 			switch(reward.type){
+				case rewardType.potion:
+					potionRewardDom(reward);
+					break;
 				case rewardType.money:
 					moneyRewardDom(reward);
 					break;
@@ -1833,19 +1792,6 @@ function renderCardPanel(selector, cards){
 }
 
 /*******************************************************/
-/* appendArtifactGroup：指定したレアリティの所持品候補を図鑑に追加する
-/*******************************************************/
-function appendArtifactGroup(selector, rarityKey){
-	// 一覧を開き直しても同じアーティファクトを重複表示しない。
-	const group = $(selector).empty();
-	Object.values(normalArtifact)
-		.filter((artifact) => artifact.rarity === rarityKey)
-		.forEach((artifact) => {
-			group.append(createArtifactDom(artifact).addClass('display-list'));
-		});
-}
-
-/*******************************************************/
 /* showDefeatDom：戦場を暗くし、敗北演出から戦績とタイトルへの導線を表示する
 /*******************************************************/
 function showDefeatDom(){
@@ -1888,4 +1834,336 @@ function showFallenPlayerDom(character){
 		.attr('src', imagePath)
 		.attr('alt', `力尽きた${character}`);
 	$('<div>').addClass('fallen-player').append(sprite).appendTo('.battle-area');
+}
+
+/*******************************************************/
+/* createPotionIconDom：用意済みの画像を優先し、未設定の種類と空き枠には従来の瓶を表示する
+/*******************************************************/
+function createPotionIconDom(key){
+	const icon = $('<span>').addClass('potion-icon').attr('aria-hidden', 'true');
+	if(key){
+		const item = potionList[key];
+		if(item.image){
+			const image = $('<img>').attr({src: item.image, alt: ''});
+			return icon.addClass('potion-image').append(image);
+		}
+		const hue = (Object.keys(potionList).indexOf(key) * 137 + 350) % 360;
+		icon.css('--liquid', `hsl(${hue} 78% 44%)`).text(item.name[0]);
+	}
+	return icon;
+}
+
+/*******************************************************/
+/* getPotionText：図鑑は基本値、戦闘画面は倍率を反映した効果を表示する
+/*******************************************************/
+function getPotionText(key, base = false){
+	const item = potionList[key];
+	return item.effect.replace('{n}', base ? item.amount : getPotionAmount(key));
+}
+
+/*******************************************************/
+/* openPotionDom：ポーションの一覧や選択を最前面で開き、背後の操作を防ぐ
+/*******************************************************/
+function openPotionDom(title){
+	const dialog = $('.potion-dialog').empty();
+	dialog.append($('<h2>').text(title));
+	if(!dialog[0].open){
+		dialog[0].showModal();
+	}
+	return dialog;
+}
+
+/*******************************************************/
+/* closePotionDom：選択を確定する前に閉じた場合は何も消費しない
+/*******************************************************/
+function closePotionDom(){
+	$('.potion-dialog')[0].close();
+}
+
+/*******************************************************/
+/* potionButton：ポーション選択用のボタンを生成する
+/*******************************************************/
+function potionButton(text, action){
+	return $('<button type="button">').text(text).on('click', action);
+}
+
+/*******************************************************/
+/* updatePotionDom：ヘッダーの空き枠と所持品を更新する
+/*******************************************************/
+function updatePotionDom(){
+	const bar = $('.potion-bar').empty();
+	potionSlots.forEach((key, i) => {
+		const title = key ? potionList[key].name + '　' + getPotionText(key) : '空き枠';
+		potionButton('', () => showPotionDom(i)).attr({title, 'aria-label': title})
+			.prop('disabled', !key).append(createPotionIconDom(key)).appendTo(bar);
+	});
+}
+
+/*******************************************************/
+/* showPotionDom：所持ポーションの使用可否を示し、廃棄は確認を挟む
+/*******************************************************/
+function showPotionDom(i){
+	const key = potionSlots[i];
+	const item = potionList[key];
+	const dialog = openPotionDom(item.name);
+	const actions = $('<div class="potion-actions">');
+	dialog.append(createPotionIconDom(key), $('<p>').text(getPotionText(key)), actions);
+	const use = potionButton('使う', () => {
+		if(item.mode === 'target'){
+			const targets = openPotionDom('対象を選択');
+			currentEnemies.forEach((enemy, index) => {
+				if(enemy.currentStatus.remainHP > 0){
+					targets.append(potionButton(`${index + 1}. ${enemy.name}　HP ${enemy.currentStatus.remainHP}`, () => {
+						closePotionDom();
+						usePotion(i, key, enemy);
+					}));
+				}
+			});
+			targets.append(potionButton('戻る', () => showPotionDom(i)));
+		} else if(item.mode === 'discover' || item.mode === 'select'){
+			selectPotionCardsDom(i, key);
+		} else {
+			closePotionDom();
+			usePotion(i, key);
+		}
+	});
+	if(!canUsePotion(key)){
+		use.prop('disabled', true).text(item.mode === 'auto' ? '自動発動' : '使用不可');
+	}
+	actions.append(use, potionButton('捨てる', () => {
+		openPotionDom(item.name + 'を捨てますか？').append(
+			potionButton('捨てる', () => {
+				potionSlots[i] = null;
+				delete potionChoices[i];
+				savePotions();
+				closePotionDom();
+			}), potionButton('戻る', () => showPotionDom(i))
+		);
+	}), potionButton('閉じる', closePotionDom));
+}
+
+/*******************************************************/
+/* selectPotionCardsDom：ランダムな候補は枠ごとに保存し、キャンセルや再読み込みによる引き直しを防ぐ
+/*******************************************************/
+function selectPotionCardsDom(i, key){
+	const discover = potionList[key].mode === 'discover';
+	const memory = key === 'memory';
+	let cards = memory ? myTrash : myHand;
+	if(discover){
+		const character = getLocalStorage(keySelectChara);
+		const pool = key === 'colorless' ? commonCardList :
+			(character === selectCharacter.gran.name ? granCardList : djeetaCardList);
+		const candidates = Object.values(pool).filter(card => card.rarity !== rarity.starter &&
+			(key === 'colorless' || card.type === type[key]));
+		potionChoices[i] ??= shuffleArray(candidates).slice(0, 3);
+		cards = potionChoices[i];
+		savePotions();
+	}
+	const limit = memory ? Math.min(getPotionAmount(key), maxHandCardNum - myHand.length) : cards.length;
+	const selected = new Set();
+	const dialog = openPotionDom(potionList[key].name);
+	const list = $('<div class="potion-cards">');
+	const confirm = potionButton('決定', () => {
+		closePotionDom();
+		usePotion(i, key, [...selected]);
+	}).prop('disabled', true);
+	dialog.append($('<p>').text(getPotionText(key)), list);
+	cards.forEach((card, index) => {
+		const button = potionButton('', () => {
+			if(discover){
+				closePotionDom();
+				usePotion(i, key, card);
+				return;
+			}
+			if(selected.has(index)){
+				selected.delete(index);
+			} else if(selected.size < limit){
+				selected.add(index);
+			}
+			button.toggleClass('picked', selected.has(index));
+			confirm.prop('disabled', !selected.size).text(`決定（${selected.size}枚）`);
+		});
+		list.append(button.append(createCardDom(card)));
+	});
+	if(!discover){
+		dialog.append(confirm);
+	}
+	dialog.append(potionButton('戻る', () => showPotionDom(i)));
+}
+
+/*******************************************************/
+/* choosePotionSlotDom：調合などの候補から選んだポーションの受け取り先を確認する
+/*******************************************************/
+function choosePotionSlotDom(key, accept, cancel = closePotionDom){
+	const dialog = openPotionDom(potionList[key].name);
+	dialog.append(createPotionIconDom(key), $('<p>').text(getPotionText(key)));
+	if(ownedArtifact('energyNoPotion')){
+		dialog.append($('<p>').text('炎金環のため入手できません。'));
+	} else if(potionSlots.includes(null)){
+		dialog.append(potionButton('受け取る', () => {
+			closePotionDom();
+			accept(potionSlots.indexOf(null));
+		}));
+	} else {
+		dialog.append($('<p>').text('枠がいっぱいです。捨てて入れ替えるポーションを選んでください。'));
+		potionSlots.forEach((held, i) => {
+			dialog.append(potionButton(potionList[held].name + 'と交換', () => {
+				closePotionDom();
+				accept(i);
+			}).attr('title', getPotionText(held)));
+		});
+	}
+	dialog.append(potionButton('戻る', cancel));
+}
+
+/*******************************************************/
+/* showPotionOffersDom：調合した候補から残すポーションを選ぶ
+/*******************************************************/
+function showPotionOffersDom(){
+	const dialog = openPotionDom('ポーションを選択');
+	dialog.append($('<p>').text('所持中　' + potionSlots.map(key => key ? potionList[key].name : '空き').join(' / ')));
+	potionOffers.forEach((key, index) => {
+		dialog.append(potionButton(potionList[key].name, () => {
+			choosePotionSlotDom(key, slot => {
+				potionOffers.splice(index, 1);
+				takePotion(key, slot);
+				if(potionOffers.length){
+					showPotionOffersDom();
+				}
+			}, showPotionOffersDom);
+		}).attr('title', getPotionText(key)));
+	});
+	dialog.append(potionButton('残りを見送る', () => {
+		potionOffers = [];
+		savePotions();
+		closePotionDom();
+	}));
+}
+
+/*******************************************************/
+/* showPotionWarningDom：戦闘報酬とショップでポーションを入手できない理由を表示する
+/*******************************************************/
+function showPotionWarningDom(){
+	const message = ownedArtifact('energyNoPotion') ? '炎金環のため入手できません。' : 'ポーションがいっぱいです。';
+	openPotionDom(message).append(potionButton('閉じる', closePotionDom));
+}
+
+/*******************************************************/
+/* potionRewardDom：戦闘報酬のポーションを受領後に一覧から除く
+/*******************************************************/
+function potionRewardDom(reward){
+	const key = reward.amount;
+	const item = potionList[key];
+	const rewardImage = $('<img>').attr({src: item.image, alt: ''});
+	const rewardParagraph = $('<p>').text(item.name);
+	const button = potionButton('', () => {
+		if(!reward.getFlag){
+			return;
+		}
+		// 最初の空き枠に直接入れる。入手できなければ所持品と報酬をそのまま残す。
+		if(!takePotion(key)){
+			showPotionWarningDom();
+			return;
+		}
+		reward.getFlag = false;
+		setLocalStorage(keyContinueReward, rewards);
+		updateResultContentDom();
+	});
+	button.addClass('reward potion-reward')
+		.attr('title', getPotionText(key))
+		.append(rewardImage, rewardParagraph);
+	$('.result-content').append(button);
+}
+
+/*******************************************************/
+/* showShopPotionsDom：ショップ下段の3枠に、現在の割引を反映した価格を表示する
+/*******************************************************/
+function showShopPotionsDom(lineup, wrapper){
+	lineup.potions.forEach((item, i) => {
+		if(!item.stock){
+			return;
+		}
+		const key = item.key;
+		const price = Math.floor(item.originPrice * (ownedArtifact('newArrival') ? 0.8 : 1) * (ownedArtifact('card') ? 0.5 : 1));
+		const name = potionList[key].name;
+		const effect = getPotionText(key);
+		const shortage = price > playerStatus.money;
+		const button = potionButton('', () => {
+			if(!item.stock || playerStatus.money < price){
+				return;
+			}
+			// 空き枠への追加に成功したときだけ、支払いと在庫の更新を行う。
+			if(!takePotion(key)){
+				showPotionWarningDom();
+				return;
+			}
+			item.stock = false;
+			payMoney(price);
+			setLocalStorage(keyContinuePlayerStatus, playerStatus);
+			setLocalStorage(keyContinueShopLineup, lineup);
+			updateMoneyDom();
+			shopCardList();
+		}).attr('aria-label', `${name}　${effect}　${price}ゴールド`)
+			.prop('disabled', shortage || !!ownedArtifact('energyNoPotion'));
+
+		// 購入できない場合も詳細を確認できるように、説明はボタンの外側に置く。
+		const detail = $('<div>').addClass('artifact-modal').append($('<p>').text(name), effect);
+		const tooltip = $('<div>').addClass('artifact-modals').append(detail);
+		const priceDom = createCardPrice(price, false).toggleClass('shop-shortage', shortage);
+		button.addClass('shop-potion').append(createPotionIconDom(key), priceDom);
+		wrapper.append($('<div>').addClass('shop-potion-slot')
+			.css({gridRow: 2, gridColumn: i + 1}).append(button, tooltip));
+	});
+}
+
+/*******************************************************/
+/* showPotionCollectionDom：タイトル画面で全種類の基本効果と専用キャラクターを確認する
+/*******************************************************/
+function showPotionCollectionDom(){
+	const items = Object.entries(potionList).map(([key, item]) => ({
+		...item,
+		dedicated: item.owner,
+		effect: getPotionText(key, true),
+	}));
+	showItemCollectionDom('ポーション一覧', potionLabels, items);
+}
+
+/*******************************************************/
+/* showItemCollectionDom：ポーションとアーティファクトを分類し、見出しと移動ボタンを作成する
+/*******************************************************/
+function showItemCollectionDom(title, labels, items){
+	const dialog = openPotionDom(title).attr('aria-label', title);
+	const header = $('<div>').addClass('catalog-header');
+	header.append(dialog.children('h2'), potionButton('閉じる', closePotionDom));
+	const navigation = $('<nav>').addClass('catalog-navigation').attr('aria-label', 'レアリティ');
+	const list = $('<div>').addClass('item-catalog');
+	dialog.append(header, navigation, list);
+
+	// 定義順にかかわらず、見出しと移動ボタンは同じ順序で並べる。
+	for(const [rarityKey, label] of Object.entries(labels)){
+		const group = items.filter(item => item.rarity === rarityKey);
+		if(!group.length){
+			continue;
+		}
+		const section = $('<section>').appendTo(list);
+		section.append($('<h3>').text(`${label}（${group.length}）`));
+		const grid = $('<div>').addClass('catalog-grid').appendTo(section);
+		group.forEach(item => grid.append(createCollectionItemDom(item)));
+		navigation.append(potionButton(label, () => {
+			list.scrollTop(section[0].offsetTop);
+		}));
+	}
+}
+
+/*******************************************************/
+/* createCollectionItemDom：図鑑の画像、対象キャラクター、名前、基本効果を共通形式で表示する
+/*******************************************************/
+function createCollectionItemDom(item){
+	const owner = selectCharacter[item.dedicated];
+	const icon = $('<img>').attr({src: item.image, alt: ''});
+	const heading = $('<div>').append(
+		$('<small>').text(owner ? owner.name + '専用' : '共通'),
+		$('<h4>').text(item.name)
+	);
+	return $('<article>').append(icon, heading, $('<p>').text(item.effect));
 }

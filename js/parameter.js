@@ -4,7 +4,7 @@
 /* ステージ情報
 /*****************************************************************************/
 const stageLevel = {boss: 3, special: 2, normal: 1, test: 0};
-const rewardType = {money: 'money', card: 'card', artifact: 'artifact', boss: 'bossArtifact'};
+const rewardType = {potion: 'potion', money: 'money', card: 'card', artifact: 'artifact', boss: 'bossArtifact'};
 const stages = {
 	boss: {name: 'ボス戦闘', weight: 0, image: 'images/map/boss.png'},
 	gift: {name: '宝箱', weight: 0, image: 'images/map/gift.png'},
@@ -79,6 +79,11 @@ const buffStatus = {
 	// 固定3ターン
 	bomb40: {id: '0300', type: statusType.buff, name: '爆弾', amount: '', effect: '{X}ターン経過後、40ダメージを与える。', image: 'images/status/status_8210.png'},
 	bomb50: {id: '0301', type: statusType.buff, name: '爆弾', amount: '', effect: '{X}ターン経過後、50ダメージを与える。', image: 'images/status/status_8210.png'},
+
+	// ポーションで付与する効果。カードの単発回復と毎ターン減る回復は別に管理する。
+	regen: {id: '0044', type: statusType.buff, name: '再生', effect: 'ターン終了時にHPを{X}回復し、効果量が1減る。', image: 'images/status/status_2.png'},
+	duplicate: {id: '0045', type: statusType.buff, name: '二重詠唱', effect: 'このターン、次の{X}枚を2回プレイする。', image: 'images/status/status_7608.png'},
+	invalidDexterity: {id: '1206', type: statusType.debuff, name: '回避率UP削除', effect: 'ターン終了時、回避率アップを{X}失う。', image: 'images/status/status_9999.png'},
 
 	// 実装待ち
 	afterImage: {id: '0042', type: statusType.buff, name: '残像', amount: '', effect: 'カードを1枚プレイするたび、{X}ブロックを得る。', image: 'images/status/status_1566.png'},
@@ -170,6 +175,7 @@ const keyContinueArtifact = 'Babu.Continue.Artifact';
 const keyContinuePlayerStatus = 'Babu.Continue.Player.Status';
 const keyContinueMap = 'Babu.Continue.Map';
 const keyContinueCurrentMap = 'Babu.Continue.Current.Map';
+const keyContinuePotions = 'Babu.Continue.Potions';
 const keyContinueClearedTowers = 'Babu.Continue.Tower.Cleared';
 const keyContinueTowerStartCount = 'Babu.Continue.Tower.Start.Count';
 const keyContinueTowerBoss = 'Babu.Continue.Tower.Boss';

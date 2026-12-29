@@ -16,6 +16,7 @@ function startGame(){
 	setupCharaStatus();
 	setupDeck();
 	setupArtifact();
+	setupPotions();
 	setupOutGameInformation();
 	switch(continued){
 		case continueFlag.clear:
@@ -117,6 +118,9 @@ function setupOutGameInformation(){
 /*******************************************************/
 function climbTowerStart(){
 	// ボスと経路は塔ごとに一度だけ決め、前の塔の足跡を持ち越さない。
+	// 新しい階層でのみ戦闘ドロップ率を初期化する。
+	potionRate = potionBaseRate;
+	savePotions();
 	setLocalStorage(keyContinueTowerStartCount, battleCount);
 	setLocalStorage(keyContinueTowerBoss, shuffleArray(Object.keys(bossEnemyList))[0]);
 	mapHistory.length = 0;

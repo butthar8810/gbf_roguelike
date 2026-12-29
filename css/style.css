@@ -496,48 +496,6 @@ body{
 }
 
 /*****************************************************************************/
-/* アーティファクトリスト 要素
-/*****************************************************************************/
-.artifacts-list{
-	width: 100%;
-	max-width: 1100px;
-	height: 700px;
-	display: none;
-	flex-direction: column;
-	align-items: center;
-	overflow-y: auto;
-	overflow-x: visible;
-}
-.artifacts-list.active{
-	display: flex;
-}
-.artifacts-contents{
-	width: 1000px;
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-start;
-	align-items: start;
-	padding-right: 200px;
-	margin: 50px 0;
-}
-.artifacts-contents>.title{
-	width: 100%;
-	display: flex;
-	justify-content: flex-start;
-	align-items: start;
-	font-size: 24px;
-	font-weight: 900;
-	color: #eec751;
-	-webkit-text-stroke: 1px rgb(36, 36, 36);
-}
-.artifacts-contents>.content{
-	width: 100%;
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: flex-start;
-	align-items: start;
-}
-/*****************************************************************************/
 /* header 要素
 /*****************************************************************************/
 header{
@@ -596,6 +554,11 @@ header{
 .money-space img{
 	width: 40px;
 	margin-right: 10px;
+}
+/* 所持金が4桁になるまで、ポーションの開始位置を固定する。 */
+.money-space .remainMoney{
+	min-width: 4ch;
+	font-variant-numeric: tabular-nums;
 }
 .information-area{
 	height: 100%;
@@ -675,10 +638,6 @@ header{
 .artifact-modal>p{
 	font-weight: 900;
 	color: #efc851;
-}
-.display-list{
-	width: 80px;
-	height: 80px;
 }
 /*****************************************************************************/
 /* stage-area: ステージエリア要素
@@ -2313,8 +2272,16 @@ header{
 .reward:hover{
 	background-color: #8b846a;
 }
+.potion-reward{
+	padding: 0;
+	border: none;
+	cursor: pointer;
+}
+/* 画像の縦横比にかかわらず、各報酬のアイコン中心と文字の開始位置をそろえる。 */
 .reward img{
+	width: 30px;
 	height: 50%;
+	object-fit: contain;
 	margin-left: 20px;
 	margin-right: 20px;
 }
@@ -2846,4 +2813,260 @@ header{
 	.fallen-player, .defeat-dialog[open], .defeat-record{
 		animation: none;
 	}
+}
+
+/*****************************************************************************/
+/* ポーションの所持枠、使用、商品と図鑑
+/*****************************************************************************/
+.potion-bar, .potion-actions{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+.potion-bar{
+	margin-left: 12px;
+	margin-right: auto;
+}
+.potion-bar button, .potion-dialog button{
+	font: inherit;
+	cursor: pointer;
+	color: #412f25;
+	background: #fff9e9;
+	border: 1px solid #997443;
+	border-radius: 8px;
+}
+.potion-bar button{
+	padding: 0;
+	width: 40px;
+	height: 42px;
+	display: grid;
+	place-items: center;
+	background: #513f34;
+}
+.potion-bar button:disabled{
+	opacity: .42;
+	cursor: default;
+}
+.potion-icon{
+	display: inline-grid;
+	place-items: center;
+	position: relative;
+	margin: 9px 4px 2px;
+	width: 26px;
+	height: 26px;
+	border-radius: 44% 44% 48% 48%;
+	border: 2px solid #ffe6ac;
+	color: white;
+	font-size: 13px;
+	font-weight: bold;
+	text-shadow: 0 1px 3px #180d0b, 0 0 2px #180d0b;
+	background: radial-gradient(circle at 25% 23%, #fff 2%, transparent 21%),
+		linear-gradient(#d4edee88 15%, var(--liquid, #a1978d) 25%, #271930 135%);
+	box-shadow: inset 1px -2px 3px #160c2640, 0 1px 2px #240f0e99;
+}
+.potion-icon::before{
+	content: '';
+	position: absolute;
+	top: -9px;
+	width: 10px;
+	height: 6px;
+	border: 1px solid #815426;
+	border-radius: 2px;
+	background: linear-gradient(#c38446 40%, #ffe08c 42% 65%, #e8efe9 67%);
+}
+.potion-image{
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	border: none;
+	background: none;
+	box-shadow: none;
+	vertical-align: middle;
+}
+.potion-image::before{
+	content: none;
+}
+.potion-image img{
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	object-fit: contain;
+}
+.potion-bar .potion-image{
+	width: 36px;
+	height: 36px;
+}
+.potion-dialog > .potion-image{
+	width: 72px;
+	height: 72px;
+}
+.potion-dialog{
+	margin: auto;
+	max-width: 94vw;
+	max-height: 88vh;
+	padding: 24px;
+	border-radius: 14px;
+	border: 3px double #b1874f;
+	background: #faf2dd;
+	color: #3f271d;
+	text-align: center;
+	box-shadow: 0 12px 45px #10070888;
+}
+.potion-dialog::backdrop{
+	background: #130e1ab3;
+}
+.potion-dialog h2{
+	font-size: 22px;
+	margin-bottom: 10px;
+}
+.potion-dialog p{
+	margin: 9px auto;
+	max-width: 480px;
+	line-height: 1.6;
+}
+.potion-dialog button{
+	font-size: 15px;
+	padding: 9px 16px;
+	margin: 5px;
+}
+.shop-potion-slot{
+	position: relative;
+}
+.shop-potion{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+}
+.shop-potion .potion-image{
+	width: 50px;
+	height: 50px;
+}
+.shop-potion .potion-icon:not(.potion-image){
+	margin: 16px 0 8px;
+}
+.shop-potion:disabled{
+	cursor: not-allowed;
+}
+.shop-potion-slot .artifact-modals{
+	display: none;
+	top: calc(50% - 45px);
+	left: calc(50% + 30px);
+	right: auto;
+	pointer-events: none;
+}
+.shop-potion:hover + .artifact-modals,
+.shop-potion:focus-visible + .artifact-modals{
+	display: block;
+}
+.potion-dialog button:disabled{
+	opacity: .55;
+	cursor: not-allowed;
+}
+.potion-cards{
+	display: flex;
+	gap: 8px;
+	justify-content: center;
+	flex-wrap: wrap;
+	max-width: min(86vw, 980px);
+}
+.catalog-header, .catalog-navigation{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+}
+.catalog-header{
+	justify-content: space-between;
+}
+.catalog-header h2{
+	margin: 0;
+}
+.catalog-header button, .catalog-navigation button{
+	width: 120px;
+	height: 40px;
+	margin: 2px;
+	padding: 0 10px;
+	border: none;
+	background: transparent url('../images/btn1.png') center / 100% 100% no-repeat;
+	color: #422411;
+	font-weight: 900;
+	text-shadow: 0 1px 2px #fff3cc;
+	touch-action: manipulation;
+}
+.catalog-header button{
+	width: 146px;
+	background-image: url('../images/btn3.png');
+	color: white;
+	text-shadow: 1px 1px 3px black;
+}
+.catalog-navigation button:hover, .catalog-header button:hover{
+	filter: brightness(1.1);
+}
+.catalog-navigation button:active, .catalog-header button:active{
+	transform: scale(0.95) translateY(3px);
+}
+.item-catalog{
+	position: relative;
+	width: min(82vw, 900px);
+	max-height: 58vh;
+	margin-top: 12px;
+	overflow-y: auto;
+	scrollbar-gutter: stable;
+	text-align: left;
+}
+.item-catalog section + section{
+	margin-top: 20px;
+}
+.item-catalog h3{
+	position: sticky;
+	top: 0;
+	padding: 7px 10px;
+	margin-bottom: 8px;
+	background: #eedab7;
+	border-left: 4px solid #976631;
+	font-size: 17px;
+}
+.catalog-grid{
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+	gap: 8px;
+}
+.item-catalog article{
+	display: grid;
+	grid-template-columns: 44px 1fr;
+	gap: 6px 12px;
+	align-content: start;
+	align-items: center;
+	background: #fffbf1;
+	border: 1px solid #d2bc96;
+	border-radius: 8px;
+	padding: 12px;
+	font-size: 14px;
+}
+.item-catalog img{
+	width: 44px;
+	height: 44px;
+	object-fit: contain;
+}
+.item-catalog small{
+	color: #855427;
+}
+.item-catalog h4{
+	font-size: 16px;
+}
+.item-catalog article p{
+	grid-column: 1 / -1;
+	margin: 0;
+}
+.potion-cards button{
+	padding: 4px;
+}
+.potion-dialog button.picked, .potion-dialog button:not(.catalog-header button, .catalog-navigation button):hover:enabled,
+.potion-bar button:hover:enabled{
+	background: #f8d690;
+	box-shadow: 0 0 0 2px #ae781f;
 }

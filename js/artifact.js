@@ -299,11 +299,11 @@ const normalArtifact = {
 		}
 	},
 	restEnergy: {
-		name: 'ハンサムゴリラTA',
+		name: 'シロップ',
 		rarity: artifactRarity.common,
 		dedicated: artifactdedicated.common,
 		effect: '休憩場所を通過した次の戦闘において、2エナジーを得た状態でスタートする。',
-		image: 'images/artifact/Hansamu.png',
+		image: 'images/artifact/Syrup.png',
 		firstFunc: 'effectGetEnergyFlag',
 		amount: {
 			flag: false,
@@ -345,13 +345,20 @@ const normalArtifact = {
 		image: 'images/artifact/Sealed.png',
 		amount: {Count: 0},
 	},
-	// 未実装
+	potionBelt: {
+		name: 'ポーションベルト',
+		rarity: artifactRarity.common,
+		dedicated: artifactdedicated.common,
+		effect: '獲得時、ポーションスロットを2つ得る。',
+		image: 'images/artifact/PotionBelt.svg',
+		getFunc: 'effectPotionBelt',
+	},
 	potionRecovery: {
-		name: '清らかな水',
+		name: '海神の扇尾',
 		rarity: artifactRarity.common,
 		dedicated: artifactdedicated.common,
 		effect: 'ポーションを使用するたび、HP5回復。',
-		image: 'images/artifact/FreshWater.png',
+		image: 'images/artifact/FanTail.png',
 	},
 	halfAttackUp: {
 		name: '渦琥珀',
@@ -400,7 +407,6 @@ const normalArtifact = {
 		effect: '「パワー」を獲得するたび、それを「アップグレード」する。',
 		image: 'images/artifact/Star.png',
 	},
-	// 未実装
 	potionDrop: {
 		name: '錬金術師の証',
 		rarity: artifactRarity.uncommon,
@@ -1009,7 +1015,6 @@ const normalArtifact = {
 			energy: 1,
 		}
 	},
-	// 未実装
 	energyNoPotion: {
 		name: '炎金環',
 		rarity: artifactRarity.boss,
@@ -1123,7 +1128,6 @@ const normalArtifact = {
 			count: 1,
 		}
 	},
-	// ポーションの獲得のみ未実装
 	House: {
 		name: 'アルテマメモリ',
 		rarity: artifactRarity.boss,
@@ -1132,7 +1136,6 @@ const normalArtifact = {
 		image: 'images/artifact/UltimateMemory.png',
 		getFunc: 'effectUltimateMemory',
 	},
-	// 未実装
 	twicePotion: {
 		name: '紺碧の怪水',
 		rarity: artifactRarity.boss,
@@ -1344,12 +1347,12 @@ const normalArtifact = {
 			debuffType: 'defenseDown',
 		}
 	},
-	// 未実装
 	fivePotion: {
 		name: 'ヘルメスの実験器具',
 		rarity: artifactRarity.shop,
 		dedicated: artifactdedicated.common,
 		effect: '獲得時にポーションx5を調合する。',
+		getFunc: 'effectMixPotions',
 		image: 'images/artifact/Helmuth.png',
 	},
 	AllAttackUp: {
@@ -1551,12 +1554,6 @@ function filteringNormalArtifact(){
 		artifact.rarity === artifactRarity.uncommon ||
 		artifact.rarity === artifactRarity.rare
 	);
-	// 初期ボーナスでは終末の暗晶からの追加抽選も含め、ポーション専用のAFを保留する。
-	if(getLocalStorage(keyContinueFlag) === continueFlag.ready){
-		filteringArtifact = filteringArtifact.filter(item =>
-			item !== normalArtifact.potionRecovery && item !== normalArtifact.potionDrop
-		);
-	}
 	filteringArtifact = filteringArtifact.filter((artifact) => {
 		return !myArtifacts.find((myArtifact) => myArtifact.name === artifact.name);
 	});
@@ -2565,9 +2562,10 @@ function effectCursePower(){
 }
 
 /*******************************************************/
-/* effectUltimateMemory：アルテマメモリで50ゴールドとカード1枚を獲得し、ランダムに1枚強化する
+/* effectUltimateMemory：アルテマメモリでポーション1個と50ゴールドとカード1枚を獲得し、ランダムに1枚強化する
 /*******************************************************/
 function effectUltimateMemory(){
+	grantPotions(1);
 	getMoney(50);
 	// 通常戦の報酬抽選を使い、獲得したカードも強化候補に含めるため先にデッキに加える。
 	const card = decideCardReward(stageLevel.normal).amount[0];

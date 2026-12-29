@@ -197,6 +197,7 @@ function endBattle(){
 /* initialize：キューの初期化
 /*******************************************************/
 function initialize(){
+	potionBattleReady = false;
 	deleteAllDeck();
 	deleteAllHand();
 	deleteAllTrash();
@@ -215,6 +216,7 @@ function initialize(){
 /* continueBattle：戦闘を再開する
 /*******************************************************/
 function continueBattle(){
+	potionBattleReady = true;
 	continueInfo();
 	// デッキの準備
 	readyDeck();
@@ -287,7 +289,15 @@ function continueInfo(){
 		playerStatus.remainEnergy = lastPlayerStatus.remainEnergy;
 		playerStatus.maxEnergy = lastPlayerStatus.maxEnergy;
 		playerStatus.block = lastPlayerStatus.block;
-		playerStatus.statuses = lastPlayerStatus.statuses;
+		// 戦闘の途中で保存されたポーション専用の効果は、残りの効果量を既存のバフに合算する。
+		const savedBuffs = {'0046': buffStatus.rage, '0047': buffStatus.damageCut};
+		playerStatus.statuses = lastPlayerStatus.statuses.filter(status => !savedBuffs[status.id]);
+		for(const status of lastPlayerStatus.statuses){
+			const buff = savedBuffs[status.id];
+			if(buff){
+				actionStatusBufForAnimate(playerStatus, buff, status.amount, false);
+			}
+		}
 		playerStatus.Count.HPDownCount = lastPlayerStatus.Count.HPDownCount;
 		playerStatus.Count.trashCountPerTurn = lastPlayerStatus.Count.trashCountPerTurn ?? 0;
 		// 再開後も同じターンの5枚ごとの発動判定を引き継ぐ。
@@ -816,6 +826,7 @@ async function startTurn(){
 		disabledMyHand(false);
 		updateDeckDom();
 	});
+	potionBattleReady = true;
 	startPhase();
 }
 
@@ -880,17 +891,6 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 	// ターン開始時効果を発動する
 	playerInfo.statuses.forEach((status) => {
 		switch(status.id){
-			case buffStatus.invalidAttackUp.id://「攻UP無効」で攻撃力アップが減る
-				const attackUp = playerInfo.statuses
-					.find((status2) => status2.id === buffStatus.attackUp.id);
-				if(attackUp){
-					if(attackUp.amount > status.amount){
-						attackUp.amount -= status.amount;
-					} else {
-						attackUp.amount = 0;
-					}
-				}
-				break;
 			case buffStatus.invalidAttackDown.id://「防Down削除」で攻撃力ダウンが減る
 				const attackDown = playerInfo.statuses
 					.find((status2) => status2.id === buffStatus.attackDown.id);
@@ -961,7 +961,7 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 			case buffStatus.end.id://「果ての力」の効果発動
 				actionStatusBufForAnimate(playerInfo, buffStatus.attackUp, status.amount, animateFlag);
 				break;
-			case buffStatus.damageCut.id:
+			case buffStatus.Ereshkigal.id:
 				actionStatusBufForAnimate(playerInfo, buffStatus.doubleDamage, 1, animateFlag);
 				status.amount--;
 				break;
@@ -983,7 +983,6 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 			case buffStatus.nextTurnDraw.id:
 			case buffStatus.reproduction.id:
 			case buffStatus.noDraw.id:
-			case buffStatus.invalidAttackUp.id:
 			case buffStatus.invalidAttackDown.id:
 			case buffStatus.suffocation.id:
 				status.amount = 0;
@@ -1188,6 +1187,7 @@ function takeBlockableDamage(damage){
 /* endTurn：ターン終了処理を行う
 /*******************************************************/
 function endTurn(){
+	potionBattleReady = false;
 	if(isDefeated){
 		return;
 	}
@@ -1210,6 +1210,10 @@ function endTurn(){
 	}
 	if(burns.length){
 		setLocalStorage(keyContinueHold, holdCard);
+	}
+	// 手札維持や保留を使ったカードにも、次ターンまで無料効果を残さない。
+	for(const card of [...myHand, ...holdCard, ...myTrash, ...myDeck, ...discard]){
+		delete card.amount.potionFree;
 	}
 	// 手札を捨て札エリアに格納
 	const noTrash = ownedArtifact('NoTrash');
@@ -1247,6 +1251,24 @@ function endTurn(){
 	// ターン終了時効果の発動
 	playerStatus.statuses.forEach((status) => {
 		switch(status.id){
+			// 弱体無効で解除効果を防いだ場合は強化が残る。通常は一時上昇分だけを敵の行動前に引く。
+			case buffStatus.invalidAttackUp.id:
+			case buffStatus.invalidDexterity.id: {
+				const buff = status.id === buffStatus.invalidAttackUp.id ? buffStatus.attackUp : buffStatus.dexterity;
+				const active = playerStatus.statuses.find(item => item.id === buff.id);
+				if(active){
+					active.amount = Math.max(0, active.amount - status.amount);
+				}
+				status.amount = 0;
+				break;
+			}
+			case buffStatus.duplicate.id:
+				status.amount = 0;
+				break;
+			case buffStatus.regen.id:
+				battleRecoveryHP(status.amount);
+				status.amount--;
+				break;
 			case buffStatus.regeneration.id://「再生」の効果
 				battleRecoveryHP(status.amount);
 				updatePlayerStatusDom(playerStatus);
@@ -1332,11 +1354,11 @@ function endTurn(){
 }
 
 /*******************************************************/
-/* applyConfusionCost：混乱中のドローだけコストを再抽選し、所有デッキや他の複製には反映しない
+/* applyConfusionCost：混乱中のドローやポーションの効果で戦闘用カードのコストを再抽選する
 /*******************************************************/
-function applyConfusionCost(card){
+function applyConfusionCost(card, force = false){
 	const amount = card.amount;
-	if(!playerStatus.statuses.some(item => item.id === buffStatus.confusion.id) ||
+	if((!force && !playerStatus.statuses.some(item => item.id === buffStatus.confusion.id)) ||
 		!Number.isInteger(amount.cost) || amount.cost < 0 ||
 		['conditionsNotAvailable', 'conditionsAbnormal', 'conditionsCurse'].includes(amount.conditions)){
 		return;
@@ -1508,7 +1530,9 @@ function playEffectCard(card, useCost = true){
 	}
 
 	// 禁聖中は固定コストの支払いを省き、Xの効果量は通常どおり計算する。
-	if(useCost && (!sacredSkill || card.amount.cost === 'X')){
+	const potionFree = card.amount.potionFree;
+	delete card.amount.potionFree;
+	if(useCost && !potionFree && (!sacredSkill || card.amount.cost === 'X')){
 		if(card.amount.cost === 'X'){
 			// コストXのカードの場合
 			card.amount.variable = playerStatus.remainEnergy;
@@ -1649,6 +1673,16 @@ function playEffectCard(card, useCost = true){
 		return status.amount > 0;
 	});
 
+	// 複製は全カード種別で効果のみを追加し、カード移動とコスト消費は1回に限る。
+	const duplicate = playerStatus.statuses.find(status => status.id === buffStatus.duplicate.id);
+	if(duplicate && duplicate.amount > 0){
+		pushStackCards({func: card.func, amount: {...card.amount}});
+		countCardPlay();
+		duplicate.amount--;
+		if(duplicate.amount === 0){
+			playerStatus.statuses = playerStatus.statuses.filter(status => status !== duplicate);
+		}
+	}
 	// 手札表示の更新
 	pushStackCards({
 		func: card.func,
@@ -1735,6 +1769,9 @@ function endAction(){
 		const storedFunc = globalThis[cardInfo.func];
 		if(typeof storedFunc === 'function'){
 			ret = storedFunc(cardInfo.amount);
+		} else if(cardInfo.func === ''){
+			// 蒸留した混沌で粘液などを使った場合も、後続の自動プレイを続ける。
+			ret = endAction();
 		}
 	}
 	if(isDefeated){
@@ -1845,7 +1882,7 @@ function clickHandProcess(handCardDiv, hand){
 			}
 			// 混乱で元のコストより高くなった場合も、支払えないカードは手札に残す。
 			const cost = hand.amount.changedCost ?? hand.amount.untilPlayCost ?? hand.amount.tmpCost ?? hand.amount.cost;
-			if(!isSacredSkill(hand) && hand.amount.cost !== 'X' && cost > playerStatus.remainEnergy){
+			if(!hand.amount.potionFree && !isSacredSkill(hand) && hand.amount.cost !== 'X' && cost > playerStatus.remainEnergy){
 				alert('エネルギーが足りません');
 				return;
 			}
@@ -2193,6 +2230,7 @@ async function startEnemiesTurn(){
 	// 先に確定した戦闘結果を保存し、画面では行動前のコピーを使って敵の攻撃を順に再現する。
 	const animatePlayerStatus = deepCopyPlayerStatus(playerStatus);
 	// 計算前の復活可否を演出用に保持する。
+	animatePlayerStatus.fairyCount = potionSlots.filter(key => key === 'fairy').length;
 	animatePlayerStatus.canRevive = ownedArtifact('Reraise')?.amount.Count > 0;
 	const animateCurrentEnemies = deepCopyEnemies(currentEnemies);
 	// 敵の予測した攻撃を内部的に行う
@@ -2385,10 +2423,9 @@ function targetingEnemy(){
 /* omenText：予兆行動のテキストを出力する
 /*******************************************************/
 function omenText(omenAction, totalAttack = 0){
-	// ボスの複合行動は攻撃回数と追加効果を併記する。
-	if(omenAction.detail){
-		const attack = omenAction.damage ? `<span>${totalAttack}</span>ダメージ。<br>` : '';
-		return attack + omenAction.detail;
+	// 予兆の本文では固有効果を伏せ、行動の種類と予測ダメージだけを伝える。
+	if(!omenAction){
+		return 'この敵が予定している<br>行動を予測できません。';
 	}
 	const omenText = 'この敵が予定しているのは<br>';
 	switch(omenAction.type){
@@ -2438,6 +2475,7 @@ function allEnemiesDefeated(){
 	} else {
 		// 初期化
 		rewards = [];
+		decidePotionReward();
 		// コイン報酬
 		const decidedMoneyReward = decideMoneyReward();
 		rewards.push(decidedMoneyReward);
