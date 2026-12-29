@@ -1097,12 +1097,11 @@ const normalArtifact = {
 		dedicated: artifactdedicated.common,
 		effect: 'ターン開始時、2枚カードを追加で引く。戦闘開始時に混乱。',
 		image: 'images/artifact/SmolderingRubble.png',
-		firstFunc: 'effectDrawAndSelfDebuff',
+		// 混乱は初手を引く前に適用するため、開始時のキューでは追加ドローだけ行う。
+		firstFunc: 'effectDraw',
 		turnFunc: 'effectDraw',
 		amount: {
 			draw: 2,
-			debuff: '',
-			debuffType: 'confusion',
 		}
 	},
 	NoTrash: {
@@ -1415,29 +1414,6 @@ function setupArtifact(){
 	if(lastArtifact && continued){
 		// 続きからの場合
 		myArtifacts = lastArtifact;
-		// 旧ボーナスで開始済みの戦闘は消費済みとし、移行後は所持品の残り回数だけを使う。
-		const ready = getLocalStorage(keyContinueReady);
-		if(ready?.weakenBattles > 0){
-			if(!ownedArtifact('deathCard')){
-				const started = getLocalStorage(keyContinueBattleCount) ?? 0;
-				getArtifact(normalArtifact.deathCard);
-				ownedArtifact('deathCard').amount.Count = Math.max(0, ready.weakenBattles - started);
-				setLocalStorage(keyContinueArtifact, myArtifacts);
-			}
-			delete ready.weakenBattles;
-			setLocalStorage(keyContinueReady, ready);
-		}
-		// 実装前のセーブには回数がないため、未使用の初期値を補う。
-		for(const key of ['randomRoom', 'flying']){
-			const artifact = ownedArtifact(key);
-			if(artifact && artifact.amount?.Count == null){
-				artifact.amount = {...normalArtifact[key].amount};
-			}
-		}
-		const crest = ownedArtifact('cursePower');
-		if(crest){
-			crest.firstFunc = normalArtifact.cursePower.firstFunc;
-		}
 	} else {
 		// 選択したキャラクターの初期アーティファクトを配る
 		if(selectChara === selectCharacter.gran.name){

@@ -114,6 +114,10 @@ function startBattle(){
 	initialize();
 	// デッキの準備
 	readyDeck();
+	// 初手と天賦も対象にする。再開時は保存済みの手札と混乱をそのまま使う。
+	if(ownedArtifact('drawAndConfusion')){
+		actionStatusBufForAnimate(playerStatus, buffStatus.confusion, 1, false);
+	}
 	// デッキとした後にそこからカードを5枚引き、手札とする。
 	setupHandCard();
 	// 自分・敵のUIをセットアップする
@@ -174,6 +178,15 @@ function endBattle(){
 	hiddenBattleArea();
 
 	if(clearedTower){
+		// ボス報酬を受け取ったときだけ階層を進め、マップの再表示では加算しない。
+		const clearedTowers = (getLocalStorage(keyContinueClearedTowers) ?? 0) + 1;
+		setLocalStorage(keyContinueClearedTowers, clearedTowers);
+		// 最終階層では次のマップを作らず、再読み込み後もクリア画面を表示する。
+		if(clearedTowers >= towerEnemyPools.length){
+			setLocalStorage(keyContinueFlag, continueFlag.clear);
+			showGameClearDom();
+			return;
+		}
 		climbTowerStart();
 	} else {
 		climbTowerContinue();
@@ -988,6 +1001,14 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 	enemiesInfo.forEach((enemy) => {
 		enemy.currentStatus.status.forEach((status) => {
 			switch(status.id){
+				// 飛行が残った個体と鍛錬は毎ターン初期値に戻す。撃墜後は再飛行まで復活させない。
+				case buffStatus.flight.id:
+				case buffStatus.training.id:
+					status.amount = 3;
+					break;
+				case buffStatus.armor.id:
+					enemyActionBlock(enemy, animateFlag, status.amount);
+					break;
 				case buffStatus.invalidAttackDown.id://「攻Down削除」で攻撃力ダウンが減る
 					const attackDown = enemy.currentStatus.status
 						.find((status2) => status2.id === buffStatus.attackDown.id);
@@ -1275,7 +1296,7 @@ function endTurn(){
 	}
 	// ターン終了時に得たブロックも使えるよう、火傷は1枚ずつ強化効果の解決後に処理する。
 	for(const card of burns){
-		takeBlockableDamage(card.amount.burnDamage ?? abnormalCardList.Burn.amount.burnDamage);
+		takeBlockableDamage(card.amount.burnDamage);
 		if(isDefeated){
 			return;
 		}
@@ -1308,6 +1329,36 @@ function endTurn(){
 	} else {
 		startEnemiesTurn();
 	}
+}
+
+/*******************************************************/
+/* applyConfusionCost：混乱中のドローだけコストを再抽選し、所有デッキや他の複製には反映しない
+/*******************************************************/
+function applyConfusionCost(card){
+	const amount = card.amount;
+	if(!playerStatus.statuses.some(item => item.id === buffStatus.confusion.id) ||
+		!Number.isInteger(amount.cost) || amount.cost < 0 ||
+		['conditionsNotAvailable', 'conditionsAbnormal', 'conditionsCurse'].includes(amount.conditions)){
+		return;
+	}
+	// 混乱を解除しても、すでに抽選したコストは戦闘中のカードに残す。
+	// 戦闘用のコピーだけを書き換え、次のドローで混乱が続いていれば再抽選する。
+	card.amount = {...amount, changedCost: Math.floor(Math.random() * 4)};
+}
+
+/*******************************************************/
+/* insertHexCard：呪詛で山札のランダムな位置にめまいを1枚挿入する
+/*******************************************************/
+function insertHexCard(){
+	const card = deepCopyCard(abnormalCardList.Dizziness);
+	const position = Math.floor(Math.random() * (myDeck.length + 1));
+	pushDeck(card);
+	const added = myDeck.pop();
+	myDeck.splice(position, 0, added);
+	myDeck = renumberCards(myDeck);
+	setLocalStorage(keyContinueDeck, myDeck);
+	updateDeckDom();
+	animatePlayerAddDeck([added]);
 }
 
 /*******************************************************/
@@ -1350,6 +1401,7 @@ function drawCardsFromPile(count){
 		// デッキから手札へカードを引く
 		const card = shiftDeck();
 		if(card !== undefined){
+			applyConfusionCost(card);
 			pushHand(card);
 			drawCards.push(card);
 			if('drawFanc' in card.amount){
@@ -1403,6 +1455,7 @@ function giftDrawFromDeck(){
 	console.log(giftCardIndex);
 	for(let i = giftCardIndex.length - 1; i >= 0; i--){
 		const giftCard = spliceDeck(giftCardIndex[i]);
+		applyConfusionCost(giftCard);
 		pushHand(giftCard);
 		returnCard.push(giftCard);
 	}
@@ -1496,6 +1549,10 @@ function playEffectCard(card, useCost = true){
 		if(card.amount.cost === 'X'){
 			card.amount.variable = playerStatus.remainEnergy;
 		}
+	}
+	// 支払いに成功した非アタックだけが対象。ドロー効果で直ちに引く可能性があるため先に挿入する。
+	if(card.type !== type.attack && playerStatus.statuses.some(item => item.id === buffStatus.hex.id)){
+		insertHexCard();
 	}
 	// 反撃装甲はヒット数によらず、アタックの使用が確定した時点で1回だけ発動する。
 	if(card.type === type.attack && currentLevel === stageLevel.boss){
@@ -1634,6 +1691,7 @@ function endAction(){
 	if(isDefeated){
 		return false;
 	}
+	resolveTrainingBlock();
 	console.log('endAction');
 	let ret = false;
 	if(stackCards.length === 0){
@@ -1784,6 +1842,12 @@ function clickHandProcess(handCardDiv, hand){
 			if(energySixPlay && playerStatus.Count.playCardPerTurn >= 6){
 				alert('これ以上カードをプレイできません。');
 				break;
+			}
+			// 混乱で元のコストより高くなった場合も、支払えないカードは手札に残す。
+			const cost = hand.amount.changedCost ?? hand.amount.untilPlayCost ?? hand.amount.tmpCost ?? hand.amount.cost;
+			if(!isSacredSkill(hand) && hand.amount.cost !== 'X' && cost > playerStatus.remainEnergy){
+				alert('エネルギーが足りません');
+				return;
 			}
 			const handIndex = findIndexHand('id', hand.id);
 			const card = spliceHand(handIndex);
@@ -2063,74 +2127,37 @@ function setupEnemy(){
 	} else {
 		switch(currentLevel){
 			case stageLevel.normal:
-				// 前の塔での戦闘を除き、各塔で最初の2戦には弱い編成を使う。
-				const towerBattles = battleCount - (getLocalStorage(keyContinueTowerStartCount) ?? 0);
-				if(towerBattles < 3){
-					// 弱プール
-					const totalWeight = easyEnemiesPool.reduce((sum, item) => sum + item.weight, 0);
-					let enemyGroupWeight = mt.nextInt(0, totalWeight);
-					for(const enemy of Object.values(easyEnemiesPool)){
-						if(enemyGroupWeight < enemy.weight){
-							const enemiesOrganization = enemy.enemiesFunc();
-							console.log(enemiesOrganization);
-							currentEnemies = deepCopyEnemies(enemiesOrganization);
-							break;
-						}
-						enemyGroupWeight -= enemy.weight;
-					}
-				} else {
-					// 強プール
-					const totalWeight = strongEnemiesPool.reduce((sum, item) => sum + item.weight, 0);
-					let enemyGroupWeight = mt.nextInt(0, totalWeight);
-					for(const enemy of Object.values(strongEnemiesPool)){
-						if(enemyGroupWeight < enemy.weight){
-							const enemiesOrganization = enemy.enemiesFunc();
-							currentEnemies = deepCopyEnemies(enemiesOrganization);
-							break;
-						}
-						enemyGroupWeight -= enemy.weight;
-					}
-				}
-				currentEnemies.forEach((enemy, i) => {
-					const randomHP = mt.nextInt(enemy.minHP, enemy.maxHP + 1);
-					enemy.currentStatus.maxHP = randomHP;
-					enemy.currentStatus.remainHP = randomHP;
-					enemy.currentStatus.divId = `enemy${i}`;
-				});
-				break;
-			case stageLevel.special:
-				const totalWeight = eliteEnemiesPool.reduce((sum, item) => sum + item.weight, 0);
+			case stageLevel.special: {
+				const isElite = currentLevel === stageLevel.special;
+				const towerBattles = battleCount - getLocalStorage(keyContinueTowerStartCount);
+				const pool = getTowerEnemyPool(isElite, towerBattles);
+				const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
 				let enemyGroupWeight = mt.nextInt(0, totalWeight);
-				for(const enemy of Object.values(eliteEnemiesPool)){
+				for(const enemy of pool){
 					if(enemyGroupWeight < enemy.weight){
 						const enemiesOrganization = enemy.enemiesFunc();
+						if(!isElite && towerBattles < 3){
+							console.log(enemiesOrganization);
+						}
 						currentEnemies = deepCopyEnemies(enemiesOrganization);
 						break;
 					}
 					enemyGroupWeight -= enemy.weight;
 				}
+
+				// エリート戦だけアーティファクトのHP低下を初期HPと最大HPの両方に反映する。
+				const reduceHP = isElite && ownedArtifact('eliteHpDown');
 				currentEnemies.forEach((enemy, i) => {
 					const randomHP = mt.nextInt(enemy.minHP, enemy.maxHP + 1);
-					const eliteHpDown = ownedArtifact('eliteHpDown');
-					if(eliteHpDown){
-						const nerfHP = Math.floor(randomHP * 0.75);
-						enemy.currentStatus.maxHP = nerfHP;
-						enemy.currentStatus.remainHP = nerfHP;
-					} else {
-						enemy.currentStatus.maxHP = randomHP;
-						enemy.currentStatus.remainHP = randomHP;
-					}
-
+					const maxHP = reduceHP ? Math.floor(randomHP * 0.75) : randomHP;
+					enemy.currentStatus.maxHP = maxHP;
+					enemy.currentStatus.remainHP = maxHP;
 					enemy.currentStatus.divId = `enemy${i}`;
 				});
 				break;
+			}
 			case stageLevel.boss: {
-				// 実装前に生成された塔は初回入室時にだけボスを抽選して補う。
-				let bossKey = getTowerBossKey();
-				if(!bossEnemyList[bossKey]){
-					bossKey = shuffleArray(Object.keys(bossEnemyList))[0];
-					setLocalStorage(keyContinueTowerBoss, bossKey);
-				}
+				const bossKey = getLocalStorage(keyContinueTowerBoss);
 				currentEnemies = deepCopyEnemies([bossEnemyList[bossKey]]);
 				break;
 			}
@@ -2178,7 +2205,7 @@ async function startEnemiesTurn(){
 			if(Object.keys(nextAction).length > 0){
 				const storedFunc = globalThis[nextAction.func];
 				if(typeof storedFunc === 'function'){
-					storedFunc(enemy, playerStatus, false);
+					storedFunc(enemy, playerStatus, false, currentEnemies);
 					if(isDefeated){
 						// 次のターンには進まず、致死攻撃を行った敵までを順に再生する。
 						await animateEnemyActions(animateCurrentEnemies, animatePlayerStatus, index);
@@ -2226,7 +2253,7 @@ async function animateEnemyActions(animateCurrentEnemies, animatePlayerStatus, l
 				if(!enemy.currentStatus.status.some(status => status.id === buffStatus.fainting.id)){
 					const storedFunc = globalThis[nextAction.func];
 					if(typeof storedFunc === 'function'){
-						await storedFunc(enemy, animatePlayerStatus, true);
+						await storedFunc(enemy, animatePlayerStatus, true, animateCurrentEnemies);
 					}
 					updateEnemyStatusDom(animateCurrentEnemies);
 					if(enemyAttackWaitFlag || isLethalHit){

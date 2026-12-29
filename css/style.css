@@ -1025,13 +1025,18 @@ header{
 .defeated{
 	opacity: 0;
 }
-/* 右に余白があるスライムのGIFをHPバーの中央に寄せ、選択範囲は各個体に限定する */
+/* ゴールドは880×580の左右の余白を補正し、足元の金貨をボス名の中央に合わせる */
 .enemy-area.tower-slime.boss > img{
-	transform: translateX(20%);
-	width: 100%;
-	object-fit: contain;
-	object-position: bottom;
+	width: 102.5%;
+	transform: translateX(-2.6%);
+	height: auto;
+	bottom: 42px;
 	pointer-events: none;
+}
+/* 攻撃時は右に余白のある272×222の画像に切り替わるため、待機時の足元と倍率に合わせる */
+.enemy-area.tower-slime.boss > img[src*="/kinggold_attack"]{
+	width: 110%;
+	transform: translateX(12%);
 }
 /* 編成数によってHPバーの幅が縮んでも、立ち絵の大きさはS・M・Lで固定する */
 .tower-slime.small{
@@ -1051,8 +1056,18 @@ header{
 	transform: translate(-31%, 8%);
 	pointer-events: none;
 }
-/* 同じ272×222のGIFでもアシッドは本体が小さく、足元の余白も広い */
-.enemy-area.tower-slime:not(.boss) > img[src*="/kingbronze"]{
+/* シルバーの待機時は580px中の本体約460pxを基準に、尻尾を除く胴体を中央に合わせる */
+.enemy-area.tower-slime > img[src*="/kingsilver.gif"]{
+	height: calc(var(--slime-height) * 580 / 460);
+	transform: translate(-60%, 9.5%);
+}
+/* ブロンズの待機時は壺の高さ約288pxを基準に、底の中心をHPバーに合わせる */
+.enemy-area.tower-slime > img[src*="/kingbronze.gif"]{
+	height: calc(var(--slime-height) * 340 / 288);
+	transform: translate(-55%, 6%);
+}
+/* ブロンズの攻撃時は従来の272×222の画像に合わせて余白を補正する */
+.enemy-area.tower-slime > img[src*="/kingbronze_attack.gif"]{
 	height: calc(var(--slime-height) * 222 / 82);
 	transform: translate(-28%, 15%);
 }
@@ -2182,17 +2197,6 @@ header{
 }
 .map-legend .map-flight-key{
 	color: #00749e;
-}
-/* 保存済みの格子状マップは元の列と行を保ち、移動判定を変えない。 */
-.legacy-map{
-	display: grid;
-	grid-template-columns: repeat(11, 1fr);
-	grid-auto-rows: 80px;
-	place-items: center;
-}
-.legacy-map .stage{
-	position: relative;
-	transform: none;
 }
 @media (max-width: 960px), (max-height: 540px){
 	.map-legend{

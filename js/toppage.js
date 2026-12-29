@@ -5,9 +5,10 @@
 /*******************************************************/
 function loadTopPage(){
 	createStartBtnDom();
-	// 戻る操作でタイトルが復元された場合は、敗北前の再開ボタンを残さない。
+	// 戻る操作でタイトルが復元された場合も、終了済みの冒険は再開できないようにする。
 	window.addEventListener('pageshow', (event) => {
-		if(event.persisted && getLocalStorage(keyContinueFlag) === continueFlag.defeat){
+		const savedState = getLocalStorage(keyContinueFlag);
+		if(event.persisted && (savedState === continueFlag.defeat || savedState === continueFlag.clear)){
 			$('.toppage-continue-btn').remove();
 		}
 	});
@@ -32,6 +33,7 @@ function loadTopPage(){
 			setLocalStorage(keySelectChara, character.name);
 			removeLocalStorage(keyContinueFlag);
 			removeLocalStorage(keyContinueBattleCount);
+			removeLocalStorage(keyContinueClearedTowers);
 			removeLocalStorage(keyContinueTowerStartCount);
 			removeLocalStorage(keyContinueTowerBoss);
 			removeLocalStorage(keyContinueReady);

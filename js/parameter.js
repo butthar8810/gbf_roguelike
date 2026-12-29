@@ -85,9 +85,11 @@ const buffStatus = {
 	invincible: {id: '0043', type: statusType.buff, name: '無敵', amount: '', effect: 'このターン中に減らせるHPは、残り{X}。', image: 'images/status/status_62.png'},
 
 	// エネミー専用
+	flight: {id: '0408', type: statusType.buff, name: '飛行', amount: '', effect: 'アタックのダメージを半減する。このターン中にあと{X}回アタックでHPを失うと気絶する。', image: 'images/status/status_1004.png'},
+	training: {id: '0409', type: statusType.buff, name: '鍛錬', amount: '', effect: 'アタックでHPを失うたびに{X}ブロックを得て、獲得量が1増える。毎ターン3に戻る。', image: 'images/status/block.png'},
 	modeShift: {id: '0405', type: statusType.buff, name: '態勢変化', amount: '', effect: 'あと{X}ダメージで行動を変更し、20ブロックを得る。', image: 'images/status/block.png'},
 	slimeSplit: {id: '0407', type: statusType.buff, name: '分裂', amount: '', effect: 'HPが{X}以下になると、次の行動で残りHPを引き継いだ2体に分裂する。', image: 'images/enemy/omen/Power1.png'},
-	sharpArmor: {id: '0406', type: statusType.buff, name: '反撃装甲', amount: '', effect: 'アタックを1枚使うたびに{X}ダメージを返す。ブロック可能。', image: 'images/status/status_1004.png'},
+	sharpArmor: {id: '0406', type: statusType.buff, name: '反撃装甲', amount: '', effect: 'アタックを1枚使うたびに{X}ダメージを返す。ブロック可能。', image: 'images/status/status_1541.png'},
 	rage: {id: '0401', type: statusType.buff, name: '激怒', amount: '', effect: 'ターン終了時、攻撃力アップ{X}を得る。', image: 'images/status/status_9999_2.png'},
 	pollen: {id: '0402', type: statusType.buff, name: '花粉', amount: '', effect: '死亡時、プレイヤーに防御力ダウン{X}を与える。', image: 'images/status/status_7176.png'},
 	strategy: {id: '0403', type: statusType.buff, name: '戦略', amount: '', effect: '「スキル」を1枚プレイするたび、攻撃力アップ{X}を得る', image: 'images/status/status_6022_1.png'},
@@ -114,8 +116,10 @@ const buffStatus = {
 	invalidAttackDown: {id: '1203', type: statusType.debuff, name: '攻Down削除', amount: '', effect: 'ターン終了時、攻撃力ダウンを{X}下げる', image: 'images/status/status_9999_2.png'},
 	suffocation: {id: '1204', type: statusType.debuff, name: '窒息', amount: '', effect: 'カードをプレイするたび、HPを{X}失う。1ターン有効', image: 'images/status/status_1103.png'},
 	fainting: {id: '1205', type: statusType.debuff, name: '気絶', amount: '', effect: '行動を制限された状態。1ターン有効', image: 'images/status/status_1412.png'},
+	// 戦闘中に継続する弱体効果
+	hex: {id: '1006', type: statusType.debuff, name: '呪詛', amount: '', effect: 'アタック以外のカードをプレイするたびに、山札にめまいを1枚混ぜる。', image: 'images/status/status_6022_1.png'},
+	confusion: {id: '1005', type: statusType.debuff, name: '混乱', amount: '', effect: 'ドロー時にコストを0～3に変更する。Xと使用不可カードは対象外。解除後も変更済みのコストは残る。', image: 'images/status/status_1408.png'},
 	// 未実装
-	confusion: {id: '1005', type: statusType.debuff, name: '混乱', amount: '', effect: 'カードを引くたび、そのコストはランダムに変化する。', image: 'images/status/status_1408.png'},
 	heat: {id: '1017', type: statusType.debuff, name: '灼熱', amount: '', effect: 'カードをプレイするたび、あなたは{X}ダメージを受ける。', image: 'images/status/status_83.png'},
 	petrification: {id: '1018', type: statusType.debuff, name: '石化', amount: '', effect: '', image: 'images/status/status_1241.png'},
 	Fading: {id: '1019', type: statusType.debuff, name: '死の宣告', amount: '', effect: '{X}ターン経過後、死亡する。', image: 'images/status/status_100.png'},
@@ -166,6 +170,7 @@ const keyContinueArtifact = 'Babu.Continue.Artifact';
 const keyContinuePlayerStatus = 'Babu.Continue.Player.Status';
 const keyContinueMap = 'Babu.Continue.Map';
 const keyContinueCurrentMap = 'Babu.Continue.Current.Map';
+const keyContinueClearedTowers = 'Babu.Continue.Tower.Cleared';
 const keyContinueTowerStartCount = 'Babu.Continue.Tower.Start.Count';
 const keyContinueTowerBoss = 'Babu.Continue.Tower.Boss';
 const keyContinueBattleCount = 'Babu.Continue.Battle.Count';
@@ -197,6 +202,7 @@ const continueFlag = {
 	ready: '初期ボーナス',
 	outGame: '道中',
 	inGame: 'バトル中',
+	clear: 'クリア',
 	defeat: '敗北',
 	restArea: '休憩エリア',
 	shopArea: 'ショップエリア',

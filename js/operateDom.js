@@ -9,7 +9,10 @@
 function createCardDom(card){
 	let effect = card.effect;
 	if('attack' in card.amount){
-		const attackDamage = calcDamage(card.amount, currentTarget);
+		let attackDamage = calcDamage(card.amount, currentTarget);
+		if(card.type === type.attack && currentTarget?.currentStatus?.status.some(item => item.id === buffStatus.flight.id)){
+			attackDamage = Math.floor(attackDamage / 2);
+		}
 		if(card.amount.attack > attackDamage){
 			effect = effect.replace(/{A}/g, `<span class='down'>${attackDamage}</span>`);
 		} else if(card.amount.attack < attackDamage){
@@ -249,7 +252,7 @@ function createStartBtnDom(){
 	$('.start-btn-area').append(playAnchor);
 
 	const savedState = getLocalStorage(keyContinueFlag);
-	if(savedState && savedState !== continueFlag.defeat){
+	if(savedState && savedState !== continueFlag.defeat && savedState !== continueFlag.clear){
 		const continueBtn1Image = $('<img>')
 			.attr('src', 'images/btn1.png');
 		const continueSpan = $('<span>')
@@ -319,36 +322,27 @@ function updateArtifactDom(){
 /*******************************************************/
 function showTowerMapDom(){
 	const body = $('.map-modal-body').empty();
-	const legacy = !map[fixedStageBoss].some(node => node?.next);
-	const canvas = $('<div>').addClass('tower-map').toggleClass('legacy-map', legacy).appendTo(body);
+	const canvas = $('<div>').addClass('tower-map').appendTo(body);
 	const height = mapTopMargin + mapRows * mapRowHeight;
-	if(!legacy){
-		canvas.height(height);
-		drawTowerPathsDom(canvas, height);
-	}
-	const boss = bossEnemyList[getTowerBossKey()];
+	canvas.height(height);
+	drawTowerPathsDom(canvas, height);
+	const boss = bossEnemyList[getLocalStorage(keyContinueTowerBoss)];
 	map.forEach((floor, row) => {
-		if(!legacy){
-			$('<span>').addClass('map-floor').css('top', mapTopMargin + row * mapRowHeight)
-				.text(`${mapRows - row}F`).appendTo(canvas);
-		}
+		$('<span>').addClass('map-floor').css('top', mapTopMargin + row * mapRowHeight)
+			.text(`${mapRows - row}F`).appendTo(canvas);
 		floor.forEach((node, column) => {
 			if(!node?.name){
 				return;
 			}
-			const isBoss = !legacy && row === fixedStageBoss && boss;
+			const isBoss = row === fixedStageBoss && boss;
 			const label = isBoss ? boss.name : node.name;
 			const button = $('<button>').addClass('stage')
 				.attr({type: 'button', title: label, 'aria-label': `${mapRows - row}階 ${label}`})
 				.prop('disabled', true)
 				.append($('<img>').attr({src: isBoss ? boss.image : node.image, alt: label}));
-			if(legacy){
-				button.css({gridRow: row + 1, gridColumn: column + 1});
-			} else {
-				button.css({left: `${node.x}%`, top: node.y});
-				if(isBoss){
-					button.addClass('map-boss');
-				}
+			button.css({left: `${node.x}%`, top: node.y});
+			if(isBoss){
+				button.addClass('map-boss');
 			}
 			bindStageChoice(button, row, column);
 			canvas.append(button);
@@ -1525,6 +1519,21 @@ function selectEnhanceCardDom(card){
 /***************************************************************************************/
 /* 戦闘報酬DOM作成処理
 /***************************************************************************************/
+/*******************************************************/
+/* showGameClearDom：全階層の攻略後に戦闘結果の画面からタイトルへ案内する
+/*******************************************************/
+function showGameClearDom(){
+	$('.result-title').text('GAME CLEAR');
+	$('.result-content').empty().append(
+		$('<h2>').text(`全${towerEnemyPools.length}階層をクリアしました！`),
+		$('<p>').text(`戦闘回数　${battleCount}回`)
+	);
+	$('.skip-btn').off('click').one('click', () => {
+		window.location.replace('index.html');
+	}).children('p').text('タイトルへ');
+	$('.result-modal').addClass('active');
+}
+
 /*******************************************************/
 /* updateResultContentDom：報酬部分のDOM生成
 /*******************************************************/

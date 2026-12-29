@@ -4,9 +4,10 @@
 /* startGame：ゲームスタート
 /*******************************************************/
 function startGame(){
-	// ブラウザの履歴から古い戦闘画面が復元された場合も、保存済みの敗北を優先する。
+	// ブラウザの履歴から戦闘画面が復元された場合も、保存済みの終了状態を優先する。
 	window.addEventListener('pageshow', (event) => {
-		if(event.persisted && getLocalStorage(keyContinueFlag) === continueFlag.defeat && !isDefeated){
+		const savedState = getLocalStorage(keyContinueFlag);
+		if(event.persisted && (savedState === continueFlag.clear || (savedState === continueFlag.defeat && !isDefeated))){
 			window.location.reload();
 		}
 	});
@@ -17,6 +18,9 @@ function startGame(){
 	setupArtifact();
 	setupOutGameInformation();
 	switch(continued){
+		case continueFlag.clear:
+			showGameClearDom();
+			break;
 		case continueFlag.defeat:
 			isDefeated = true;
 			currentEnemies = getLocalStorage(keyContinueEnemy) ?? [];
@@ -231,11 +235,9 @@ function climbTowerContinue(){
 		climbTowerStart();
 		return;
 	}
-	// 旧セーブには履歴がないため、判明している現在地から丸を付ける。
 	mapHistory.length = 0;
-	mapHistory.push(...(currentMap.history ?? []));
 	if(currentMap.row < mapRows){
-		mapHistory[currentMap.row] = currentMap.column;
+		mapHistory.push(...currentMap.history);
 	}
 	showTowerMapDom();
 }
@@ -253,10 +255,8 @@ function bindStageChoice(mapDiv, row, column){
 	if(row !== currentMap.row - 1){
 		return;
 	}
-	const exits = map[currentMap.row]?.[currentMap.column]?.next;
-	// 新しい塔では最初の全入口が選択可能。格子状の旧マップは従来の隣接判定を維持する。
-	const useFlight = exits ? !exits.includes(column) :
-		currentMap.row < mapRows && Math.abs(currentMap.column - column) > 1;
+	// 最初は全入口を選べる。途中から経路を外れる場合だけ金華羽飾を使う。
+	const useFlight = currentMap.row < mapRows && !map[currentMap.row][currentMap.column].next.includes(column);
 	const flying = ownedArtifact('flying');
 	if(useFlight){
 		if(!flying || flying.amount.Count <= 0){

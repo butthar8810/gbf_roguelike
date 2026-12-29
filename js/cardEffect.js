@@ -7319,11 +7319,7 @@ function isSacredSkill(card){
 function effectBuff(amount){
 	console.log('effectBuff');
 	if('buff' in amount && 'buffType' in amount){
-		// 実装前のセーブに含まれる写本は効果量が空欄のため、現行の定義で補う。
-		const buff = amount.buffType === 'sacred' && amount.buff === ''
-			? granCardList.Manuscript.amount.buff
-			: amount.buff;
-		actionStatusBuf(buffStatus[amount.buffType], buff);
+		actionStatusBuf(buffStatus[amount.buffType], amount.buff);
 	}
 	endAction();
 	return true;
@@ -9259,6 +9255,10 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 		firstAttackUp.amount = 0;
 	}
 
+	// 飛行はカードのアタックだけをブロック計算前に半減する。
+	if(attackCardFlag && target.currentStatus.status.some(item => item.id === buffStatus.flight.id)){
+		totalAttack = Math.floor(totalAttack / 2);
+	}
 	const enemyBlock = target.currentStatus.block;
 	if(enemyBlock > 0){
 		if(enemyBlock > totalAttack){
@@ -9290,10 +9290,8 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 		// ダメージ発生
 		applyEnemyHPDamage(target, totalAttack);
 
-		const armor = target.currentStatus.status
-			.find((status) => status.id === buffStatus.armor.id);
-		if(armor){
-			armor.amount--;
+		if(attackCardFlag && target.currentStatus.remainHP > 0){
+			applyEnemyHitEffects(target);
 		}
 		const sleep = target.currentStatus.status
 			.find((status) => status.id === buffStatus.sleep.id);
