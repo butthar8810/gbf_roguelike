@@ -2256,14 +2256,15 @@ async function startEnemiesTurn(){
 			}
 		}
 	}
-	// キングが連撃中の反射・カウンターで倒れた場合は、演出後に戦闘を終了する。
-	if(currentEnemies.some(enemy => enemy.actionAlgorithm === 'actionGoblinKing' && enemy.currentStatus.remainHP <= 0)){
+	// 召喚元が反射・カウンターで倒れた場合は、演出後に戦闘を終了する。
+	if(isSummonerDefeated(currentEnemies)){
 		await animateEnemyActions(animateCurrentEnemies, animatePlayerStatus);
 		checkEnemyDefeated(currentEnemies, playerStatus);
 		allEnemiesDefeated();
 		return;
 	}
 	resolveGoblinSummons();
+	resolveBossSummons();
 	// ターン開始効果とセーブは分裂後の編成に適用し、演出には行動前のコピーを使う。
 	resolveSlimeSplits();
 	startTurnStatuses(playerStatus, currentEnemies, false);
@@ -2352,10 +2353,10 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 	if(isDefeated){
 		return;
 	}
-	// キング撃破で逃走するお供は討伐報酬や撃破時の効果を発生させない。
-	if(enemies.some(enemy => enemy.actionAlgorithm === 'actionGoblinKing' && enemy.currentStatus.remainHP <= 0)){
+	// 召喚元の撃破で逃走するお供は討伐報酬や撃破時の効果を発生させない。
+	if(isSummonerDefeated(enemies)){
 		for(const enemy of enemies){
-			if(isGoblinMinion(enemy) && enemy.currentStatus.remainHP > 0){
+			if(isMinion(enemy) && enemy.currentStatus.remainHP > 0){
 				enemy.currentStatus.status = [dead];
 				enemy.currentStatus.nextAction = {};
 				animateDefeated(enemy);
@@ -2367,6 +2368,10 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 	enemies.forEach((enemy) => {
 		if(!enemy.currentStatus.status.some(status => status.id === dead.id)){
 			if(enemy.currentStatus.remainHP <= 0){
+				// 停滞のカードは撃破したときだけ返す。逃走した個体はこの処理を通らない。
+				if(enemy.currentStatus.actionCount.stolenCard){
+					releaseOrbCard(enemy.currentStatus);
+				}
 				enemy.currentStatus.status.splice(0);
 				enemy.currentStatus.status.push(dead);
 				// 「自壊因子」の効果発動

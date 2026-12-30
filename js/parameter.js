@@ -60,7 +60,7 @@ const buffStatus = {
 	cosmic: {id: '0028', type: statusType.buff, name: '均衡の秩序', amount: '', effect: 'このターンにカードを5枚プレイするたび、敵全体に{X}ダメージを与える。', image: 'images/status/status_3295.png'},
 	moon: {id: '0029', type: statusType.buff, name: '月の雫', amount: '', effect: 'ターン開始時、{X}枚のランダムな無色のカードを手札に加える。', image: 'images/status/status_6427.png'},
 	deathcannon: {id: '0030', type: statusType.buff, name: '砲撃', amount: '', effect: 'ターン開始時、山札の上から{X}枚のカードをプレイする。', image: 'images/status/status_6622.png'},
-	firstAttackUp: {id: '0031', type: statusType.buff, name: '追撃', amount: '', effect: '次にプレイするアタックが{X}の追加ダメージを与える。', image: 'images/status/status_1383'},
+	firstAttackUp: {id: '0031', type: statusType.buff, name: '追撃', amount: '', effect: '次にプレイするアタックが{X}の追加ダメージを与える。', image: 'images/status/status_1383.png'},
 	armor: {id: '0032', type: statusType.buff, name: 'アーマー', amount: '', get effect(){ return `ターン終了時、{X}ブロックを得る。攻撃によってHPを失うたび、${buffStatus.armor.name}が1減少。`; }, image: 'images/status/status_6549.png'},
 	illusion: {id: '0033', type: statusType.buff, name: '幻影', amount: '', effect: '次のHPの喪失を{X}回防ぐ。', image: 'images/status/status_1313.png'},
 	// エネミー専用
@@ -75,8 +75,9 @@ const buffStatus = {
 	// 実装待ち
 	afterImage: {id: '0042', type: statusType.buff, name: '残像', amount: '', effect: 'カードを1枚プレイするたび、{X}ブロックを得る。', image: 'images/status/status_1566.png'},
 	anger: {id: '0043', type: statusType.buff, name: '怒り', amount: '', get effect(){ return `アタックでHPを失うたび、${buffStatus.attackUp.name}{X}を得る。`; }, image: 'images/status/status_1463.png'},
-	minion: {id: '0044', type: statusType.buff, name: 'ミニオン', amount: '', effect: 'ゴブリンキングが倒されると逃走する。', image: 'images/enemy/omen/Power1.png'},
-	painfulStab: {id: '0045', type: statusType.buff, name: '苦痛の一刺し', amount: '', effect: '攻撃で相手のHPを減らすたび、相手の捨て札に負傷を1枚加える。', image: 'images/status/status_3360.png'},
+	minion: {id: '0044', type: statusType.buff, name: 'ミニオン', amount: '', effect: '召喚した敵が倒されると逃走する。', image: 'images/enemy/omen/Power1.png'},
+	painfulStab: {id: '0045', type: statusType.buff, name: '苦痛の一撃', amount: '', effect: '攻撃で相手のHPを減らすたび、相手の捨て札に負傷を1枚加える。', image: 'images/status/status_3360.png'},
+	stasis: {id: '0046', type: statusType.buff, name: '停滞', amount: '', effect: '撃破時に奪ったカードを返す。', image: 'images/enemy/omen/Weakness2.png'},
 
 	// バフ：ターン制（01xx）
 	defenseUp: {id: '0101', type: statusType.buff, name: '防御力アップ', amount: '', effect: 'アタックで受けるダメージが50%減少。{X}ターン有効。', image: 'images/status/status_1019.png'},

@@ -201,6 +201,7 @@ function deepCopyEnemies(arrayEnemies){
 		enemyOjt.currentStatus.status.forEach((status) => {
 			const cloneStatus = {};
 			cloneStatus.id = status.id;
+			cloneStatus.type = status.type;
 			cloneStatus.name = status.name;
 			cloneStatus.amount = status.amount;
 			cloneStatus.effect = status.effect;

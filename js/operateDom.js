@@ -512,6 +512,7 @@ function displayShopEventArea(){
 function displayGiftEventArea(){
 	const selectChara = getLocalStorage(keySelectChara);
 	hiddenStageArea();
+	changeBattleArea();
 	$('.battle-area').removeClass('hidden');
 	$('.talk-area').removeClass('hidden');
 	// プレイヤー立ち絵
@@ -586,6 +587,7 @@ function displayBattleArea(){
 	$('.shop-area').addClass('hidden');
 	$('.talk-area').addClass('hidden');
 
+	changeBattleArea();
 	$('.battle-area').removeClass('hidden');
 	$('.info-area').removeClass('hidden');
 }
@@ -601,23 +603,13 @@ function hiddenBattleArea(){
 }
 
 /*******************************************************/
-/* changeBattleArea：バトルエリアを変更
+/* changeBattleArea：クリア済みの塔の数から現在の階層の背景を設定する
 /*******************************************************/
-function changeBattleArea(select){
-	const back = $('battle-area').children('img');
-	switch(select){
-		case battleArea.stage1:
-			back.attr('src', battleArea.stage1);
-			break;
-		case battleArea.stage2:
-			back.attr('src', battleArea.stage2);
-			break;
-		case battleArea.stage3:
-			back.attr('src', battleArea.stage3);
-			break;
-		default:
-			break;
-	}
+function changeBattleArea(){
+	const clearedTowers = getLocalStorage(keyContinueClearedTowers) ?? 0;
+	// 第4階層は専用背景が用意されるまで第1階層の画像を使う。
+	const background = battleArea[`stage${clearedTowers + 1}`] ?? battleArea.stage1;
+	$('.battle-area > img').attr('src', background);
 }
 
 /*******************************************************/

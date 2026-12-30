@@ -8561,7 +8561,7 @@ function effectAttackAndPayment(amount){
 	if('attack' in amount){
 		actionAttack(amount);
 	}
-	if(currentTarget.currentStatus.remainHP <= 0 && !isGoblinMinion(currentTarget) && 'money' in amount){
+	if(currentTarget.currentStatus.remainHP <= 0 && !isMinion(currentTarget) && 'money' in amount){
 		getMoney(amount.money);
 	}
 	endAction();

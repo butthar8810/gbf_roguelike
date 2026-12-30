@@ -84,7 +84,7 @@ const enemyList = {
 		minHP: 68,
 		maxHP: 72,
 		image: 'images/enemy/small/BelleSylphid.png',
-		actionAlgorithm: 'actionPincer',
+		actionAlgorithm: 'actionBelleSylphid',
 		initialStatus: [{...buffStatus.armor, amount: 14}],
 		actionCount: {step: 0, last: '', repeats: 0},
 	}),
@@ -134,6 +134,36 @@ const enemyList = {
 		image: 'images/enemy/tall/Celeste.png',
 		actionAlgorithm: 'actionCeleste',
 		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+	Balthazar: createEnemy({
+		name: 'バルタザール',
+		size: 'small',
+		minHP: 52,
+		maxHP: 58,
+		image: 'images/enemy/small/Balthazar.png',
+		actionAlgorithm: 'actionOrb',
+		initialStatus: [{...buffStatus.minion}],
+		actionCount: {step: 0},
+	}),
+	Melchior: createEnemy({
+		name: 'メルキオール',
+		size: 'small',
+		minHP: 52,
+		maxHP: 58,
+		image: 'images/enemy/small/Melchior.png',
+		actionAlgorithm: 'actionOrb',
+		initialStatus: [{...buffStatus.minion}],
+		actionCount: {step: 0},
+	}),
+	AirDevil: createEnemy({
+		name: 'エアデビル',
+		size: 'small',
+		minHP: 38,
+		maxHP: 40,
+		image: 'images/enemy/small/Bee_AirDevil.png',
+		actionAlgorithm: 'actionAirDevil',
+		initialStatus: [{...buffStatus.minion}],
+		actionCount: {step: 0},
 	}),
 	GoblinKing: createEnemy({
 		name: 'ゴブリンキング',
@@ -190,21 +220,21 @@ const enemyList = {
 		actionAlgorithm: 'actionGoblin',
 		actionCount: {step: 0, last: '', repeats: 0},
 	}),
-	ClayGolem: createEnemy({
-		name: 'クレイゴーレム',
+	Trold: createEnemy({
+		name: 'トロール',
 		size: 'middle',
 		minHP: 76,
 		maxHP: 80,
-		image: 'images/enemy/middle/ClayGolem.png',
-		actionAlgorithm: 'actionClayGolem',
+		image: 'images/enemy/middle/Trold.png',
+		actionAlgorithm: 'actionTrold',
 		actionCount: {step: 0, last: '', repeats: 0},
 	}),
 	GoblinMagi: createEnemy({
 		name: 'ゴブリンメイジ',
-		size: 'small',
+		size: 'middle',
 		minHP: 48,
 		maxHP: 56,
-		image: 'images/enemy/small/GoblinMagi.png',
+		image: 'images/enemy/middle/GoblinMagi.png',
 		actionAlgorithm: 'actionGoblinMagi',
 		actionCount: {step: 0, last: '', repeats: 0},
 	}),
@@ -266,13 +296,13 @@ const enemyList = {
 		actionAlgorithm: 'actionSleepyhead',
 		actionFirst: 'buffPollen',
 	}),
-	QueenBee: createEnemy({
-		name: 'クイーンビー',
+	GoblinMonster: createEnemy({
+		name: 'ゴブリンモンスター',
 		size: 'middle',
 		minHP: 82,
 		maxHP: 86,
-		image: 'images/enemy/tall/QueenBee.png',
-		actionAlgorithm: 'actionQueenBee',
+		image: 'images/enemy/tall/Sorcerer.png',
+		actionAlgorithm: 'actionGoblinMonster',
 	}),
 	Ikelos: createEnemy({
 		name: 'イケロス',
@@ -314,6 +344,34 @@ const enemyList = {
 };
 
 const bossEnemyList = {
+	Mahus: createEnemy({
+		name: 'マフス',
+		size: 'boss',
+		minHP: 300,
+		maxHP: 300,
+		image: 'images/enemy/boss/Mahus.png',
+		actionAlgorithm: 'actionMahus',
+		initialStatus: [{...buffStatus.mount, amount: 3}],
+		actionCount: {step: 0},
+	}),
+	Hekatonkheir: createEnemy({
+		name: 'ヘカトンケイル',
+		size: 'boss',
+		minHP: 420,
+		maxHP: 420,
+		image: 'images/enemy/boss/Hekatonkheir.png',
+		actionAlgorithm: 'actionHekatonkheir',
+		actionCount: {step: 0, stances: 0, rageStep: 0},
+	}),
+	QueenBee: createEnemy({
+		name: 'クイーンビー',
+		size: 'boss',
+		minHP: 282,
+		maxHP: 282,
+		image: 'images/enemy/tall/QueenBee.png',
+		actionAlgorithm: 'actionQueenBeeBoss',
+		actionCount: {step: 0, last: ''},
+	}),
 	GoldSlime: createEnemy({
 		name: 'ゴールドスライム',
 		size: 'boss',
@@ -344,6 +402,10 @@ const bossEnemyList = {
 		actionCount: {step: 0, inferno: false},
 	}),
 };
+
+// 第2階層だけ専用のボス候補を使い、他の階層は従来の候補を維持する。
+const defaultBossKeys = ['GoldSlime', 'Dogu', 'Diablo'];
+const secondBossKeys = ['Mahus', 'Hekatonkheir', 'QueenBee'];
 
 const testEnemies = [
 	{weight: 100, enemiesFunc(){
@@ -413,7 +475,7 @@ const first_strongEnemiesPool = [
 ];
 const first_eliteEnemiesPool = [
 	{weight: 1000, enemiesFunc(){
-		return [enemyList.QueenBee];
+		return [enemyList.GoblinMonster];
 	}},
 	{weight: 1000, enemiesFunc(){
 		return [enemyList.Despair, enemyList.Grief, enemyList.Despair];
@@ -443,7 +505,7 @@ const second_strongEnemiesPool = [
 		return [enemyList.Nopal];
 	}},
 	{weight: 21000, enemiesFunc(){
-		return [enemyList.GoblinMagi, enemyList.ClayGolem];
+		return [enemyList.GoblinMagi, enemyList.Trold];
 	}},
 	{weight: 14000, enemiesFunc(){
 		return [enemyList.Hitodama];
@@ -567,7 +629,7 @@ const enemyMoves = {
 		detail: 'このターンは行動できない。',
 	},
 
-	// ピンサー
+	// シルフィードベル
 	claws: {
 		name: '双鋏', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
 		damage: 6, count: 2,
@@ -643,6 +705,88 @@ const enemyMoves = {
 		damage: 7, abnormal: 1, abnormalType: 'Injury',
 	},
 
+	// マフスと随伴機
+	mahusCall: {
+		name: '双機召喚', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power2',
+		summons: ['Balthazar', 'Melchior'],
+	},
+	doubleBeam: {
+		name: '二連砲', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7, count: 2,
+	},
+	chargeBeam: {
+		name: '充填', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
+		block: 9, power: 3,
+	},
+	hyperBeam: {
+		name: 'ハイパービーム', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 45,
+	},
+	orbStrike: {
+		name: '攻撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 8,
+	},
+	orbGuard: {
+		name: '護衛', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
+		guardBoss: 12,
+	},
+	orbStasis: {
+		name: '停滞', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness2',
+		steal: true,
+	},
+
+	// ヘカトンケイル
+	champSlap: {
+		name: '平手打ち', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 12, debuffType: 'frail', secondDebuffType: 'defenseDown', debuff: 2,
+	},
+	champStrike: {
+		name: '強撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 16,
+	},
+	champGuard: {
+		name: '防御の構え', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
+		block: 15, barrier: 5,
+	},
+	champPower: {
+		name: '力溜め', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power1',
+		power: 2,
+	},
+	champTaunt: {
+		name: '挑発', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		debuffType: 'weak', secondDebuffType: 'defenseDown', debuff: 2,
+	},
+	champRage: {
+		name: '憤怒', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		power: 6,
+	},
+	champExecute: {
+		name: '処刑', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 10, count: 2,
+	},
+
+	// クイーンビー（ボス）とエアデビル
+	beeCall: {
+		name: '眷属召喚', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power2',
+		summons: ['AirDevil', 'AirDevil'],
+	},
+	queenStrike: {
+		name: '毒針', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 18,
+	},
+	queenRally: {
+		name: '女王の号令', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
+		block: 15, partyPower: 3,
+	},
+	queenCurse: {
+		name: '女王の呪縛', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness2',
+		debuffType: 'weak', secondDebuffType: 'defenseDown', thirdDebuff: 'frail', debuff: 3,
+	},
+	airDevilStrike: {
+		name: '突撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7,
+	},
+
 	// ゴブリンキング
 	kingSmash: {
 		name: 'スマッシュ', func: 'executeGoblinKing', type: enemyActionType.attack, icon: 'Attack',
@@ -688,7 +832,7 @@ const enemyMoves = {
 		damage: 9,
 	},
 
-	// クレイゴーレム
+	// トロール
 	slash: {
 		name: '斬撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
 		damage: 12,
@@ -896,16 +1040,16 @@ const enemyMoves = {
 		damage: 0, buff: 3, buffType: 'attackUp',
 	},
 
-	// クイーンビー
-	strategy: {
+	// ゴブリンモンスター
+	goblinMonsterStrategy: {
 		name: '戦略', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
 		damage: 0, buff: 3, buffType: 'strategy',
 	},
-	beeStrike: {
+	goblinMonsterStrike: {
 		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
 		damage: 6,
 	},
-	sting: {
+	goblinMonsterSting: {
 		name: '毒針', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
 		damage: 6, debuff: 3, debuffType: 'defenseDown',
 	},
@@ -1016,7 +1160,7 @@ function createEnemyMove(key, overrides = {}){
 		}
 	}
 	if(move.turns){
-		const names = [move.debuff, move.secondDebuff].filter(Boolean).map(id => buffStatus[id].name);
+		const names = [move.debuff, move.secondDebuff, move.thirdDebuff].filter(Boolean).map(id => buffStatus[id].name);
 		move.detail = `${names.join('・')}を${move.turns}ターン付与する。`;
 	}
 	if(move.power){
@@ -1057,9 +1201,9 @@ function actionHornbird(status){
 }
 
 /*******************************************************/
-/* actionPincer：初手と甲殻砕きの直後は双鋏と吸収だけを抽選する
+/* actionBelleSylphid：初手と甲殻砕きの直後は双鋏と吸収だけを抽選する
 /*******************************************************/
-function actionPincer(status){
+function actionBelleSylphid(status){
 	const last = status.actionCount.last;
 	return selectEnemyMove({claws: 40, siphon: 40, crush: last && last !== 'crush' ? 20 : 0});
 }
@@ -1096,6 +1240,139 @@ function actionNopal(status){
 		return createEnemyMove('thorns');
 	}
 	return selectEnemyMove({thorns: 65, spores: 35});
+}
+
+/*******************************************************/
+/* actionMahus：初手に随伴機を召喚し、以降は6手の周期を繰り返す
+/*******************************************************/
+function actionMahus(status){
+	const step = status.actionCount.step;
+	const cycle = ['doubleBeam', 'chargeBeam', 'doubleBeam', 'chargeBeam', 'hyperBeam', 'stun'];
+	return createEnemyMove(step === 0 ? 'mahusCall' : cycle[(step - 1) % cycle.length]);
+}
+
+/*******************************************************/
+/* actionOrb：カードを預かるまでは停滞を優先する
+/*******************************************************/
+function actionOrb(status){
+	if(!status.actionCount.stolenCard && probability(75)){
+		return createEnemyMove('orbStasis');
+	}
+	return selectEnemyMove({orbStrike: 30, orbGuard: 70});
+}
+
+/*******************************************************/
+/* stealOrbCard：山札を優先し、最も希少なカードの中から1枚を隔離する
+/*******************************************************/
+function stealOrbCard(status){
+	const pile = myDeck.length ? myDeck : myTrash;
+	if(!pile.length || status.actionCount.stolenCard){
+		return;
+	}
+	const ranks = [rarity.starter, rarity.common, rarity.uncommon, rarity.rare];
+	const scores = pile.map(card => ranks.indexOf(card.rarity));
+	const highest = Math.max(...scores);
+	const candidates = scores.flatMap((score, index) => score === highest ? [index] : []);
+	const index = candidates[Math.floor(Math.random() * candidates.length)];
+	const card = pile === myDeck ? spliceDeck(index) : spliceTrash(index);
+	status.actionCount.stolenCard = card;
+	status.status.push({...buffStatus.stasis, effect: `撃破時に「${card.name}」を手札に戻す。手札が満杯なら捨て札に戻す。`});
+}
+
+/*******************************************************/
+/* releaseOrbCard：撃破時に停滞を解除し、手札上限を超えたカードは捨て札に戻す
+/*******************************************************/
+function releaseOrbCard(status){
+	const card = status.actionCount.stolenCard;
+	delete status.actionCount.stolenCard;
+	if(myHand.length < maxHandCardNum){
+		pushHand(card);
+	} else {
+		pushTrash(card);
+	}
+}
+
+/*******************************************************/
+/* actionHekatonkheir：前半の挑発と、憤怒後の処刑を通常行動より優先する
+/*******************************************************/
+function actionHekatonkheir(status){
+	const state = status.actionCount;
+	if(!state.rageStep){
+		if(status.remainHP < status.maxHP / 2){
+			return createEnemyMove('champRage');
+		}
+		if(state.step % 4 === 3){
+			return createEnemyMove('champTaunt');
+		}
+	} else if((state.step - state.rageStep) % 3 === 0){
+		return createEnemyMove('champExecute');
+	}
+	const weights = {champSlap: 25, champStrike: 45, champGuard: state.stances < 2 ? 15 : 0, champPower: 15};
+	delete weights[state.last];
+	return selectEnemyMove(weights);
+}
+
+/*******************************************************/
+/* actionQueenBeeBoss：初手召喚、4手目の呪縛、空き枠に応じた再召喚を決める
+/*******************************************************/
+function actionQueenBeeBoss(status){
+	const state = status.actionCount;
+	if(state.step === 0){
+		return createEnemyMove('beeCall');
+	}
+	if(state.step === 3){
+		return createEnemyMove('queenCurse');
+	}
+	const count = currentEnemies.filter(enemy => isMinion(enemy) && enemy.currentStatus.remainHP > 0).length;
+	const summon = count < enemyMoves.beeCall.summons.length ? 25 : 0;
+	return selectEnemyMove({beeCall: summon, queenStrike: 70 - summon, queenRally: state.last === 'queenRally' ? 0 : 30});
+}
+
+/*******************************************************/
+/* actionAirDevil：毎ターン突撃する
+/*******************************************************/
+function actionAirDevil(){
+	return createEnemyMove('airDevilStrike');
+}
+
+/*******************************************************/
+/* resolveBossSummons：全員の行動後、ボスの左右の空き枠だけを補充する
+/*******************************************************/
+function resolveBossSummons(){
+	const boss = currentEnemies.find(enemy => enemy.currentStatus.actionCount.pendingBossSummons);
+	if(!boss || boss.currentStatus.remainHP <= 0){
+		return;
+	}
+	const state = boss.currentStatus.actionCount;
+	const allies = state.pendingBossSummons.map((key, slot) => {
+		// 生存中の個体はHP・状態・予兆の履歴ごと維持する。
+		const ally = currentEnemies.find(enemy => enemy.currentStatus.actionCount.slot === slot);
+		if(ally && ally.currentStatus.remainHP > 0){
+			return ally;
+		}
+		const [unit] = deepCopyEnemies([enemyList[key]]);
+		const hp = unit.minHP + Math.floor(Math.random() * (unit.maxHP - unit.minHP + 1));
+		unit.currentStatus.maxHP = hp;
+		unit.currentStatus.remainHP = hp;
+		unit.currentStatus.actionCount.slot = slot;
+		return unit;
+	});
+	delete state.pendingBossSummons;
+	currentEnemies = [allies[0], boss, allies[1]];
+	currentEnemies.forEach((enemy, index) => {
+		enemy.currentStatus.divId = `enemy${index}`;
+	});
+	if(!currentEnemies.includes(currentTarget)){
+		currentTarget = boss;
+	}
+}
+
+/*******************************************************/
+/* isSummonerDefeated：召喚元が倒れたときだけミニオンを逃走させる
+/*******************************************************/
+function isSummonerDefeated(enemies){
+	return enemies.some(enemy => enemy.currentStatus.remainHP <= 0 &&
+		['actionGoblinKing', 'actionMahus', 'actionQueenBeeBoss'].includes(enemy.actionAlgorithm));
 }
 
 /*******************************************************/
@@ -1140,9 +1417,9 @@ function decideGoblinKingGroup(){
 }
 
 /*******************************************************/
-/* isGoblinMinion：通常戦のゴブリンとキングのお供を区別する
+/* isMinion：召喚元の撃破時に逃走するお供を判定する
 /*******************************************************/
-function isGoblinMinion(enemy){
+function isMinion(enemy){
 	return enemy.currentStatus.status.some(item => item.id === buffStatus.minion.id);
 }
 
@@ -1150,7 +1427,7 @@ function isGoblinMinion(enemy){
 /* actionGoblinKing：生存するお供の数と直前に実行した技から次の行動を抽選する
 /*******************************************************/
 function actionGoblinKing(status){
-	const count = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0 && isGoblinMinion(enemy)).length;
+	const count = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0 && isMinion(enemy)).length;
 	const last = status.actionCount.last;
 	let weights;
 	if(count === 0){
@@ -1181,7 +1458,7 @@ function executeGoblinKing(enemy, player, animate, enemies){
 				continue;
 			}
 			enemyActionStatusBuf(ally, animate, buffStatus.attackUp, move.partyPower);
-			if(isGoblinMinion(ally)){
+			if(isMinion(ally)){
 				enemyActionBlock(ally, animate, move.block);
 			}
 		}
@@ -1200,7 +1477,7 @@ function resolveGoblinSummons(){
 		return;
 	}
 	const state = king.currentStatus.actionCount;
-	const survivors = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0 && isGoblinMinion(enemy));
+	const survivors = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0 && isMinion(enemy));
 	const count = Math.min(state.pendingSummon, goblinMinionLimit - survivors.length);
 	delete state.pendingSummon;
 	const newcomers = createGoblinMinions(count);
@@ -1288,9 +1565,9 @@ function getGuardTarget(enemies){
 }
 
 /*******************************************************/
-/* actionClayGolem：護衛対象がいなくなった後は護衛の代わりに三連撃を選ぶ
+/* actionTrold：護衛対象がいなくなった後は護衛の代わりに三連撃を選ぶ
 /*******************************************************/
-function actionClayGolem(status){
+function actionTrold(status){
 	const support = getGuardTarget(currentEnemies) ? 'guard' : 'flurry';
 	return selectEnemyMove({slash: 35, [support]: 65});
 }
@@ -1336,6 +1613,28 @@ function executeEnemyMove(enemy, player, animate, enemies){
 	state.step++;
 	state.repeats = state.last === move.key ? state.repeats + 1 : 1;
 	state.last = move.key;
+	// 予兆の再表示では進めず、実際に選んだ技の履歴だけを残す。
+	if(move.summons && !animate){
+		state.pendingBossSummons = move.summons;
+	}
+	if(move.steal && !animate){
+		stealOrbCard(status);
+	}
+	if(move.guardBoss){
+		const boss = enemies.find(ally => ally.size === 'boss' && ally.currentStatus.remainHP > 0);
+		if(boss){
+			enemyActionBlock(boss, animate, move.guardBoss);
+		}
+	}
+	if(move.barrier){
+		state.stances++;
+		enemyActionStatusBuf(enemy, animate, buffStatus.barrier, move.barrier);
+	}
+	if(move.key === 'champRage'){
+		// 攻撃力アップやバリアを残し、弱体効果だけを解除する。
+		status.status = status.status.filter(item => item.type !== statusType.debuff);
+		state.rageStep = state.step;
+	}
 	if(move.key === 'miningDrill'){
 		state.multiUses++;
 	}
@@ -1363,7 +1662,7 @@ function executeEnemyMove(enemy, player, animate, enemies){
 	if(move.power){
 		enemyActionStatusBuf(enemy, animate, buffStatus.attackUp, move.power);
 	}
-	for(const key of [move.debuff, move.secondDebuff]){
+	for(const key of [move.debuff, move.secondDebuff, move.thirdDebuff]){
 		if(!key){
 			continue;
 		}
@@ -1422,7 +1721,7 @@ function applyEnemyHitEffects(enemy){
 	if(armor){
 		armor.amount--;
 	}
-	if(flight?.amount === 0 || (armor?.amount === 0 && enemy.actionAlgorithm === 'actionPincer')){
+	if(flight?.amount === 0 || (armor?.amount === 0 && enemy.actionAlgorithm === 'actionBelleSylphid')){
 		status.nextAction = createEnemyMove('stun');
 		status.status.push({...buffStatus.fainting, amount: 1});
 	}
@@ -2029,14 +2328,14 @@ function buffPollen(enemyInfo, playerInfo, animationFlag){
 }
 
 /*******************************************************/
-/* actionQueenBee：クイーンビーの次の行動を決定する
+/* actionGoblinMonster：ゴブリンモンスターの次の行動を決定する
 /*******************************************************/
-function actionQueenBee(status){
-	console.log('actionQueenBee');
+function actionGoblinMonster(status){
+	console.log('actionGoblinMonster');
 	if(currentTurn === 1){
-		return createEnemyMove('strategy');
+		return createEnemyMove('goblinMonsterStrategy');
 	}
-	return selectEnemyMove({beeStrike: 67, sting: 33});
+	return selectEnemyMove({goblinMonsterStrike: 67, goblinMonsterSting: 33});
 }
 
 /*******************************************************/
