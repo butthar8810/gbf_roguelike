@@ -37,7 +37,7 @@ const granCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/gran_PowerSwing.jpg',
-		effect: '{A}のダメージを与える。防御力ダウン{D}を与える。',
+		effect: `{A}のダメージを与える。${buffStatus.defenseDown.name}{D}を与える。`,
 		amount: {
 			cost: 2,
 			attack: 8,
@@ -126,7 +126,7 @@ const granCardList = {
 		type: type.attack,
 		func: 'effectAllAttackAndDebuff',
 		image: 'images/card/gran_Pain.jpg',
-		effect: '敵全体に{A}のダメージと防御力ダウン{D}を与える。',
+		effect: `敵全体に{A}のダメージと${buffStatus.defenseDown.name}{D}を与える。`,
 		amount: {
 			cost: 1,
 			attack: 4,
@@ -198,7 +198,7 @@ const granCardList = {
 		type: type.attack,
 		func: 'effectAttackMagnification',
 		image: 'images/card/gran_Dig.jpg',
-		effect: '{A}のダメージを与える。このカードには3倍の攻撃力アップボーナスが適用される。',
+		effect: `{A}のダメージを与える。このカードには3倍の${buffStatus.attackUp.name}ボーナスが適用される。`,
 		amount: {
 			cost: 2,
 			attack: 14,
@@ -234,7 +234,7 @@ const granCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/gran_BrainShake.jpg',
-		effect: '{A}のダメージを与える。恐怖{D}を与える。',
+		effect: `{A}のダメージを与える。${buffStatus.weak.name}{D}を与える。`,
 		amount: {
 			cost: 2,
 			attack: 12,
@@ -290,7 +290,7 @@ const granCardList = {
 		type: type.skill,
 		func: 'effectBuffAndSelfDebuff',
 		image: 'images/card/gran_Stimulant.jpg',
-		effect: '攻撃力アップ{F}を得る。ターン終了時に攻撃力アップ{D}を失う。',
+		effect: `${buffStatus.attackUp.name}{F}を得る。ターン終了時に${buffStatus.attackUp.name}{D}を失う。`,
 		amount: {
 			cost: 0,
 			buff: 2,
@@ -397,7 +397,7 @@ const granCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDoubleDebuff',
 		image: 'images/card/gran_Melee.jpg',
-		effect: '{A}のダメージを与える。恐怖{D1}と防御力ダウン{D2}を与える。',
+		effect: `{A}のダメージを与える。${buffStatus.weak.name}{D1}と${buffStatus.defenseDown.name}{D2}を与える。`,
 		amount: {
 			cost: 2,
 			attack: 13,
@@ -418,7 +418,7 @@ const granCardList = {
 		type: type.attack,
 		func: 'effectAttackAndConditionsDefenseDown',
 		image: 'images/card/gran_EarthKilling.jpg',
-		effect: '{A}のダメージを与える。敵が「防御力ダウン」を受けている場合は{E}エナジーを得てカードを{Dr}枚引く。',
+		effect: `{A}のダメージを与える。敵が「${buffStatus.defenseDown.name}」を受けている場合は{E}エナジーを得てカードを{Dr}枚引く。`,
 		amount: {
 			cost: 1,
 			attack: 5,
@@ -688,7 +688,7 @@ const granCardList = {
 		type: type.skill,
 		func: 'effectAllDebuff',
 		image: 'images/card/gran_KillKnife.jpg',
-		effect: '敵全体に恐怖{D}を与える。廃棄。',
+		effect: `敵全体に${buffStatus.weak.name}{D}を与える。廃棄。`,
 		amount: {
 			cost: 0,
 			debuff: 1,
@@ -706,7 +706,7 @@ const granCardList = {
 		type: type.skill,
 		func: 'effectBuffForAttack',
 		image: 'images/card/gran_Headband.jpg',
-		effect: '敵が攻撃を予定している場合、攻撃力アップ{F}を得る。',
+		effect: `敵が攻撃を予定している場合、${buffStatus.attackUp.name}{F}を得る。`,
 		amount: {
 			cost: 1,
 			buff: 3,
@@ -742,7 +742,7 @@ const granCardList = {
 		type: type.skill,
 		func: 'effectDebuff',
 		image: 'images/card/gran_Devil.jpg',
-		effect: '敵に攻撃力ダウン{D}を与える。廃棄。',
+		effect: `敵に${buffStatus.attackDown.name}{D}を与える。廃棄。`,
 		amount: {
 			cost: 1,
 			debuff: 2,
@@ -831,7 +831,7 @@ const granCardList = {
 		type: type.skill,
 		func: 'effectALLDoubleDebuff',
 		image: 'images/card/gran_Cane.jpg',
-		effect: '敵全体に恐怖{D1}と防御力ダウン{D2}を与える。廃棄。',
+		effect: `敵全体に${buffStatus.weak.name}{D1}と${buffStatus.defenseDown.name}{D2}を与える。廃棄。`,
 		amount: {
 			cost: 2,
 			debuff1: 3,
@@ -940,7 +940,7 @@ const granCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/gran_Vamp.jpg',
-		effect: 'カードのプレイによってHPが失われるたび、攻撃力アップ{F}を得る。',
+		effect: `カードのプレイによってHPが失われるたび、${buffStatus.attackUp.name}{F}を得る。`,
 		amount: {
 			cost: 1,
 			buff: 1,
@@ -957,7 +957,7 @@ const granCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/gran_Fist.jpg',
-		effect: '攻撃力アップ{F}を得る。',
+		effect: `${buffStatus.attackUp.name}{F}を得る。`,
 		amount: {
 			cost: 1,
 			buff: 2,
@@ -1134,7 +1134,7 @@ const granCardList = {
 		type: type.skill,
 		func: 'effectTimesBuff',
 		image: 'images/card/gran_Lion.jpg',
-		effect: '「攻撃力アップ」を2倍にする。廃棄。',
+		effect: `「${buffStatus.attackUp.name}」を2倍にする。廃棄。`,
 		amount: {
 			cost: 1,
 			buffType: 'attackUp',
@@ -1256,7 +1256,7 @@ const granCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/gran_Wear.png',
-		effect: 'ターン開始時に、攻撃力アップ{F}を得る。',
+		effect: `ターン開始時に、${buffStatus.attackUp.name}{F}を得る。`,
 		amount: {
 			cost: 3,
 			buff: 2,
@@ -1290,7 +1290,7 @@ const granCardList = {
 		type: type.power,
 		func: 'effectBuffAndSelfDebuff',
 		image: 'images/card/gran_Lancet.jpg',
-		effect: '防御力ダウン{D}を得る。ターン開始時、{F}エナジーを得る。',
+		effect: `${buffStatus.defenseDown.name}{D}を得る。ターン開始時、{F}エナジーを得る。`,
 		amount: {
 			cost: 0,
 			buff: 1,
@@ -1327,7 +1327,7 @@ const granEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/gran_PowerSwing.jpg',
-		effect: '<span class="upgrade">{A}</span>のダメージを与える。防御力ダウン<span class="upgrade">{D}</span>を与える。',
+		effect: `<span class="upgrade">{A}</span>のダメージを与える。${buffStatus.defenseDown.name}<span class="upgrade">{D}</span>を与える。`,
 		amount: {
 			cost: 2,
 			attack: 10,
@@ -1408,7 +1408,7 @@ const granEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAllAttackAndDebuff',
 		image: 'images/card/gran_Pain.jpg',
-		effect: '敵全体に<span class="upgrade">{A}</span>のダメージと防御力ダウン{D}を与える。',
+		effect: `敵全体に<span class="upgrade">{A}</span>のダメージと${buffStatus.defenseDown.name}{D}を与える。`,
 		amount: {
 			cost: 1,
 			attack: 7,
@@ -1473,7 +1473,7 @@ const granEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackMagnification',
 		image: 'images/card/gran_Dig.jpg',
-		effect: '{A}のダメージを与える。このカードには<span class="upgrade">5</span>倍の攻撃力アップボーナスが適用される。',
+		effect: `{A}のダメージを与える。このカードには<span class="upgrade">5</span>倍の${buffStatus.attackUp.name}ボーナスが適用される。`,
 		amount: {
 			cost: 2,
 			attack: 14,
@@ -1505,7 +1505,7 @@ const granEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/gran_BrainShake.jpg',
-		effect: '<span class="upgrade">{A}</span>のダメージを与える。恐怖<span class="upgrade">{D}</span>を与える。',
+		effect: `<span class="upgrade">{A}</span>のダメージを与える。${buffStatus.weak.name}<span class="upgrade">{D}</span>を与える。`,
 		amount: {
 			cost: 2,
 			attack: 14,
@@ -1555,7 +1555,7 @@ const granEnhancedCardList = {
 		type: type.skill,
 		func: 'effectBuffAndSelfDebuff',
 		image: 'images/card/gran_Stimulant.jpg',
-		effect: '攻撃力アップ<span class="upgrade">{F}</span>を得る。ターン終了時に攻撃力アップ<span class="upgrade">4</span>を失う。',
+		effect: `${buffStatus.attackUp.name}<span class="upgrade">{F}</span>を得る。ターン終了時に${buffStatus.attackUp.name}<span class="upgrade">4</span>を失う。`,
 		amount: {
 			cost: 0,
 			buff: 4,
@@ -1650,7 +1650,7 @@ const granEnhancedCardList = {
 		block: 0,
 		func: 'effectAttackAndDoubleDebuff',
 		image: 'images/card/gran_Melee.jpg',
-		effect: '{A}のダメージを与える。恐怖<span class="upgrade">{D1}</span>と防御力ダウン<span class="upgrade">{D2}</span>を与える。',
+		effect: `{A}のダメージを与える。${buffStatus.weak.name}<span class="upgrade">{D1}</span>と${buffStatus.defenseDown.name}<span class="upgrade">{D2}</span>を与える。`,
 		amount: {
 			cost: 2,
 			attack: 13,
@@ -1669,7 +1669,7 @@ const granEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndConditionsDefenseDown',
 		image: 'images/card/gran_EarthKilling.jpg',
-		effect: '<span class="upgrade">{A}</span>のダメージを与える。敵が「防御力ダウン」を受けている場合は{E}エナジーを得てカードを{Dr}枚引く。',
+		effect: `<span class="upgrade">{A}</span>のダメージを与える。敵が「${buffStatus.defenseDown.name}」を受けている場合は{E}エナジーを得てカードを{Dr}枚引く。`,
 		amount: {
 			cost: 1,
 			attack: 8,
@@ -1910,7 +1910,7 @@ const granEnhancedCardList = {
 		type: type.skill,
 		func: 'effectAllDebuff',
 		image: 'images/card/gran_KillKnife.jpg',
-		effect: '敵全体に恐怖<span class="upgrade">{D}</span>を与える。廃棄。',
+		effect: `敵全体に${buffStatus.weak.name}<span class="upgrade">{D}</span>を与える。廃棄。`,
 		amount: {
 			cost: 0,
 			debuff: 2,
@@ -1926,7 +1926,7 @@ const granEnhancedCardList = {
 		type: type.skill,
 		func: 'effectBuffForAttack',
 		image: 'images/card/gran_Headband.jpg',
-		effect: '敵が攻撃を予定している場合、攻撃力アップ<span class="upgrade">{F}</span>を得る。',
+		effect: `敵が攻撃を予定している場合、${buffStatus.attackUp.name}<span class="upgrade">{F}</span>を得る。`,
 		amount: {
 			cost: 1,
 			buff: 4,
@@ -1958,7 +1958,7 @@ const granEnhancedCardList = {
 		type: type.skill,
 		func: 'effectDebuff',
 		image: 'images/card/gran_Devil.jpg',
-		effect: '敵に攻撃力ダウン<span class="upgrade">{D}</span>を与える。廃棄。',
+		effect: `敵に${buffStatus.attackDown.name}<span class="upgrade">{D}</span>を与える。廃棄。`,
 		amount: {
 			cost: 1,
 			debuff: 3,
@@ -2040,7 +2040,7 @@ const granEnhancedCardList = {
 		type: type.skill,
 		func: 'effectALLDoubleDebuff',
 		image: 'images/card/gran_Cane.jpg',
-		effect: '敵全体に恐怖<span class="upgrade">{D1}</span>と防御力ダウン<span class="upgrade">{D2}</span>を与える。廃棄。',
+		effect: `敵全体に${buffStatus.weak.name}<span class="upgrade">{D1}</span>と${buffStatus.defenseDown.name}<span class="upgrade">{D2}</span>を与える。廃棄。`,
 		amount: {
 			cost: 2,
 			debuff1: 5,
@@ -2143,7 +2143,7 @@ const granEnhancedCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/gran_Vamp.jpg',
-		effect: 'カードのプレイによってHPが失われるたび、攻撃力アップ<span class="upgrade">{F}</span>を得る。',
+		effect: `カードのプレイによってHPが失われるたび、${buffStatus.attackUp.name}<span class="upgrade">{F}</span>を得る。`,
 		amount: {
 			cost: 1,
 			buff: 2,
@@ -2159,7 +2159,7 @@ const granEnhancedCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/gran_Fist.jpg',
-		effect: '攻撃力アップ<span class="upgrade">{F}</span>を得る。',
+		effect: `${buffStatus.attackUp.name}<span class="upgrade">{F}</span>を得る。`,
 		amount: {
 			cost: 1,
 			buff: 3,
@@ -2319,7 +2319,7 @@ const granEnhancedCardList = {
 		type: type.skill,
 		func: 'effectTimesBuff',
 		image: 'images/card/gran_Lion.jpg',
-		effect: '「攻撃力アップ」を2倍にする。',
+		effect: `「${buffStatus.attackUp.name}」を2倍にする。`,
 		amount: {
 			cost: 1,
 			buffType: 'attackUp',
@@ -2432,7 +2432,7 @@ const granEnhancedCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/gran_Wear.png',
-		effect: 'ターン開始時に、攻撃力アップ<span class="upgrade">{F}</span>を得る。',
+		effect: `ターン開始時に、${buffStatus.attackUp.name}<span class="upgrade">{F}</span>を得る。`,
 		amount: {
 			cost: 3,
 			buff: 3,
@@ -2465,7 +2465,7 @@ const granEnhancedCardList = {
 		type: type.power,
 		func: 'effectBuffAndSelfDebuff',
 		image: 'images/card/gran_Lancet.jpg',
-		effect: '防御力ダウン<span class="upgrade">{D}</span>を得る。ターン開始時、{F}エナジーを得る。',
+		effect: `${buffStatus.defenseDown.name}<span class="upgrade">{D}</span>を得る。ターン開始時、{F}エナジーを得る。`,
 		amount: {
 			cost: 0,
 			buff: 1,
@@ -2505,7 +2505,7 @@ const djeetaCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/djeeta_Assassin.jpg',
-		effect: '{A}ダメージを与える。恐怖{D}を与える。',
+		effect: `{A}ダメージを与える。${buffStatus.weak.name}{D}を与える。`,
 		amount: {
 			cost: 0,
 			attack: 3,
@@ -2611,7 +2611,7 @@ const djeetaCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/djeeta_Fast.jpg',
-		effect: '{A}ダメージを与える。恐怖{D}を与える。',
+		effect: `{A}ダメージを与える。${buffStatus.weak.name}{D}を与える。`,
 		amount: {
 			cost: 1,
 			attack: 7,
@@ -2666,7 +2666,7 @@ const djeetaCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/djeeta_True.jpg',
-		effect: '{A}ダメージを与える。毒{D}を与える。',
+		effect: `{A}ダメージを与える。${buffStatus.poison.name}{D}を与える。`,
 		amount: {
 			cost: 1,
 			attack: 6,
@@ -2685,7 +2685,7 @@ const djeetaCardList = {
 		type: type.attack,
 		func: 'effectAttackAndConditionsPoison',
 		image: 'images/card/djeeta_Dead.jpg',
-		effect: '{A}ダメージを与える。敵が毒を受けている場合、さらに7ダメージを与える。',
+		effect: `{A}ダメージを与える。敵が${buffStatus.poison.name}を受けている場合、さらに7ダメージを与える。`,
 		amount: {
 			cost: 1,
 			attack: 7,
@@ -2866,7 +2866,7 @@ const djeetaCardList = {
 		type: type.skill,
 		func: 'effectDebuff',
 		image: 'images/card/djeeta_Cocktail.jpg',
-		effect: '毒{D}を与える。',
+		effect: `${buffStatus.poison.name}{D}を与える。`,
 		amount: {
 			cost: 1,
 			debuff: 5,
@@ -2884,7 +2884,7 @@ const djeetaCardList = {
 		type: type.skill,
 		func: 'effectALLDoubleDebuff',
 		image: 'images/card/djeeta_Sleep.jpg',
-		effect: 'ターン終了まで、敵全体に攻撃力ダウン6を与える。廃棄。',
+		effect: `ターン終了まで、敵全体に${buffStatus.attackDown.name}6を与える。廃棄。`,
 		amount: {
 			cost: 1,
 			debuff1: 6,
@@ -2958,7 +2958,7 @@ const djeetaCardList = {
 		type: type.attack,
 		func: 'effectAttackAndConditionsWeak',
 		image: 'images/card/djeeta_Wheel.jpg',
-		effect: '{A}ダメージを与える。敵が恐怖を受けている場合は{E}エナジーを得てカードを{Dr}枚引く。',
+		effect: `{A}ダメージを与える。敵が${buffStatus.weak.name}を受けている場合は{E}エナジーを得てカードを{Dr}枚引く。`,
 		amount: {
 			cost: 1,
 			attack: 5,
@@ -3175,7 +3175,7 @@ const djeetaCardList = {
 		type: type.skill,
 		func: 'effectTimesRandomDebuff',
 		image: 'images/card/djeeta_BlackishPurple.jpg',
-		effect: 'ランダムな敵に毒{D}を{C}回与える。',
+		effect: `ランダムな敵に${buffStatus.poison.name}{D}を{C}回与える。`,
 		amount: {
 			cost: 2,
 			debuff: 3,
@@ -3194,7 +3194,7 @@ const djeetaCardList = {
 		type: type.skill,
 		func: 'effectALLDoubleDebuff',
 		image: 'images/card/djeeta_Cell.jpg',
-		effect: '敵全体に毒4と恐怖2を与える。廃棄。',
+		effect: `敵全体に${buffStatus.poison.name}{D1}と${buffStatus.weak.name}{D2}を与える。廃棄。`,
 		amount: {
 			cost: 2,
 			debuff1: 4,
@@ -3240,7 +3240,7 @@ const djeetaCardList = {
 			trashFunc: 'effectDraw',
 		}
 	},
-	// 恐怖
+	// ペナルティ
 	Penalty: {
 		No: 332006,
 		key: 'Penalty',
@@ -3250,7 +3250,7 @@ const djeetaCardList = {
 		type: type.skill,
 		func: 'effectDebuff',
 		image: 'images/card/djeeta_Penalty.jpg',
-		effect: '防御ダウン99を与える。廃棄。',
+		effect: `${buffStatus.defenseDown.name}99を与える。廃棄。`,
 		amount: {
 			cost: 1,
 			debuff: 99,
@@ -3322,7 +3322,7 @@ const djeetaCardList = {
 		type: type.skill,
 		func: 'effectTimesDebuff',
 		image: 'images/card/djeeta_Chain.jpg',
-		effect: '敵の毒を2倍にする。廃棄。',
+		effect: `敵の${buffStatus.poison.name}を2倍にする。廃棄。`,
 		amount: {
 			cost: 1,
 			debuffType: 'poison',
@@ -3338,9 +3338,9 @@ const djeetaCardList = {
 		class: cardClass.djeeta,
 		rarity: rarity.uncommon,
 		type: type.skill,
-		func: 'effectDefenseAndBuff',
+		func: 'effectDefenseAndDebuff',
 		image: 'images/card/djeeta_LawWheel.jpg',
-		effect: '恐怖{D}を与える。{B}のブロックを得る。',
+		effect: `${buffStatus.weak.name}{D}を与える。{B}のブロックを得る。`,
 		amount: {
 			cost: 2,
 			block: 11,
@@ -3414,7 +3414,7 @@ const djeetaCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/djeeta_Runner.jpg',
-		effect: '回避率アップ{F}を得る。',
+		effect: `${buffStatus.dexterity.name}{F}を得る。`,
 		amount: {
 			cost: 1,
 			buff: 2,
@@ -3431,7 +3431,7 @@ const djeetaCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/djeeta_Grudge.jpg',
-		effect: 'ターン開始時に、敵全体に毒{F}を与える。',
+		effect: `ターン開始時に、敵全体に${buffStatus.poison.name}{F}を与える。`,
 		amount: {
 			cost: 1,
 			buff: 2,
@@ -3644,7 +3644,7 @@ const djeetaCardList = {
 		type: type.skill,
 		func: 'effectXTimesDoubleDebuff',
 		image: 'images/card/djeeta_Petrification.jpg',
-		effect: '敵は攻撃力ダウンXと恐怖Xを与える。廃棄。',
+		effect: `敵全体に${buffStatus.attackDown.name}Xと${buffStatus.weak.name}Xを与える。廃棄。`,
 		amount: {
 			cost: 'X',
 			variable: 0,
@@ -3699,7 +3699,7 @@ const djeetaCardList = {
 		type: type.skill,
 		func: 'effectDoubleDebuff',
 		image: 'images/card/djeeta_Autophagy.jpg',
-		effect: '毒6を与える。対象の敵が死亡した時、その最大HPに等しいダメージをすべての敵に与える。',
+		effect: `${buffStatus.poison.name}6を与える。対象の敵が死亡した時、その最大HPに等しいダメージをすべての敵に与える。`,
 		amount: {
 			cost: 2,
 			debuff1: 6,
@@ -3771,7 +3771,7 @@ const djeetaCardList = {
 		type: type.power,
 		func: 'effectBuffAndSelfDebuff',
 		image: 'images/card/djeeta_NewWarld.jpg',
-		effect: 'ダメージカット{F}を得る。ターン終了時ごとに回避率ダウン{D}を得る。',
+		effect: `${buffStatus.damageCut.name}{F}を得る。ターン終了時ごとに${buffStatus.dexterityDown.name}{D}を得る。`,
 		amount: {
 			cost: 3,
 			buff: 2,
@@ -3807,7 +3807,7 @@ const djeetaCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/djeeta_Lich.jpg',
-		effect: '「アタック」でダメージを与えるたび、毒1を与える。',
+		effect: `「アタック」でダメージを与えるたび、${buffStatus.poison.name}1を与える。`,
 		amount: {
 			cost: 2,
 			buff: 1,
@@ -3843,7 +3843,7 @@ const djeetaEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/djeeta_Assassin.jpg',
-		effect: '<span class="upgrade">{A}</span>ダメージを与える。恐怖<span class="upgrade">{D}</span>を与える。',
+		effect: `<span class="upgrade">{A}</span>ダメージを与える。${buffStatus.weak.name}<span class="upgrade">{D}</span>を与える。`,
 		amount: {
 			cost: 0,
 			attack: 4,
@@ -3943,7 +3943,7 @@ const djeetaEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/djeeta_Fast.jpg',
-		effect: '<span class="upgrade">{A}</span>ダメージを与える。恐怖<span class="upgrade">{D}</span>を与える。',
+		effect: `<span class="upgrade">{A}</span>ダメージを与える。${buffStatus.weak.name}<span class="upgrade">{D}</span>を与える。`,
 		amount: {
 			cost: 1,
 			attack: 9,
@@ -3995,7 +3995,7 @@ const djeetaEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndDebuff',
 		image: 'images/card/djeeta_True.jpg',
-		effect: '<span class="upgrade">{A}</span>ダメージを与える。毒<span class="upgrade">{D}</span>を与える。',
+		effect: `<span class="upgrade">{A}</span>ダメージを与える。${buffStatus.poison.name}<span class="upgrade">{D}</span>を与える。`,
 		amount: {
 			cost: 1,
 			attack: 8,
@@ -4013,7 +4013,7 @@ const djeetaEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndConditionsPoison',
 		image: 'images/card/djeeta_Dead.jpg',
-		effect: '<span class="upgrade">{A}</span>ダメージを与える。敵が毒を受けている場合、さらに<span class="upgrade">{A}</span>ダメージを与える。',
+		effect: `<span class="upgrade">{A}</span>ダメージを与える。敵が${buffStatus.poison.name}を受けている場合、さらに<span class="upgrade">{A}</span>ダメージを与える。`,
 		amount: {
 			cost: 1,
 			attack: 10,
@@ -4184,7 +4184,7 @@ const djeetaEnhancedCardList = {
 		type: type.skill,
 		func: 'effectDebuff',
 		image: 'images/card/djeeta_Cocktail.jpg',
-		effect: '毒<span class="upgrade">{D}</span>を与える。',
+		effect: `${buffStatus.poison.name}<span class="upgrade">{D}</span>を与える。`,
 		amount: {
 			cost: 1,
 			debuff: 7,
@@ -4201,7 +4201,7 @@ const djeetaEnhancedCardList = {
 		type: type.skill,
 		func: 'effectALLDoubleDebuff',
 		image: 'images/card/djeeta_Sleep.jpg',
-		effect: 'ターン終了まで、敵全体に攻撃力ダウン<span class="upgrade">{D1}</span>を与える。廃棄。',
+		effect: `ターン終了まで、敵全体に${buffStatus.attackDown.name}<span class="upgrade">{D1}</span>を与える。廃棄。`,
 		amount: {
 			cost: 1,
 			debuff1: 8,
@@ -4271,7 +4271,7 @@ const djeetaEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndConditionsWeak',
 		image: 'images/card/djeeta_Wheel.jpg',
-		effect: '<span class="upgrade">{A}</span>ダメージを与える。敵が恐怖を受けている場合は{E}エナジーを得てカードを{Dr}枚引く。',
+		effect: `<span class="upgrade">{A}</span>ダメージを与える。敵が${buffStatus.weak.name}を受けている場合は{E}エナジーを得てカードを{Dr}枚引く。`,
 		amount: {
 			cost: 1,
 			attack: 7,
@@ -4476,7 +4476,7 @@ const djeetaEnhancedCardList = {
 		type: type.skill,
 		func: 'effectTimesRandomDebuff',
 		image: 'images/card/djeeta_BlackishPurple.jpg',
-		effect: 'ランダムな敵に毒{D}を<span class="upgrade">{C}</span>回与える。',
+		effect: `ランダムな敵に${buffStatus.poison.name}{D}を<span class="upgrade">{C}</span>回与える。`,
 		amount: {
 			cost: 2,
 			debuff: 3,
@@ -4494,7 +4494,7 @@ const djeetaEnhancedCardList = {
 		type: type.skill,
 		func: 'effectALLDoubleDebuff',
 		image: 'images/card/djeeta_Cell.jpg',
-		effect: '敵全体に毒<span class="upgrade">{D1}</span>と恐怖{D2}を与える。廃棄。',
+		effect: `敵全体に${buffStatus.poison.name}<span class="upgrade">{D1}</span>と${buffStatus.weak.name}{D2}を与える。廃棄。`,
 		amount: {
 			cost: 2,
 			debuff1: 7,
@@ -4539,7 +4539,7 @@ const djeetaEnhancedCardList = {
 			trashFunc: 'effectDraw',
 		}
 	},
-	// 恐怖
+	// ペナルティ
 	Penalty: {
 		No: 432006,
 		name: '<span class="upgrade">ペナルティ+</span>',
@@ -4548,7 +4548,7 @@ const djeetaEnhancedCardList = {
 		type: type.skill,
 		func: 'effectDebuff',
 		image: 'images/card/djeeta_Penalty.jpg',
-		effect: '防御ダウン99を与える。廃棄。',
+		effect: `${buffStatus.defenseDown.name}99を与える。廃棄。`,
 		amount: {
 			cost: 0,
 			debuff: 99,
@@ -4616,7 +4616,7 @@ const djeetaEnhancedCardList = {
 		type: type.skill,
 		func: 'effectTimesDebuff',
 		image: 'images/card/djeeta_Chain.jpg',
-		effect: '敵の毒を<span class="upgrade">3</span>倍にする。廃棄。',
+		effect: `敵の${buffStatus.poison.name}を<span class="upgrade">3</span>倍にする。廃棄。`,
 		amount: {
 			cost: 1,
 			debuffType: 'poison',
@@ -4631,9 +4631,9 @@ const djeetaEnhancedCardList = {
 		class: cardClass.djeeta,
 		rarity: rarity.uncommon,
 		type: type.skill,
-		func: 'effectDefenseAndBuff',
+		func: 'effectDefenseAndDebuff',
 		image: 'images/card/djeeta_LawWheel.jpg',
-		effect: '恐怖<span class="upgrade">{D}</span>を与える。<span class="upgrade">{B}</span>のブロックを得る。',
+		effect: `${buffStatus.weak.name}<span class="upgrade">{D}</span>を与える。<span class="upgrade">{B}</span>のブロックを得る。`,
 		amount: {
 			cost: 2,
 			block: 14,
@@ -4703,7 +4703,7 @@ const djeetaEnhancedCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/djeeta_Runner.jpg',
-		effect: '回避率アップ<span class="upgrade">{F}</span>を得る。',
+		effect: `${buffStatus.dexterity.name}<span class="upgrade">{F}</span>を得る。`,
 		amount: {
 			cost: 1,
 			buff: 3,
@@ -4719,7 +4719,7 @@ const djeetaEnhancedCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/djeeta_Grudge.jpg',
-		effect: 'ターン開始時に、敵全体に毒<span class="upgrade">{F}</span>を与える。',
+		effect: `ターン開始時に、敵全体に${buffStatus.poison.name}<span class="upgrade">{F}</span>を与える。`,
 		amount: {
 			cost: 1,
 			buff: 3,
@@ -4921,7 +4921,7 @@ const djeetaEnhancedCardList = {
 		type: type.skill,
 		func: 'effectXPlusOneTimesDoubleDebuff',
 		image: 'images/card/djeeta_Petrification.jpg',
-		effect: '敵は攻撃力ダウン<span class="upgrade">X+1</span>と恐怖<span class="upgrade">X+1</span>を与える。廃棄。',
+		effect: `敵全体に${buffStatus.attackDown.name}<span class="upgrade">X+1</span>と${buffStatus.weak.name}<span class="upgrade">X+1</span>を与える。廃棄。`,
 		amount: {
 			cost: 'X',
 			variable: 0,
@@ -4973,7 +4973,7 @@ const djeetaEnhancedCardList = {
 		type: type.skill,
 		func: 'effectDoubleDebuff',
 		image: 'images/card/djeeta_Autophagy.jpg',
-		effect: '毒<span class="upgrade">{D1}</span>を与える。対象の敵が死亡した時、その最大HPに等しいダメージをすべての敵に与える。',
+		effect: `${buffStatus.poison.name}<span class="upgrade">{D1}</span>を与える。対象の敵が死亡した時、その最大HPに等しいダメージをすべての敵に与える。`,
 		amount: {
 			cost: 2,
 			debuff1: 9,
@@ -5041,7 +5041,7 @@ const djeetaEnhancedCardList = {
 		type: type.power,
 		func: 'effectBuffAndSelfDebuff',
 		image: 'images/card/djeeta_NewWarld.jpg',
-		effect: 'ダメージカット<span class="upgrade">{F}</span>を得る。ターン終了時ごとに回避率ダウン{D}を得る。',
+		effect: `${buffStatus.damageCut.name}<span class="upgrade">{F}</span>を得る。ターン終了時ごとに${buffStatus.dexterityDown.name}{D}を得る。`,
 		amount: {
 			cost: 3,
 			buff: 3,
@@ -5076,7 +5076,7 @@ const djeetaEnhancedCardList = {
 		type: type.power,
 		func: 'effectBuff',
 		image: 'images/card/djeeta_Lich.jpg',
-		effect: '「アタック」でダメージを与えるたび、毒1を与える。',
+		effect: `「アタック」でダメージを与えるたび、${buffStatus.poison.name}1を与える。`,
 		amount: {
 			cost: 1,
 			buff: 1,
@@ -5134,7 +5134,7 @@ const commonCardList = {
 		type: type.skill,
 		func: 'effectBuffAndSelfHarm',
 		image: 'images/card/common_Doping.jpg',
-		effect: 'HPを{HP}失う。攻撃力アップ{F}を得る。',
+		effect: `HPを{HP}失う。${buffStatus.attackUp.name}{F}を得る。`,
 		amount: {
 			cost: 1,
 			buff: 2,
@@ -5153,7 +5153,7 @@ const commonCardList = {
 		type: type.skill,
 		func: 'effectBuff',
 		image: 'images/card/common_Ghost.jpg',
-		effect: 'ダメージカット{F}を得る。廃棄。エセリアル。',
+		effect: `${buffStatus.damageCut.name}{F}を得る。廃棄。エセリアル。`,
 		amount: {
 			cost: 1,
 			buff: 1,
@@ -5245,7 +5245,7 @@ const commonCardList = {
 		type: type.skill,
 		func: 'effectDebuff',
 		image: 'images/card/common_Celeste.jpg',
-		effect: '防御力ダウン2を与える。',
+		effect: `${buffStatus.defenseDown.name}2を与える。`,
 		amount: {
 			cost: 0,
 			debuff: 2,
@@ -5280,7 +5280,7 @@ const commonCardList = {
 		type: type.skill,
 		func: 'effectBuff',
 		image: 'images/card/common_Ointment.jpg',
-		effect: '弱体無効{F}を得る。廃棄。',
+		effect: `${buffStatus.mount.name}{F}を得る。廃棄。`,
 		amount: {
 			cost: 0,
 			buff: 1,
@@ -5417,7 +5417,7 @@ const commonCardList = {
 		type: type.skill,
 		func: 'effectDebuff',
 		image: 'images/card/common_Moon.jpg',
-		effect: '恐怖2を与える。',
+		effect: `${buffStatus.weak.name}{D}を与える。`,
 		amount: {
 			cost: 0,
 			debuff: 3,
@@ -5468,7 +5468,7 @@ const commonCardList = {
 		type: type.skill,
 		func: 'effectDoubleDebuff',
 		image: 'images/card/common_Death.jpg',
-		effect: 'ターン終了時まで、敵が攻撃力ダウン{D1}を与える。廃棄。',
+		effect: `ターン終了時まで、敵が${buffStatus.attackDown.name}{D1}を与える。廃棄。`,
 		amount: {
 			cost: 0,
 			debuff1: 9,
@@ -5524,7 +5524,7 @@ const commonCardList = {
 		type: type.attack,
 		func: 'effectAttackAndPayment',
 		image: 'images/card/common_Charm.jpg',
-		effect: '{A}ダメージを与える。この攻撃でミニオン以外の敵を倒すと、20ゴールドを得る。',
+		effect: `{A}ダメージを与える。この攻撃で${buffStatus.minion.name}以外の敵を倒すと、20ゴールドを得る。`,
 		amount: {
 			cost: 2,
 			attack: 20,
@@ -5824,7 +5824,7 @@ const commonEnhancedCardList = {
 		type: type.skill,
 		func: 'effectBuffAndSelfHarm',
 		image: 'images/card/common_Doping.jpg',
-		effect: 'HPを{HP}失う。攻撃力アップ<span class="upgrade">{F}</span>を得る。',
+		effect: `HPを{HP}失う。${buffStatus.attackUp.name}<span class="upgrade">{F}</span>を得る。`,
 		amount: {
 			cost: 1,
 			buff: 3,
@@ -5843,7 +5843,7 @@ const commonEnhancedCardList = {
 		type: type.skill,
 		func: 'effectBuff',
 		image: 'images/card/common_Ghost.jpg',
-		effect: 'ダメージカット{F}を得る。廃棄。',
+		effect: `${buffStatus.damageCut.name}{F}を得る。廃棄。`,
 		amount: {
 			cost: 1,
 			buff: 1,
@@ -5934,7 +5934,7 @@ const commonEnhancedCardList = {
 		type: type.skill,
 		func: 'effectAllDebuff',
 		image: 'images/card/common_Celeste.jpg',
-		effect: '<span class="upgrade">すべての敵に</span>防御力ダウン2を与える。',
+		effect: `<span class="upgrade">すべての敵に</span>${buffStatus.defenseDown.name}2を与える。`,
 		amount: {
 			cost: 0,
 			debuff: 2,
@@ -5969,7 +5969,7 @@ const commonEnhancedCardList = {
 		type: type.skill,
 		func: 'effectBuff',
 		image: 'images/card/common_Ointment.jpg',
-		effect: '弱体無効<span class="upgrade">{F}</span>を得る。廃棄。',
+		effect: `${buffStatus.mount.name}<span class="upgrade">{F}</span>を得る。廃棄。`,
 		amount: {
 			cost: 0,
 			buff: 2,
@@ -6106,7 +6106,7 @@ const commonEnhancedCardList = {
 		type: type.skill,
 		func: 'effectAllDebuff',
 		image: 'images/card/common_Moon.jpg',
-		effect: '<span class="upgrade">すべての敵に</span>恐怖2を与える。',
+		effect: `<span class="upgrade">すべての敵に</span>${buffStatus.weak.name}{D}を与える。`,
 		amount: {
 			cost: 0,
 			debuff: 3,
@@ -6157,7 +6157,7 @@ const commonEnhancedCardList = {
 		type: type.skill,
 		func: 'effectDoubleDebuff',
 		image: 'images/card/common_Death.jpg',
-		effect: 'ターン終了時まで、敵が攻撃力ダウン<span class="upgrade">{D1}</span>を与える。廃棄。',
+		effect: `ターン終了時まで、敵が${buffStatus.attackDown.name}<span class="upgrade">{D1}</span>を与える。廃棄。`,
 		amount: {
 			cost: 0,
 			debuff1: 15,
@@ -6213,7 +6213,7 @@ const commonEnhancedCardList = {
 		type: type.attack,
 		func: 'effectAttackAndPayment',
 		image: 'images/card/common_Charm.jpg',
-		effect: '<span class="upgrade">{A}</span>ダメージを与える。この攻撃でミニオン以外の敵を倒すと、<span class="upgrade">25</span>ゴールドを得る。',
+		effect: `<span class="upgrade">{A}</span>ダメージを与える。この攻撃で${buffStatus.minion.name}以外の敵を倒すと、<span class="upgrade">25</span>ゴールドを得る。`,
 		amount: {
 			cost: 2,
 			attack: 25,
@@ -7153,7 +7153,7 @@ function effectAttackAndDebuff(amount){
 /* effectAttackAndDoubleDebuff：攻撃と2種類の弱体効果を処理する
 /*******************************************************/
 function effectAttackAndDoubleDebuff(amount){
-	// {A}のダメージを与える。恐怖{D1}と防御力ダウン{D2}を与える。
+	// {A}のダメージを与える。攻撃力減少{D1}と防御力ダウン{D2}を与える。
 	console.log('effectAttackAndDebuff');
 	if('attack' in amount){
 		actionAttack(amount);
@@ -7395,7 +7395,7 @@ function effectDebuff(amount){
 /* effectDoubleDebuff：対象に2種類の弱体効果を付与する
 /*******************************************************/
 function effectDoubleDebuff(amount){
-	// 敵全体に毒4と恐怖2を与える。廃棄。
+	// 対象の敵に指定された2種類のデバフを与える。
 	console.log('effectALLDoubleDebuff');
 	if('debuff1' in amount && 'debuffType1' in amount){
 		actionStatusDebuf(buffStatus[amount.debuffType1], amount.debuff1);
@@ -7428,7 +7428,7 @@ function effectTimesDebuff(amount){
 /* effectAllDebuff：敵全体に弱体効果を付与する
 /*******************************************************/
 function effectAllDebuff(amount){
-	// 敵全体に恐怖{D}を与える。
+	// 敵全体に攻撃力減少{D}を与える。
 	console.log('effectAllDebuff');
 	if('debuff' in amount && 'debuffType' in amount){
 		actionStatusAllDebuff(buffStatus[amount.debuffType], amount.debuff);
@@ -7441,7 +7441,7 @@ function effectAllDebuff(amount){
 /* effectALLDoubleDebuff：敵全体に2種類の弱体効果を付与する
 /*******************************************************/
 function effectALLDoubleDebuff(amount){
-	// 敵全体に毒4と恐怖2を与える。廃棄。
+	// 敵全体に毒4と攻撃力減少2を与える。廃棄。
 	console.log('effectALLDoubleDebuff');
 	if('debuff1' in amount && 'debuffType1' in amount){
 		actionStatusAllDebuff(buffStatus[amount.debuffType1], amount.debuff1);
@@ -7457,8 +7457,8 @@ function effectALLDoubleDebuff(amount){
 /* effectDefenseAndDebuff：ブロック獲得と敵の弱体化を処理する
 /*******************************************************/
 function effectDefenseAndDebuff(amount){
-	// 恐怖{D}を与える。{B}のブロックを得る。
-	console.log('effectDefenseAndBuff');
+	// 攻撃力減少{D}を与える。{B}のブロックを得る。
+	console.log('effectDefenseAndDebuff');
 	if('block' in amount){
 		actionBlock(amount.block, cardPlay);
 	}
@@ -8102,7 +8102,7 @@ function effectTimesAttackEveryAttack(amount){
 }
 
 /*******************************************************/
-/* effectAttackAndConditionsWeak：恐怖の有無に応じて攻撃を処理する
+/* effectAttackAndConditionsWeak：攻撃力減少の有無に応じて攻撃を処理する
 /*******************************************************/
 function effectAttackAndConditionsWeak(amount){
 	// {A}のダメージを与える。敵が「防御力ダウン」を受けている場合は{E}エナジーを得てカードを1枚引く。
@@ -8110,7 +8110,7 @@ function effectAttackAndConditionsWeak(amount){
 	if('attack' in amount){
 		actionAttack(amount);
 	}
-	// 敵が恐怖を受けている場合
+	// 敵が攻撃力減少を受けている場合
 	if(
 		currentTarget.currentStatus.status
 			.find((status) => status.id === buffStatus.weak.id)
@@ -8338,7 +8338,7 @@ function effectDebuffAndCostDown(amount){
 /* effectXTimesDoubleDebuff：Xの値に応じて2種類の弱体効果を付与する
 /*******************************************************/
 function effectXTimesDoubleDebuff(amount){
-	// 敵全体に毒4と恐怖2を与える。廃棄。
+	// 敵全体に攻撃力ダウンXと攻撃力減少Xを与える。
 	console.log('effectALLDoubleDebuff');
 	if('variable' in amount){
 		if('debuffType1' in amount){
@@ -8356,7 +8356,7 @@ function effectXTimesDoubleDebuff(amount){
 /* effectXPlusOneTimesDoubleDebuff：Xに1を加えた値で2種類の弱体効果を付与する
 /*******************************************************/
 function effectXPlusOneTimesDoubleDebuff(amount){
-	// 敵は攻撃力ダウンXと恐怖Xを与える。
+	// 敵全体に攻撃力ダウンX+1と攻撃力減少X+1を与える。
 	console.log('effectALLDoubleDebuff');
 	if('variable' in amount){
 		if('debuffType1' in amount){
@@ -8561,7 +8561,7 @@ function effectAttackAndPayment(amount){
 	if('attack' in amount){
 		actionAttack(amount);
 	}
-	if(currentTarget.currentStatus.remainHP <= 0 && 'money' in amount){
+	if(currentTarget.currentStatus.remainHP <= 0 && !isGoblinMinion(currentTarget) && 'money' in amount){
 		getMoney(amount.money);
 	}
 	endAction();
@@ -9137,7 +9137,7 @@ function enemyRandomSelect(number){
 function calcDamage(amount, targetEnemy){
 	let totalAttack = amount.attack;
 	let multiplier = 1;
-	// 恐怖（攻撃力25%減少）
+	// 攻撃力減少（アタックのダメージを25%軽減）
 	const weakness = playerStatus.statuses
 		.find((status) => status.id === buffStatus.weak.id);
 	if(weakness){
@@ -9240,7 +9240,7 @@ function calcDamage(amount, targetEnemy){
 }
 
 /*******************************************************/
-/* calcAttackDamageToTarget：与ダメージ計算関数
+/* calcAttackDamageToTarget：攻撃を処理し、ブロックされなかったダメージを返す
 /*******************************************************/
 function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 	// 全体攻撃や連撃では、討伐処理を待つHPゼロの敵にも追加効果を与えない。
@@ -9320,6 +9320,9 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 	target.currentStatus.status = target.currentStatus.status.filter((status) => {
 		return status.amount !== 0;
 	});
+
+	// HP吸収には補正後のダメージを使い、全て防がれた場合は回復量を0にする。
+	return totalAttack > 0 ? totalAttack : 0;
 }
 
 /*******************************************************/
@@ -9501,7 +9504,7 @@ function actionStatusBuf(buf, amountCount){
 /* actionStatusBufForAnimate：対象のステータスを更新し、演出が必要な場合に表示する
 /*******************************************************/
 function actionStatusBufForAnimate(playerInfo, buf, amountCount, animateFlag = true){
-	// 禁聖などの強化効果では弱体無効を消費しない。種別のない攻撃力ダウン等も弱体として扱う。
+	// 禁聖などの強化効果では弱体無効を消費しない。攻撃力ダウン等は弱体として扱う。
 	const debuffFlag = buf.type !== statusType.buff;
 	const mount = playerStatus.statuses
 		.find((status) => status.id === buffStatus.mount.id);
@@ -9589,17 +9592,14 @@ function actionStatusDebufToTarget(debuf, amountCount, target, animateFlag = tru
 	if(debuf.id === buffStatus.defenseDown.id){
 		const defenseDownAndWeak = ownedArtifact('defenseDownAndWeak');
 		if(defenseDownAndWeak){
-			// 恐怖を1付与する
+			// 攻撃力減少を1付与する
 			actionStatusDebufToTarget(buffStatus.weak, 1, target, animateFlag);
 		}
 	}
-	// すでに同じデバフがかかってないか確認
-	// 同じデバフは累積する
+	// 名称変更後も同じデバフの残りターンを加算できるよう、IDで判定する。
 	let sameDebufFlag = false;
-	// すでに同じデバフがかかってないか確認
-	// 同じバフは累積する
 	for(const status of target.currentStatus.status){
-		if(status.name === debuf.name){
+		if(status.id === debuf.id){
 			status.amount += totalAmount;
 			sameDebufFlag = true;
 		}

@@ -941,6 +941,11 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 			.append(statusesDiv)
 			.append(modalsDiv);
 
+		if(enemy.actionAlgorithm === 'actionGoblinKing'){
+			enemyAreaDiv.addClass('goblin-king');
+			enemyImage.attr('alt', enemy.name);
+		}
+
 		if(omenFlag || Object.keys(enemy.currentStatus.nextAction).length === 0){
 			const action = ownedArtifact('energyNotOmen') ? null : enemy.currentStatus.nextAction;
 			const totalAttack = action ? getOmenDamage(enemy) : '';

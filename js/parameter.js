@@ -25,26 +25,28 @@ const battleArea = {
 /* ステータス情報
 /*****************************************************************************/
 const statusType = {buff: 'バフ', debuff: 'デバフ', dead: '討伐'};
-// バフ
+// IDは「種別（0：バフ、1：デバフ）＋期間（0：永続、1：ターン制、2：1ターン限定）＋区分内の連番」。
+// 永続には回数消費や条件達成で消える効果、1ターン限定には次ターン開始時に解決する効果も含む。
+// 他の状態名を含む説明は、buffStatus の初期化後に参照できるよう get effect() で取得する。
 const buffStatus = {
-	// 永続
+	// バフ：永続（00xx）
 	attackUp: {id: '0001', type: statusType.buff, name: '攻撃力アップ', amount: '', effect: '攻撃ダメージが+{X}。', image: 'images/status/status_1001.png'},
 	dexterity: {id: '0002', type: statusType.buff, name: '回避率アップ', amount: '', effect: 'カードから得られるブロックが+{X}。', image: 'images/status/status_1566.png'},
 	counter: {id: '0003', type: statusType.buff, name: 'カウンター', amount: '', effect: '攻撃を受けるたび、攻撃を行った敵に{X}ダメージを与える。', image: 'images/status/status_1541.png'},
 	bahamut: {id: '0004', type: statusType.buff, name: '創世の翼', amount: '', effect: 'ブロックを得るたび、ランダムな敵に{X}ダメージを与える。', image: 'images/status/status_7467.png'},
-	compensation: {id: '0005', type: statusType.buff, name: '血の代償', amount: '', effect: 'カードのプレイによってHPが失われるたび、攻撃力アップ{X}を得る。', image: 'images/status/status_6568.png'},
+	compensation: {id: '0005', type: statusType.buff, name: '血の代償', amount: '', get effect(){ return `カードのプレイによってHPが失われるたび、${buffStatus.attackUp.name}{X}を得る。`; }, image: 'images/status/status_6568.png'},
 	barrage: {id: '0006', type: statusType.buff, name: '弾幕', amount: '', effect: '状態異常を引くたび、敵全体に{X}ダメージを与える。', image: 'images/status/status_14311.png'},
 	adversity: {id: '0007', type: statusType.buff, name: '逆境', amount: '', effect: '状態異常を引くたび、カードを{X}枚引く。', image: 'images/status/status_1181.png'},
 	painless: {id: '0008', type: statusType.buff, name: '無痛', amount: '', effect: 'カードを廃棄するたび、{X}ブロックを得る。', image: 'images/status/status_6083.png'},
 	eye: {id: '0009', type: statusType.buff, name: '慧眼', amount: '', effect: 'カードを廃棄するたび、カードを{X}枚引く。', image: 'images/status/status_7122.png'},
 	energized: {id: '0010', type: statusType.buff, name: '活性化', amount: '', effect: 'ターン開始時、{X}エナジーを得る。', image: 'images/status/status_1638.png'},
 	hero: {id: '0011', type: statusType.buff, name: '英雄の盾', amount: '', effect: 'ターン開始時にブロック値を失わない。', image: 'images/status/status_7343.png'},
-	end: {id: '0012', type: statusType.buff, name: '果ての力', amount: '', effect: 'ターン開始時に、攻撃力アップ{X}を得る。', image: 'images/status/status_7980_1.png'},
+	end: {id: '0012', type: statusType.buff, name: '果ての力', amount: '', get effect(){ return `ターン開始時に、${buffStatus.attackUp.name}{X}を得る。`; }, image: 'images/status/status_7980_1.png'},
 	hrunting: {id: '0013', type: statusType.buff, name: 'フルンティング', amount: '', effect: 'ターン開始時に、HPを1失いカードを{X}枚引く。', image: 'images/status/status_3170.png'},
-	grudge: {id: '0014', type: statusType.buff, name: '怨念', amount: '', effect: 'ターン開始時に、敵全体に毒{X}を与える。', image: 'images/status/status_1527.png'},
+	grudge: {id: '0014', type: statusType.buff, name: '怨念', amount: '', get effect(){ return `ターン開始時に、敵全体に${buffStatus.poison.name}{X}を与える。`; }, image: 'images/status/status_1527.png'},
 	barrier: {id: '0015', type: statusType.buff, name: 'バリア', amount: '', effect: 'ターン終了時、{X}ブロックを得る。', image: 'images/status/status_1314.png'},
-	regeneration: {id: '0016', type: statusType.buff, name: '再生', amount: '', effect: 'ターン終了時、HPを{X}回復する。', image: 'images/status/status_2.png'},
-	madness: {id: '0017', type: statusType.buff, name: '狂化', amount: '', effect: 'ターン終了時にHPを1失い、すべての敵に{X}ダメージを与える。', image: 'images/status/status_3097.png'},
+	rage: {id: '0016', type: statusType.buff, name: '激怒', amount: '', get effect(){ return `ターン終了時、${buffStatus.attackUp.name}{X}を得る。`; }, image: 'images/status/status_9999_2.png'},
+	madness: {id: '0017', type: statusType.buff, name: '狂化', amount: '', effect: 'ターン終了時にHPを1失い、すべての敵に{X}ダメージを与える。', image: 'images/status/status_3191.png'},
 	sacred: {id: '0018', type: statusType.buff, name: '禁聖', amount: '', effect: '「スキル」がエナジーを消費しない。プレイした「スキル」は廃棄する。', image: 'images/status/status_7758.png'},
 	hitRate: {id: '0019', type: statusType.buff, name: '命中率アップ', amount: '', effect: 'ナイフが{X}の追加ダメージを与える。', image: 'images/status/status_1057.png'},
 	infinite: {id: '0020', type: statusType.buff, name: '無限の飛刃', amount: '', effect: 'ターン開始時に、ナイフを{X}枚手札に加える。', image: 'images/status/status_7769_1.png'},
@@ -52,83 +54,90 @@ const buffStatus = {
 	caitSea: {id: '0022', type: statusType.buff, name: 'ケット・シー', amount: '', effect: 'ターン開始時に、カードを{X}枚引き、{X}枚捨てる。', image: 'images/status/status_3030.png'},
 	Parazonium: {id: '0023', type: statusType.buff, name: 'パラゾニウム', amount: '', effect: 'カードを1枚プレイするたび、敵全体に{X}ダメージを与える。', image: 'images/status/status_6993.png'},
 	lamentation: {id: '0024', type: statusType.buff, name: '調停の翼', amount: '', effect: 'カードを1枚プレイするたび、{X}ブロックを得る。', image: 'images/status/status_1534_6.png'},
-	lich: {id: '0025', type: statusType.buff, name: '不死王の刃', amount: '', effect: '「アタック」でダメージを与えるたび、毒{X}を与える。', image: 'images/status/status_3126.png'},
+	lich: {id: '0025', type: statusType.buff, name: '不死王の刃', amount: '', get effect(){ return `「アタック」でダメージを与えるたび、${buffStatus.poison.name}{X}を与える。`; }, image: 'images/status/status_3126.png'},
 	mount: {id: '0026', type: statusType.buff, name: '弱体無効', amount: '', effect: 'デバフを{X}回無効化。', image: 'images/status/status_1003.png'},
 	extinction: {id: '0027', type: statusType.buff, name: '滅尽', amount: '', effect: '敵にデバフを与えると、{X}ダメージを与える。', image: 'images/status/status_6826_1.png'},
 	cosmic: {id: '0028', type: statusType.buff, name: '均衡の秩序', amount: '', effect: 'このターンにカードを5枚プレイするたび、敵全体に{X}ダメージを与える。', image: 'images/status/status_3295.png'},
 	moon: {id: '0029', type: statusType.buff, name: '月の雫', amount: '', effect: 'ターン開始時、{X}枚のランダムな無色のカードを手札に加える。', image: 'images/status/status_6427.png'},
 	deathcannon: {id: '0030', type: statusType.buff, name: '砲撃', amount: '', effect: 'ターン開始時、山札の上から{X}枚のカードをプレイする。', image: 'images/status/status_6622.png'},
-	firstAttackUp: {id: '0031', type: statusType.buff, name: '気力', amount: '', effect: '次にプレイするアタックが{X}の追加ダメージを与える。', image: 'images/status/status_62.png'},
-	armor: {id: '0032', type: statusType.buff, name: 'ガード', amount: '', effect: 'ターン終了時、{X}ブロックを得る。攻撃によってHPを失うたび、ガードが1減少。', image: 'images/status/status_6549.png'},
+	firstAttackUp: {id: '0031', type: statusType.buff, name: '追撃', amount: '', effect: '次にプレイするアタックが{X}の追加ダメージを与える。', image: 'images/status/status_1383'},
+	armor: {id: '0032', type: statusType.buff, name: 'アーマー', amount: '', get effect(){ return `ターン終了時、{X}ブロックを得る。攻撃によってHPを失うたび、${buffStatus.armor.name}が1減少。`; }, image: 'images/status/status_6549.png'},
 	illusion: {id: '0033', type: statusType.buff, name: '幻影', amount: '', effect: '次のHPの喪失を{X}回防ぐ。', image: 'images/status/status_1313.png'},
-	// ターン制
+	// エネミー専用
+	pollen: {id: '0034', type: statusType.buff, name: '花粉', amount: '', get effect(){ return `死亡時、プレイヤーに${buffStatus.defenseDown.name}{X}を与える。`; }, image: 'images/status/status_7176.png'},
+	strategy: {id: '0035', type: statusType.buff, name: '戦略', amount: '', get effect(){ return `「スキル」を1枚プレイするたび、${buffStatus.attackUp.name}{X}を得る`; }, image: 'images/status/status_6022_1.png'},
+	tears: {id: '0036', type: statusType.buff, name: '涙の護り', amount: '', effect: 'ターン開始時にブロック値を失わない。', image: 'images/status/status_7343.png'},
+	modeShift: {id: '0037', type: statusType.buff, name: '態勢変化', amount: '', effect: 'あと{X}ダメージで行動を変更し、20ブロックを得る。', image: 'images/status/status_6271.png'},
+	sharpArmor: {id: '0038', type: statusType.buff, name: '反撃装甲', amount: '', effect: 'アタックを1枚使うたびに{X}ダメージを返す。ブロック可能。', image: 'images/status/status_7485_1.png'},
+	slimeSplit: {id: '0039', type: statusType.buff, name: '分裂', amount: '', effect: 'HPが{X}以下になると、次の行動で残りHPを引き継いだ2体に分裂する。', image: 'images/status/status_1073.png'},
+	flight: {id: '0040', type: statusType.buff, name: '飛行', amount: '', get effect(){ return `アタックのダメージを半減する。このターン中にあと{X}回アタックでHPを失うと${buffStatus.fainting.name}する。`; }, image: 'images/status/status_6480.png'},
+	training: {id: '0041', type: statusType.buff, name: '反応硬化', amount: '', effect: 'アタックでHPを失うたびに{X}ブロックを得て、獲得量が1増える。毎ターン3に戻る。', image: 'images/status/status_3164.png'},
+	// 実装待ち
+	afterImage: {id: '0042', type: statusType.buff, name: '残像', amount: '', effect: 'カードを1枚プレイするたび、{X}ブロックを得る。', image: 'images/status/status_1566.png'},
+	anger: {id: '0043', type: statusType.buff, name: '怒り', amount: '', get effect(){ return `アタックでHPを失うたび、${buffStatus.attackUp.name}{X}を得る。`; }, image: 'images/status/status_1463.png'},
+	minion: {id: '0044', type: statusType.buff, name: 'ミニオン', amount: '', effect: 'ゴブリンキングが倒されると逃走する。', image: 'images/enemy/omen/Power1.png'},
+	painfulStab: {id: '0045', type: statusType.buff, name: '苦痛の一刺し', amount: '', effect: '攻撃で相手のHPを減らすたび、相手の捨て札に負傷を1枚加える。', image: 'images/status/status_3360.png'},
+
+	// バフ：ターン制（01xx）
 	defenseUp: {id: '0101', type: statusType.buff, name: '防御力アップ', amount: '', effect: 'アタックで受けるダメージが50%減少。{X}ターン有効。', image: 'images/status/status_1019.png'},
-	Ereshkigal: {id: '0102', type: statusType.buff, name: 'エレシュキガル', amount: '', effect: 'ターン開始時、ダブルアタックを得る。{X}ターン有効。', image: 'images/status/status_1413_8.png'},
-	doubleDamage: {id: '0103', type: statusType.buff, name: 'ダブルアタック', amount: '', effect: 'アタックのダメージが2倍になる。1ターン有効', image: 'images/status/status_7608.png'},
+	Ereshkigal: {id: '0102', type: statusType.buff, name: 'エレシュキガル', amount: '', get effect(){ return `ターン開始時、${buffStatus.doubleDamage.name}を得る。{X}ターン有効。`; }, image: 'images/status/status_1413_8.png'},
+	// ポーションの再生は毎ターン回復量が1減る。
+	regen: {id: '0103', type: statusType.buff, name: '再生', effect: 'ターン終了時にHPを{X}回復し、効果量が1減る。', image: 'images/status/status_2.png'},
 	damageCut: {id: '0104', type: statusType.buff, name: 'ダメージカット', amount: '', effect: 'すべてのダメージとHPを失う効果を1に軽減する。{X}ターン有効。', image: 'images/status/status_1019_0_1000.png'},
-	// 1ターン有効
+	// 爆弾は固定3ターン。
+	bomb40: {id: '0105', type: statusType.buff, name: '爆弾', amount: '', effect: '{X}ターン経過後、40ダメージを与える。', image: 'images/status/status_8210.png'},
+	bomb50: {id: '0106', type: statusType.buff, name: '爆弾', amount: '', effect: '{X}ターン経過後、50ダメージを与える。', image: 'images/status/status_8210.png'},
+
+	// バフ：1ターン限定（02xx）
 	reflection: {id: '0201', type: statusType.buff, name: '反射', amount: '', effect: '攻撃を受けるたび、攻撃した敵に{X}ダメージを与える。1ターン有効。', image: 'images/status/status_1062_3.png'},
 	wind: {id: '0202', type: statusType.buff, name: '風の障壁', amount: '', effect: '「アタック」をプレイするたび{X}ブロックを得る。1ターン有効。', image: 'images/status/status_6132_4.png'},
 	attackCombo: {id: '0203', type: statusType.buff, name: '連撃アップ(アタック)', amount: '', effect: '次の{X}枚の「アタック」を2回プレイする。1ターン有効。', image: 'images/status/status_1004.png'},
 	skillCombo: {id: '0204', type: statusType.buff, name: '連撃アップ(スキル)', amount: '', effect: '次の{X}枚の「スキル」を2回プレイする。1ターン有効。', image: 'images/status/status_7980_3.png'},
-	activity: {id: '0205', type: statusType.buff, name: '活性', amount: '', effect: '次のターン開始時、{X}エナジーを得る。1ターン有効', image: 'images/status/status_2.png'},
+	activity: {id: '0205', type: statusType.buff, name: '活性', amount: '', effect: '次のターン開始時、{X}エナジーを得る。1ターン有効', image: 'images/status/status_1638.png'},
 	lightWall: {id: '0206', type: statusType.buff, name: '光の盾', amount: '', effect: 'ターン開始時にブロック値を失わない。1ターン有効', image: 'images/status/status_7343.png'},
 	nextTurnBlock: {id: '0207', type: statusType.buff, name: '次ターンブロック', amount: '', effect: '次ターン開始時、ブロック{X}を得る。1ターン有効', image: 'images/status/status_1075.png'},
 	nextTurnDraw: {id: '0208', type: statusType.buff, name: 'ヘイスト', amount: '', effect: 'ターン開始時、{X}枚のカードを引く。1ターン有効。', image: 'images/status/status_1058.png'},
 	reproduction: {id: '0209', type: statusType.buff, name: '複製', amount: '', effect: '次のターン開始時、選択したカードを{X}枚手札に加える。1ターン有効', image: 'images/status/status_6393.png'},
-	// 固定3ターン
-	bomb40: {id: '0300', type: statusType.buff, name: '爆弾', amount: '', effect: '{X}ターン経過後、40ダメージを与える。', image: 'images/status/status_8210.png'},
-	bomb50: {id: '0301', type: statusType.buff, name: '爆弾', amount: '', effect: '{X}ターン経過後、50ダメージを与える。', image: 'images/status/status_8210.png'},
+	doubleDamage: {id: '0210', type: statusType.buff, name: 'ダブルアタック', amount: '', effect: 'アタックのダメージが2倍になる。1ターン有効', image: 'images/status/status_7608.png'},
+	// ポーションで付与する効果。
+	duplicate: {id: '0211', type: statusType.buff, name: '二重詠唱', effect: 'このターン、次の{X}枚を2回プレイする。', image: 'images/status/status_1004.png'},
+	// ターン終了時に1回だけ回復する再生。
+	regeneration: {id: '0212', type: statusType.buff, name: '再生', amount: '', effect: 'ターン終了時、HPを{X}回復する。', image: 'images/status/status_2.png'},
+	// 実装待ち：説明文に基づき1ターン限定に分類
+	invincible: {id: '0213', type: statusType.buff, name: '無敵', amount: '', effect: 'このターン中に減らせるHPは、残り{X}。', image: 'images/status/status_62.png'},
 
-	// ポーションで付与する効果。カードの単発回復と毎ターン減る回復は別に管理する。
-	regen: {id: '0044', type: statusType.buff, name: '再生', effect: 'ターン終了時にHPを{X}回復し、効果量が1減る。', image: 'images/status/status_2.png'},
-	duplicate: {id: '0045', type: statusType.buff, name: '二重詠唱', effect: 'このターン、次の{X}枚を2回プレイする。', image: 'images/status/status_7608.png'},
-	invalidDexterity: {id: '1206', type: statusType.debuff, name: '回避率UP削除', effect: 'ターン終了時、回避率アップを{X}失う。', image: 'images/status/status_9999.png'},
+	// デバフ：永続（10xx）
+	attackDown: {id: '1001', type: statusType.debuff, name: '攻撃力ダウン', amount: '', effect: '攻撃ダメージが-{X}。', image: 'images/status/status_1010.png'},
+	dexterityDown: {id: '1002', type: statusType.debuff, name: '回避率ダウン', amount: '', effect: 'カードから得られるブロックが-{X}。', image: 'images/status/status_1566_2.png'},
+	autophagy: {id: '1003', type: statusType.debuff, name: '自壊因子', amount: '', effect: 'この敵が死亡した時、その最大HPの{X}倍に等しいダメージを敵全体に与える。', image: 'images/status/status_3096.png'},
+	slowing: {id: '1004', type: statusType.debuff, name: '鈍化', amount: '', get effect(){ return `ターン終了時に${buffStatus.dexterityDown.name}1を得る。`; }, image: 'images/status/status_3270.png'},
+	confusion: {id: '1005', type: statusType.debuff, name: '混乱', amount: '', effect: 'ドロー時にコストを0～3に変更する。Xと使用不可カードは対象外。解除後も変更済みのコストは残る。', image: 'images/status/status_1408.png'},
+	hex: {id: '1006', type: statusType.debuff, name: '呪詛', amount: '', effect: 'アタック以外のカードをプレイするたびに、山札にめまいを1枚混ぜる。', image: 'images/status/status_12.png'},
+	// 未実装
+	heat: {id: '1007', type: statusType.debuff, name: '灼熱', amount: '', effect: 'カードをプレイするたび、あなたは{X}ダメージを受ける。', image: 'images/status/status_83.png'},
+	// 未実装：期間未設定のため永続に仮分類
+	petrification: {id: '1008', type: statusType.debuff, name: '石化', amount: '', effect: '', image: 'images/status/status_1241.png'},
 
-	// 実装待ち
-	afterImage: {id: '0042', type: statusType.buff, name: '残像', amount: '', effect: 'カードを1枚プレイするたび、{X}ブロックを得る。', image: 'images/status/status_1566.png'},
-	invincible: {id: '0043', type: statusType.buff, name: '無敵', amount: '', effect: 'このターン中に減らせるHPは、残り{X}。', image: 'images/status/status_62.png'},
-
-	// エネミー専用
-	flight: {id: '0408', type: statusType.buff, name: '飛行', amount: '', effect: 'アタックのダメージを半減する。このターン中にあと{X}回アタックでHPを失うと気絶する。', image: 'images/status/status_1004.png'},
-	training: {id: '0409', type: statusType.buff, name: '鍛錬', amount: '', effect: 'アタックでHPを失うたびに{X}ブロックを得て、獲得量が1増える。毎ターン3に戻る。', image: 'images/status/block.png'},
-	modeShift: {id: '0405', type: statusType.buff, name: '態勢変化', amount: '', effect: 'あと{X}ダメージで行動を変更し、20ブロックを得る。', image: 'images/status/block.png'},
-	slimeSplit: {id: '0407', type: statusType.buff, name: '分裂', amount: '', effect: 'HPが{X}以下になると、次の行動で残りHPを引き継いだ2体に分裂する。', image: 'images/enemy/omen/Power1.png'},
-	sharpArmor: {id: '0406', type: statusType.buff, name: '反撃装甲', amount: '', effect: 'アタックを1枚使うたびに{X}ダメージを返す。ブロック可能。', image: 'images/status/status_1541.png'},
-	rage: {id: '0401', type: statusType.buff, name: '激怒', amount: '', effect: 'ターン終了時、攻撃力アップ{X}を得る。', image: 'images/status/status_9999_2.png'},
-	pollen: {id: '0402', type: statusType.buff, name: '花粉', amount: '', effect: '死亡時、プレイヤーに防御力ダウン{X}を与える。', image: 'images/status/status_7176.png'},
-	strategy: {id: '0403', type: statusType.buff, name: '戦略', amount: '', effect: '「スキル」を1枚プレイするたび、攻撃力アップ{X}を得る', image: 'images/status/status_6022_1.png'},
-	tears: {id: '0404', type: statusType.buff, name: '涙の護り', amount: '', effect: 'ターン開始時にブロック値を失わない。', image: 'images/status/status_7343.png'},
-
-	// デバフ
-	// 永続
-	attackDown: {id: '1001', name: '攻撃力ダウン', amount: '', effect: '攻撃ダメージが-{X}。', image: 'images/status/status_1010.png'},
-	dexterityDown: {id: '1002', name: '回避率ダウン', amount: '', effect: 'カードから得られるブロックが-{X}。', image: 'images/status/status_1566_2.png'},
-	autophagy: {id: '1003', name: '自壊因子', amount: '', effect: 'この敵が死亡した時、その最大HPの{X}倍に等しいダメージを敵全体に与える。', image: 'images/status/status_3096.png'},
-	slowing: {id: '1004', name: '鈍化', amount: '', effect: 'ターン終了時に回避率ダウン1を得る。', image: 'images/status/status_3270.png'},
-
-	// ターン制
+	// デバフ：ターン制（11xx）
 	defenseDown: {id: '1101', type: statusType.debuff, name: '防御力ダウン', amount: '', effect: 'アタックで受けるダメージが50%増加。{X}ターン有効。', image: 'images/status/status_1020.png'},
 	frail: {id: '1102', type: statusType.debuff, name: '脆弱化', amount: '', effect: 'カードから得られるブロックが25%減少。{X}ターン有効。', image: 'images/status/status_1011.png'},
-	weak: {id: '1103', type: statusType.debuff, name: '恐怖', amount: '', effect: 'アタックで与えるダメージが25%減少。{X}ターン有効。', image: 'images/status/status_1374.png'},
-	poison: {id: '1104', type: statusType.debuff, name: '毒', amount: '', effect: 'ターン開始時、HPを{X}失い、毒が1減少。', image: 'images/status/status_8.png'},
-	frozen: {id: '1105', type: statusType.debuff, name: '凍結', amount: '', effect: '{X}ターンの間「アタック」をプレイできない。', image: 'images/status/status_7297.png'},
+	weak: {id: '1103', type: statusType.debuff, name: '攻撃力減少', amount: '', effect: 'アタックで与えるダメージが25%減少。{X}ターン有効。', image: 'images/status/status_1428.png'},
+	poison: {id: '1104', type: statusType.debuff, name: '毒', amount: '', get effect(){ return `ターン開始時、HPを{X}失い、${buffStatus.poison.name}が1減少。`; }, image: 'images/status/status_8.png'},
+	attackSealed: {id: '1105', type: statusType.debuff, name: 'アタック封印', amount: '', effect: '{X}ターンの間「アタック」をプレイできない。', image: 'images/status/status_111.png'},
 	sleep: {id: '1106', type: statusType.debuff, name: '眠り', amount: '', effect: 'この敵はまだ目覚めていない…', image: 'images/status/status_6327.png'},
 	noBlock: {id: '1107', type: statusType.debuff, name: 'ブロック不可', amount: '', effect: 'カードからブロックを得られない。{X}ターン有効。', image: 'images/status/status_6765.png'},
-	// 1ターン有効
+	// 未実装
+	Fading: {id: '1108', type: statusType.debuff, name: '死の宣告', amount: '', effect: '{X}ターン経過後、死亡する。', image: 'images/status/status_100.png'},
+
+	// デバフ：1ターン限定（12xx）
 	noDraw: {id: '1201', type: statusType.debuff, name: 'ショート', amount: '', effect: 'ターン終了時までカードが引けない。1ターン有効', image: 'images/status/status_1472.png'},
-	invalidAttackUp: {id: '1202', type: statusType.debuff, name: '攻UP削除', amount: '', effect: 'ターン終了時、攻撃力アップを{X}下げる', image: 'images/status/status_9999.png'},
-	invalidAttackDown: {id: '1203', type: statusType.debuff, name: '攻Down削除', amount: '', effect: 'ターン終了時、攻撃力ダウンを{X}下げる', image: 'images/status/status_9999_2.png'},
+	invalidAttackUp: {id: '1202', type: statusType.debuff, name: '攻UP削除', amount: '', get effect(){ return `ターン終了時、${buffStatus.attackUp.name}を{X}下げる`; }, image: 'images/status/status_9999.png'},
+	invalidAttackDown: {id: '1203', type: statusType.debuff, name: '攻Down削除', amount: '', get effect(){ return `ターン終了時、${buffStatus.attackDown.name}を{X}下げる`; }, image: 'images/status/status_9999_2.png'},
 	suffocation: {id: '1204', type: statusType.debuff, name: '窒息', amount: '', effect: 'カードをプレイするたび、HPを{X}失う。1ターン有効', image: 'images/status/status_1103.png'},
 	fainting: {id: '1205', type: statusType.debuff, name: '気絶', amount: '', effect: '行動を制限された状態。1ターン有効', image: 'images/status/status_1412.png'},
-	// 戦闘中に継続する弱体効果
-	hex: {id: '1006', type: statusType.debuff, name: '呪詛', amount: '', effect: 'アタック以外のカードをプレイするたびに、山札にめまいを1枚混ぜる。', image: 'images/status/status_6022_1.png'},
-	confusion: {id: '1005', type: statusType.debuff, name: '混乱', amount: '', effect: 'ドロー時にコストを0～3に変更する。Xと使用不可カードは対象外。解除後も変更済みのコストは残る。', image: 'images/status/status_1408.png'},
-	// 未実装
-	heat: {id: '1017', type: statusType.debuff, name: '灼熱', amount: '', effect: 'カードをプレイするたび、あなたは{X}ダメージを受ける。', image: 'images/status/status_83.png'},
-	petrification: {id: '1018', type: statusType.debuff, name: '石化', amount: '', effect: '', image: 'images/status/status_1241.png'},
-	Fading: {id: '1019', type: statusType.debuff, name: '死の宣告', amount: '', effect: '{X}ターン経過後、死亡する。', image: 'images/status/status_100.png'},
+	invalidDexterity: {id: '1206', type: statusType.debuff, name: '回避率UP削除', get effect(){ return `ターン終了時、${buffStatus.dexterity.name}を{X}失う。`; }, image: 'images/status/status_9999.png'},
 };
+
 // ステータス：志望
 const dead = {id: '9999', type: statusType.dead, name: '討伐', amount: 1, effect: '討伐状態', image: ''};
 

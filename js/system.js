@@ -233,6 +233,32 @@ function shiftOriginalDeck(){
 }
 
 /*******************************************************/
+/* canRemoveDeckCard：福音の黒翼は所有デッキからの削除対象に含めない
+/*******************************************************/
+function canRemoveDeckCard(card){
+	return !!card && card.No !== curseCardList.Wings.No;
+}
+
+/*******************************************************/
+/* removeSelectedDeckCards：選択した全カードが削除可能な場合のみ所有デッキから取り除く
+/*******************************************************/
+function removeSelectedDeckCards(count){
+	if(tmpArea.length !== count){
+		return false;
+	}
+	// 保存済みの選択や重複を確認し、複数枚の一部だけが削除されるのを防ぐ。
+	const indexes = tmpArea.map(card => findIndexOriginalDeck('id', card.id));
+	if(new Set(indexes).size !== count || indexes.some(index => !canRemoveDeckCard(myOriginalDeck[index]))){
+		return false;
+	}
+	// 後ろから削除して未処理のカードの位置を保つ。
+	indexes.sort((a, b) => b - a).forEach(index => spliceOriginalDeck(index));
+	deleteAllTemporaryArea();
+	setLocalStorage(keyContinueTemporary, tmpArea);
+	return true;
+}
+
+/*******************************************************/
 /* spliceOriginalDeck：所有デッキの指定位置からカードを取り出す
 /*******************************************************/
 function spliceOriginalDeck(index){
@@ -492,8 +518,7 @@ function shuffleArray(array){
 /*******************************************************/
 function getLocalStorage(key){
 	const item = localStorage.getItem(key);
-	const parseItem = item ? JSON.parse(item) : null;
-	return parseItem;
+	return item ? JSON.parse(item) : null;
 }
 
 /*******************************************************/

@@ -1036,6 +1036,26 @@ header{
 .enemy-area.select{
 	border: 1px solid white;
 }
+/* キングの横長の武器とマントを含め、召喚前後とも各個体の枠に収める */
+.enemies-area:has(.goblin-king) > .enemy-area{
+	min-width: 0;
+	height: auto;
+}
+.enemies-area:has(.goblin-king) > .enemy-area > img{
+	position: relative;
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.enemy-area.goblin-king{
+	width: 546px;
+}
+/* 4体編成では縮んだ枠に合わせて立ち絵の比率を保ち、隣の敵との重なりを防ぐ */
+.enemies-area:has(> .enemy-area:nth-child(4):last-child) > .enemy-area > img{
+	width: 100%;
+	object-fit: contain;
+	object-position: center bottom;
+}
 .enemy-area>img{
 	height: 100%;
 	position: absolute;

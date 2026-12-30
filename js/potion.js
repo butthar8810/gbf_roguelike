@@ -5,36 +5,36 @@ const potionPrices = {common: [48, 53], uncommon: [71, 79], rare: [95, 105]};
 const potionLabels = {common: 'コモン', uncommon: 'アンコモン', rare: 'レア'};
 const potionList = {
 	blood: {name: 'ハーフエリクシール', rarity: 'common', image: 'images/Potion/Harf.png', effect: '最大HPの{n}%を回復。', amount: 20, owner: 'gran', mode: 'outside'},
-	poison: {name: 'ポイズンカクテル', rarity: 'common', image: 'images/Potion/Poison.png', effect: '敵1体に毒{n}を付与。', amount: 6, owner: 'djeeta', mode: 'target'},
+	poison: {name: 'ポイズンカクテル', rarity: 'common', image: 'images/Potion/Poison.png', effect: `敵1体に${buffStatus.poison.name}{n}を付与。`, amount: 6, owner: 'djeeta', mode: 'target'},
 	block: {name: '硬化薬', rarity: 'common', image: 'images/Potion/Perfume.png', effect: 'ブロックを{n}獲得。', amount: 12},
-	dexterity: {name: 'ランナーズハイ', rarity: 'common', image: 'images/Potion/Runner.png', effect: '回避率アップ{n}を獲得。', amount: 2},
+	dexterity: {name: 'ランナーズハイ', rarity: 'common', image: 'images/Potion/Runner.png', effect: `${buffStatus.dexterity.name}{n}を獲得。`, amount: 2},
 	energy: {name: '缶コーヒー', rarity: 'common', image: 'images/Potion/Coffee.png', effect: 'エナジーを{n}獲得。', amount: 2},
 	explosion: {name: 'ビリビリぶどうサイダー', rarity: 'common', image: 'images/Potion/Soda.png', effect: '敵全体に{n}ダメージ。', amount: 10},
 	fire: {name: 'ファイアカクテル', rarity: 'common', image: 'images/Potion/Flame.png', effect: '敵1体に{n}ダメージ。', amount: 20, mode: 'target'},
-	attackUp: {name: 'ハンサム・ゴリラ', rarity: 'common', image: 'images/Potion/Gorilla.png', effect: '攻撃力アップ{n}を獲得。', amount: 2},
+	attackUp: {name: 'ハンサム・ゴリラ', rarity: 'common', image: 'images/Potion/Gorilla.png', effect: `${buffStatus.attackUp.name}{n}を獲得。`, amount: 2},
 	draw: {name: 'ニーベルングラス', rarity: 'common', image: 'images/Potion/NibelungGlas.png', effect: 'カードを山札から{n}枚引く。', amount: 3},
-	weak: {name: 'エレキカクテル', rarity: 'common', image: 'images/Potion/Electric.png', effect: '敵1体に恐怖を{n}ターン付与。', amount: 3, mode: 'target'},
-	defenseDown: {name: 'フロストカクテル', rarity: 'common', image: 'images/Potion/Frost.png', effect: '敵1体に防御力ダウンを{n}ターン付与。', amount: 3, mode: 'target'},
+	weak: {name: 'エレキカクテル', rarity: 'common', image: 'images/Potion/Electric.png', effect: `敵1体に${buffStatus.weak.name}を{n}ターン付与。`, amount: 3, mode: 'target'},
+	defenseDown: {name: 'フロストカクテル', rarity: 'common', image: 'images/Potion/Frost.png', effect: `敵1体に${buffStatus.defenseDown.name}を{n}ターン付与。`, amount: 3, mode: 'target'},
 	attack: {name: 'アタックポーション', rarity: 'common', image: 'images/Potion/Attack.png', effect: 'アタック3種から選んだカードを{n}枚手札に加える。このターンはコスト0。', amount: 1, mode: 'discover'},
 	skill: {name: 'スキルポーション', rarity: 'common', image: 'images/Potion/Skill.png', effect: 'スキル3種から選んだカードを{n}枚手札に加える。このターンはコスト0。', amount: 1, mode: 'discover'},
 	power: {name: 'パワーポーション', rarity: 'common', image: 'images/Potion/Power.png', effect: 'パワー3種から選んだカードを{n}枚手札に加える。このターンはコスト0。', amount: 1, mode: 'discover'},
 	colorless: {name: '無色のポーション', rarity: 'common', image: 'images/Potion/Colorless.png', effect: '無色カード3種から選んだカードを{n}枚手札に加える。このターンはコスト0。', amount: 1, mode: 'discover'},
-	steroid: {name: 'モラールショット', rarity: 'common', image: 'images/Potion/MoraleShot.png', effect: '攻撃力アップ{n}を獲得。ターン終了時に同量を失う。', amount: 5},
-	speed: {name: 'アポクリファ', rarity: 'common', image: 'images/Potion/Apocrypha.png', effect: '回避率アップ{n}を獲得。ターン終了時に同量を失う。', amount: 5},
+	steroid: {name: 'モラールショット', rarity: 'common', image: 'images/Potion/MoraleShot.png', effect: `${buffStatus.attackUp.name}{n}を獲得。ターン終了時に同量を失う。`, amount: 5},
+	speed: {name: 'アポクリファ', rarity: 'common', image: 'images/Potion/Apocrypha.png', effect: `${buffStatus.dexterity.name}{n}を獲得。ターン終了時に同量を失う。`, amount: 5},
 	forge: {name: 'オーシャンクレイン', rarity: 'common', image: 'images/Potion/OceanKlein.png', effect: '戦闘終了まで、手札のカードを全てアップグレードする。'},
 	elixir: {name: 'バーストソウル', rarity: 'uncommon', image: 'images/Potion/BurstSoul.png', effect: '手札から好きな枚数を選んで廃棄する。', owner: 'gran', mode: 'select'},
 	knife: {name: 'ガーリッシュドルチェ', rarity: 'uncommon', image: 'images/Potion/GirlishDolce.png', effect: '強化されたナイフを{n}枚手札に加える。', amount: 3, owner: 'djeeta'},
-	regen: {name: '清らかな水', rarity: 'uncommon', image: 'images/Potion/Water.png', effect: '再生{n}を獲得。', amount: 5},
-	mount: {name: 'プライマル・レガシー', rarity: 'uncommon', image: 'images/Potion/Legacy.png', effect: '弱体無効{n}を獲得。', amount: 1},
-	counter: {name: 'ドン・パリミニオン', rarity: 'uncommon', image: 'images/Potion/Paripignon.png', effect: 'カウンター{n}を獲得。', amount: 3},
+	regen: {name: '清らかな水', rarity: 'uncommon', image: 'images/Potion/Water.png', effect: `${buffStatus.regen.name}{n}を獲得。`, amount: 5},
+	mount: {name: 'プライマル・レガシー', rarity: 'uncommon', image: 'images/Potion/Legacy.png', effect: `${buffStatus.mount.name}{n}を獲得。`, amount: 1},
+	counter: {name: 'ドン・パリミニオン', rarity: 'uncommon', image: 'images/Potion/Paripignon.png', effect: `${buffStatus.counter.name}{n}を獲得。`, amount: 3},
 	gamble: {name: 'リフレイン', rarity: 'uncommon', image: 'images/Potion/Refrain.png', effect: '選んだ手札を捨て、その枚数だけ引く。', mode: 'select'},
-	armor: {name: 'アドレナル', rarity: 'uncommon', image: 'images/Potion/Adrenal.png', effect: 'ガード{n}を獲得。', amount: 4},
-	duplicate: {name: '識者の秘薬', rarity: 'uncommon', image: 'images/Potion/SecretMedicine.png', effect: '二重詠唱{n}を獲得。', amount: 1},
+	armor: {name: 'アドレナル', rarity: 'uncommon', image: 'images/Potion/Adrenal.png', effect: `${buffStatus.armor.name}{n}を獲得。`, amount: 4},
+	duplicate: {name: '識者の秘薬', rarity: 'uncommon', image: 'images/Potion/SecretMedicine.png', effect: `${buffStatus.duplicate.name}{n}を獲得。`, amount: 1},
 	chaos: {name: 'オーバーパワー', rarity: 'uncommon', image: 'images/Potion/OverPower.png', effect: '山札の上から{n}枚を自動でプレイする。', amount: 3},
 	memory: {name: '水還の儀酒', rarity: 'uncommon', image: 'images/Potion/ReturningWater.png', effect: '捨て札から{n}枚まで手札に戻す。このターンはコスト0。', amount: 1, mode: 'select'},
-	barrier: {name: 'ミルク', rarity: 'rare', image: 'images/Potion/Milk.png', effect: 'バリア{n}を獲得。', amount: 6, owner: 'gran'},
-	ghost: {name: 'ゾンピタン', rarity: 'rare', image: 'images/Potion/Zompitan.png', effect: 'ダメージカット{n}を獲得。', buffType: 'damageCut', amount: 1, owner: 'djeeta'},
-	ritual: {name: '仁義の盃', rarity: 'rare', image: 'images/Potion/Sacred.png', effect: '激怒{n}を獲得。', buffType: 'rage', amount: 1},
+	barrier: {name: 'ミルク', rarity: 'rare', image: 'images/Potion/Milk.png', effect: `${buffStatus.barrier.name}{n}を獲得。`, amount: 6, owner: 'gran'},
+	ghost: {name: 'ゾンピタン', rarity: 'rare', image: 'images/Potion/Zompitan.png', effect: `${buffStatus.damageCut.name}{n}を獲得。`, buffType: 'damageCut', amount: 1, owner: 'djeeta'},
+	ritual: {name: '仁義の盃', rarity: 'rare', image: 'images/Potion/Sacred.png', effect: `${buffStatus.rage.name}{n}を獲得。`, buffType: 'rage', amount: 1},
 	fruit: {name: '厳峰の清水', rarity: 'rare', image: 'images/Potion/Shimizu.png', effect: '最大HPと現在HPを{n}増やす。', amount: 5, mode: 'outside'},
 	oil: {name: '虚ろなる魄', rarity: 'rare', image: 'images/Potion/HollowSoul.png', effect: '{n}枚引き、手札のコストを0～3に再抽選する。', amount: 5},
 	fairy: {name: 'エリクシール', rarity: 'rare', image: 'images/Potion/Elixir.png', effect: 'HPが0になると自動で消費し、最大HPの{n}%で復活。', amount: 30, mode: 'auto'},
@@ -330,7 +330,7 @@ function playChaosPotion(amount){
 	const living = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0);
 	currentTarget = living[Math.floor(Math.random() * living.length)];
 	const condition = globalThis[card.amount.conditions];
-	if((condition && !condition()) || (card.type === type.attack && playerStatus.statuses.some(s => s.id === buffStatus.frozen.id))){
+	if((condition && !condition()) || (card.type === type.attack && playerStatus.statuses.some(s => s.id === buffStatus.attackSealed.id))){
 		pushTrash(card);
 	} else {
 		playEffectCard(card, false);

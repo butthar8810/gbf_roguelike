@@ -84,7 +84,7 @@ function battleRecoveryHP(recovery){
 /*******************************************************/
 function battleDamageHP(damage, playerInfo = playerStatus, animationFlag = false, deferDefeat = false){
 	if(isDefeated && !animationFlag){
-		return;
+		return 0;
 	}
 	const totalDamage = damage;
 	if(!animationFlag){
@@ -98,8 +98,9 @@ function battleDamageHP(damage, playerInfo = playerStatus, animationFlag = false
 	if(illusion){
 		illusion.amount--;
 	} else if(totalDamage > 0){
-		damageHP(totalDamage, playerInfo, deferDefeat);
+		return damageHP(totalDamage, playerInfo, deferDefeat);
 	}
+	return 0;
 }
 
 /*************************************************************************************/
@@ -112,6 +113,7 @@ function startBattle(){
 	setLocalStorage(keyContinueFlag, continueFlag.inGame);
 	// 各キューの初期化
 	initialize();
+	resetCardTypeCounts(playerStatus);
 	// デッキの準備
 	readyDeck();
 	// 初手と天賦も対象にする。再開時は保存済みの手札と混乱をそのまま使う。
@@ -289,20 +291,15 @@ function continueInfo(){
 		playerStatus.remainEnergy = lastPlayerStatus.remainEnergy;
 		playerStatus.maxEnergy = lastPlayerStatus.maxEnergy;
 		playerStatus.block = lastPlayerStatus.block;
-		// 戦闘の途中で保存されたポーション専用の効果は、残りの効果量を既存のバフに合算する。
-		const savedBuffs = {'0046': buffStatus.rage, '0047': buffStatus.damageCut};
-		playerStatus.statuses = lastPlayerStatus.statuses.filter(status => !savedBuffs[status.id]);
-		for(const status of lastPlayerStatus.statuses){
-			const buff = savedBuffs[status.id];
-			if(buff){
-				actionStatusBufForAnimate(playerStatus, buff, status.amount, false);
-			}
-		}
+		playerStatus.statuses = lastPlayerStatus.statuses;
 		playerStatus.Count.HPDownCount = lastPlayerStatus.Count.HPDownCount;
 		playerStatus.Count.trashCountPerTurn = lastPlayerStatus.Count.trashCountPerTurn ?? 0;
 		// 再開後も同じターンの5枚ごとの発動判定を引き継ぐ。
 		playerStatus.Count.playCardPerTurn = lastPlayerStatus.Count.playCardPerTurn ?? 0;
-		playerStatus.Count.playAttackPerTurn = lastPlayerStatus.Count.playAttackPerTurn;
+		// 戦闘を再開しても碧葉の発動条件を同じターン内で判定する。
+		playerStatus.Count.playAttackPerTurn = lastPlayerStatus.Count.playAttackPerTurn ?? 0;
+		playerStatus.Count.playSkillPerTurn = lastPlayerStatus.Count.playSkillPerTurn ?? 0;
+		playerStatus.Count.playPowerPerTurn = lastPlayerStatus.Count.playPowerPerTurn ?? 0;
 	}
 
 }
@@ -970,7 +967,7 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 			case buffStatus.defenseDown.id:
 			case buffStatus.frail.id:
 			case buffStatus.weak.id:
-			case buffStatus.frozen.id:
+			case buffStatus.attackSealed.id:
 				status.amount--;// ターン制の状態変化のターンを進める
 				break;
 			case buffStatus.reflection.id:
@@ -1088,12 +1085,21 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 	// カウントをリセットする
 	playerInfo.Count.trashCountPerTurn = 0;
 	playerInfo.Count.playCardPerTurn = 0;
+	resetCardTypeCounts(playerInfo);
+}
+
+/*******************************************************/
+/* resetCardTypeCounts：初回を含む各ターンのカード種別の使用回数と碧葉の発動権を初期化する
+/*******************************************************/
+function resetCardTypeCounts(playerInfo){
 	playerInfo.Count.playAttackPerTurn = 0;
 	playerInfo.Count.playSkillPerTurn = 0;
 	playerInfo.Count.playPowerPerTurn = 0;
 	const clear = ownedArtifact('clear');
-	if(clear){
+	// 演出用のコピーでは実際のアーティファクトの発動状態を変更しない。
+	if(clear && playerInfo === playerStatus && !clear.amount.flag){
 		clear.amount.flag = true;
+		setLocalStorage(keyContinueArtifact, myArtifacts);
 	}
 }
 
@@ -1780,20 +1786,16 @@ function endAction(){
 	// 同じターン内で「パワー」「アタック」「スキル」を1枚ずつプレイした時、
 	// 自分にかかっているすべてのデバフを取り除く。
 	const clear = ownedArtifact('clear');
-	if(clear && clear.amount.count &&
+	if(clear && clear.amount.flag &&
 		playerStatus.Count.playAttackPerTurn >= 1 &&
 		playerStatus.Count.playSkillPerTurn >= 1 &&
 		playerStatus.Count.playPowerPerTurn >= 1
 	){
+		// 連鎖効果や再読み込みで同じターンに再発動しないよう、使用済みの状態を保存する。
 		clear.amount.flag = false;
-		playerStatus.statuses.forEach((status) => {
-			if(status.type === statusType.debuff){
-				status.amount = 0;
-			}
-		});
-		playerStatus.statuses = playerStatus.statuses.filter((status) => {
-			return status.amount > 0;
-		});
+		// 弱体無効と同じ判定で、攻撃力ダウンや鈍化も解除し、バフだけを残す。
+		playerStatus.statuses = playerStatus.statuses.filter(status => status.type === statusType.buff);
+		setLocalStorage(keyContinueArtifact, myArtifacts);
 	}
 
 	checkEnemyDefeated(currentEnemies, playerStatus);
@@ -1856,11 +1858,11 @@ function clickHandProcess(handCardDiv, hand){
 	const index = findIndexTemporaryArea('id', hand.id);
 	switch(currentPhase){
 		case phase.action:
-			// 「凍結」の効果
-			const frozen = playerStatus.statuses
-				.find((status) => status.id === buffStatus.frozen.id);
-			if(frozen && hand.type === type.attack){
-				alert('デバフによりアタックが使えません');
+			// 「アタック封印」の効果
+			const attackSealed = playerStatus.statuses
+				.find((status) => status.id === buffStatus.attackSealed.id);
+			if(attackSealed && hand.type === type.attack){
+				alert(`${buffStatus.attackSealed.name}によりアタックが使えません`);
 				break;
 			}
 			// 発動条件
@@ -2254,6 +2256,14 @@ async function startEnemiesTurn(){
 			}
 		}
 	}
+	// キングが連撃中の反射・カウンターで倒れた場合は、演出後に戦闘を終了する。
+	if(currentEnemies.some(enemy => enemy.actionAlgorithm === 'actionGoblinKing' && enemy.currentStatus.remainHP <= 0)){
+		await animateEnemyActions(animateCurrentEnemies, animatePlayerStatus);
+		checkEnemyDefeated(currentEnemies, playerStatus);
+		allEnemiesDefeated();
+		return;
+	}
+	resolveGoblinSummons();
 	// ターン開始効果とセーブは分裂後の編成に適用し、演出には行動前のコピーを使う。
 	resolveSlimeSplits();
 	startTurnStatuses(playerStatus, currentEnemies, false);
@@ -2341,6 +2351,16 @@ function decideNextAction(){
 function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 	if(isDefeated){
 		return;
+	}
+	// キング撃破で逃走するお供は討伐報酬や撃破時の効果を発生させない。
+	if(enemies.some(enemy => enemy.actionAlgorithm === 'actionGoblinKing' && enemy.currentStatus.remainHP <= 0)){
+		for(const enemy of enemies){
+			if(isGoblinMinion(enemy) && enemy.currentStatus.remainHP > 0){
+				enemy.currentStatus.status = [dead];
+				enemy.currentStatus.nextAction = {};
+				animateDefeated(enemy);
+			}
+		}
 	}
 	allDefeatedFlag = true;
 	let autophagyFlag = false;

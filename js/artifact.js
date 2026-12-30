@@ -10,7 +10,7 @@ const starterTest = {
 	test: {
 		name: 'TestArtifact',
 		rarity: artifactRarity.starter,
-		effect: '戦闘開始時、攻撃力アップ3。',
+		effect: `戦闘開始時、${buffStatus.attackUp.name}3。`,
 		image: 'images/artifact/Amber.png',
 		firstFunc: 'effectBuff',
 		amount: {
@@ -118,7 +118,7 @@ const normalArtifact = {
 		name: '魔導士の証',
 		rarity: artifactRarity.common,
 		dedicated: artifactdedicated.common,
-		effect: '戦闘開始時、敵全体に恐怖1を与える。',
+		effect: `戦闘開始時、敵全体に${buffStatus.weak.name}1を与える。`,
 		image: 'images/artifact/ProofOfMage.png',
 		firstFunc: 'effectAllDebuff',
 		amount: {
@@ -152,7 +152,7 @@ const normalArtifact = {
 		name: '格闘士の証',
 		rarity: artifactRarity.common,
 		dedicated: artifactdedicated.common,
-		effect: '戦闘開始時、攻撃力アップ1獲得。',
+		effect: `戦闘開始時、${buffStatus.attackUp.name}1獲得。`,
 		image: 'images/artifact/ProofOfCombat.png',
 		firstFunc: 'effectBuff',
 		amount: {
@@ -164,7 +164,7 @@ const normalArtifact = {
 		name: '射手の証',
 		rarity: artifactRarity.common,
 		dedicated: artifactdedicated.common,
-		effect: '戦闘開始時、回避率アップ1を得る。',
+		effect: `戦闘開始時、${buffStatus.dexterity.name}1を得る。`,
 		image: 'images/artifact/ProofOfArcher.png',
 		firstFunc: 'effectBuff',
 		amount: {
@@ -364,14 +364,14 @@ const normalArtifact = {
 		name: '渦琥珀',
 		rarity: artifactRarity.common,
 		dedicated: artifactdedicated.gran,
-		effect: 'HPが50％以下になると、攻撃力アップ3を得る。グラン専用',
+		effect: `HPが50％以下になると、${buffStatus.attackUp.name}3を得る。グラン専用`,
 		image: 'images/artifact/Amber.png',
 	},
 	AdditionalPoison: {
 		name: 'アルナスルの矢じり',
 		rarity: artifactRarity.common,
 		dedicated: artifactdedicated.djeeta,
-		effect: '敵に毒を与えるたび、追加で毒1を与える。ジータ専用',
+		effect: `敵に${buffStatus.poison.name}を与えるたび、追加で${buffStatus.poison.name}1を与える。ジータ専用`,
 		image: 'images/artifact/Arrowhead.png',
 	},
 	/*********************************アンコモン*************************************/
@@ -440,7 +440,7 @@ const normalArtifact = {
 		name: '剣聖の証',
 		rarity: artifactRarity.uncommon,
 		dedicated: artifactdedicated.common,
-		effect: '1ターンに3枚の「アタック」をプレイするたび、攻撃力アップ1を得る。',
+		effect: `1ターンに3枚の「アタック」をプレイするたび、${buffStatus.attackUp.name}1を得る。`,
 		image: 'images/artifact/ProofOfSwordSaint.png',
 		attackFunc: 'effectBuffEveryAttack',
 		amount: {
@@ -452,7 +452,7 @@ const normalArtifact = {
 		name: '撃手の証',
 		rarity: artifactRarity.uncommon,
 		dedicated: artifactdedicated.common,
-		effect: '1ターンに3枚の「アタック」をプレイするたび、回避率アップ1を得る。',
+		effect: `1ターンに3枚の「アタック」をプレイするたび、${buffStatus.dexterity.name}1を得る。`,
 		image: 'images/artifact/ProofOfShooter.png',
 		attackFunc: 'effectBuffEveryAttack',
 		amount: {
@@ -611,7 +611,7 @@ const normalArtifact = {
 		name: '拍動の心臓',
 		rarity: artifactRarity.uncommon,
 		dedicated: artifactdedicated.gran,
-		effect: '防御ダウンを持つ敵へのダメージが50％ではなく、75％増加する。グラン専用',
+		effect: `${buffStatus.defenseDown.name}を持つ敵へのダメージが50％ではなく、75％増加する。グラン専用`,
 		image: 'images/artifact/Heart.png',
 	},
 	HPDownBlock: {
@@ -643,7 +643,7 @@ const normalArtifact = {
 		name: '信仰の神代木',
 		rarity: artifactRarity.uncommon,
 		dedicated: artifactdedicated.djeeta,
-		effect: '恐怖を持つ敵からのダメージが25％ではなく、40％減になる。ジータ専用',
+		effect: `${buffStatus.weak.name}による敵のアタックダメージ減少率が25%から40%になる。ジータ専用`,
 		image: 'images/artifact/SacredTree.png',
 	},
 	/*********************************レア*************************************/
@@ -662,7 +662,7 @@ const normalArtifact = {
 		name: '豪傑の証',
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.common,
-		effect: '恐怖にならない。',
+		effect: `${buffStatus.weak.name}を受けない。`,
 		image: 'images/artifact/ProofOfMightyman.png',
 	},
 	mitigation: {
@@ -716,14 +716,14 @@ const normalArtifact = {
 		name: '古豪の証',
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.common,
-		effect: '脆弱化にならない。',
+		effect: `${buffStatus.frail.name}にならない。`,
 		image: 'images/artifact/ProofOfPowerhouse.png',
 	},
 	everyDamageCut: {
 		name: '復讐者の証',
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.common,
-		effect: '6ターン毎に、ダメージカット1を得る。',
+		effect: `6ターン毎に、${buffStatus.damageCut.name}1を得る。`,
 		image: 'images/artifact/ProofOfAvenger.png',
 		firstFunc: 'effectBuffEvery',
 		turnFunc: 'effectBuffEvery',
@@ -756,7 +756,7 @@ const normalArtifact = {
 		name: 'オメガの器',
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.common,
-		effect: '戦闘開始時、ガード4を得る。',
+		effect: `戦闘開始時、${buffStatus.armor.name}4を得る。`,
 		image: 'images/artifact/Omega.png',
 		firstFunc: 'effectBuff',
 		amount: {
@@ -787,7 +787,7 @@ const normalArtifact = {
 		name: '幻麗の犀牙',
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.common,
-		effect: '休憩場所で攻撃力アップ1を獲得。(最大3回)',
+		effect: `休憩場所で${buffStatus.attackUp.name}1を獲得。(最大3回)`,
 		image: 'images/artifact/FantosmikFenftooth.png',
 		firstFunc: 'effectBuffWithCount',
 		amount: {
@@ -830,7 +830,7 @@ const normalArtifact = {
 		name: '幻麗の紋章',
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.common,
-		effect: '戦闘開始時、デッキの呪い1枚につき、攻撃力アップ1を得る。',
+		effect: `戦闘開始時、デッキの呪い1枚につき、${buffStatus.attackUp.name}1を得る。`,
 		image: 'images/artifact/FantosmikCreste.png',
 		firstFunc: 'effectCursePower'
 	},
@@ -901,7 +901,7 @@ const normalArtifact = {
 		name: '金華覆装',
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.gran,
-		effect: '敵に防御ダウンを与えると恐怖1も与える。グラン専用',
+		effect: `敵に${buffStatus.defenseDown.name}を与えると${buffStatus.weak.name}1も与える。グラン専用`,
 		image: 'images/artifact/JinyaoMianzhao.png',
 	},
 	powerfulRecovery: {
@@ -937,7 +937,7 @@ const normalArtifact = {
 		name: 'ローズクリスタル',
 		rarity: artifactRarity.rare,
 		dedicated: artifactdedicated.djeeta,
-		effect: '倒した敵に蓄積していた毒をランダムな敵に付与する。ジータ専用',
+		effect: `倒した敵に蓄積していた${buffStatus.poison.name}をランダムな敵に付与する。ジータ専用`,
 		image: 'images/artifact/Rose.png',
 	},
 	/*********************************BOSS*************************************/
@@ -969,7 +969,7 @@ const normalArtifact = {
 		name: '裁考の水晶',
 		rarity: artifactRarity.boss,
 		dedicated: artifactdedicated.common,
-		effect: 'ターン開始時に、1エナジーを得る。戦闘開始時、すべての敵は攻撃力アップ1を得る。',
+		effect: `ターン開始時に、1エナジーを得る。戦闘開始時、すべての敵は${buffStatus.attackUp.name}1を得る。`,
 		image: 'images/artifact/Judgment.png',
 		firstFunc: 'effectGetEnergyAndEnemyBuff',
 		turnFunc: 'effectGetEnergy',
@@ -1100,7 +1100,7 @@ const normalArtifact = {
 		name: 'イグナイトラブル',
 		rarity: artifactRarity.boss,
 		dedicated: artifactdedicated.common,
-		effect: 'ターン開始時、2枚カードを追加で引く。戦闘開始時に混乱。',
+		effect: `ターン開始時、2枚カードを追加で引く。戦闘開始時に${buffStatus.confusion.name}。`,
 		image: 'images/artifact/SmolderingRubble.png',
 		// 混乱は初手を引く前に適用するため、開始時のキューでは追加ドローだけ行う。
 		firstFunc: 'effectDraw',
@@ -1234,7 +1234,7 @@ const normalArtifact = {
 		name: '英勇のエンブレム',
 		rarity: artifactRarity.shop,
 		dedicated: artifactdedicated.common,
-		effect: 'エリートとの戦闘開始時、攻撃力アップ2を得る。',
+		effect: `エリートとの戦闘開始時、${buffStatus.attackUp.name}2を得る。`,
 		image: 'images/artifact/EmblemOfHumanity.png',
 		firstFunc: 'effectBuffElite',
 		amount: {
@@ -1297,7 +1297,7 @@ const normalArtifact = {
 		name: 'シュヴァリエの矜持',
 		rarity: artifactRarity.shop,
 		dedicated: artifactdedicated.common,
-		effect: '戦闘開始時、弱体無効1を得る。',
+		effect: `戦闘開始時、${buffStatus.mount.name}1を得る。`,
 		image: 'images/artifact/PrideOfLuminiera.png',
 		firstFunc: 'effectBuff',
 		amount: {
@@ -1340,7 +1340,7 @@ const normalArtifact = {
 		name: '漆黒の大槌',
 		rarity: artifactRarity.shop,
 		dedicated: artifactdedicated.common,
-		effect: '敵のブロックを破るたび、防御ダウン2を与える。',
+		effect: `敵のブロックを破るたび、${buffStatus.defenseDown.name}2を与える。`,
 		image: 'images/artifact/Maul.png',
 		amount: {
 			debuff: 2,
@@ -1359,7 +1359,7 @@ const normalArtifact = {
 		name: '鉄巨人の刃金',
 		rarity: artifactRarity.shop,
 		dedicated: artifactdedicated.gran,
-		effect: 'ターン開始時、自分は攻撃力アップ2を得て、すべての敵は攻撃力アップ1を得る。グラン専用',
+		effect: `ターン開始時、自分は${buffStatus.attackUp.name}2を得て、すべての敵は${buffStatus.attackUp.name}1を得る。グラン専用`,
 		image: 'images/artifact/SteelOfTheIronGiant.png',
 		firstFunc: 'effectBuffAndEnemyBuff',
 		turnFunc: 'effectBuffAndEnemyBuff',
@@ -1374,7 +1374,7 @@ const normalArtifact = {
 		name: '粘っこい茸',
 		rarity: artifactRarity.shop,
 		dedicated: artifactdedicated.djeeta,
-		effect: '戦闘開始時、すべての敵に毒4を与える。ジータ専用',
+		effect: `戦闘開始時、すべての敵に${buffStatus.poison.name}4を与える。ジータ専用`,
 		image: 'images/artifact/SlimyShroom.png',
 		firstFunc: 'effectAllDebuff',
 		amount: {
@@ -2313,10 +2313,17 @@ function effectRandomUpgrade(amount){
 /*******************************************************/
 function effectSelectRemove(amount){
 	console.log('effectSelectRemove');
+	// 削除可能なカードが指定枚数未満でも選択画面で進行不能にならないようにする。
+	const candidates = myOriginalDeck.filter(canRemoveDeckCard);
+	const count = Math.min(amount.count, candidates.length);
+	if(count === 0){
+		removeLocalStorage(keyContinueArtifactPhase);
+		return false;
+	}
 	setLocalStorage(keyContinueArtifactPhase, artifactPhase.twoRemove);
 	$('.show-original-deck-area').addClass('active');
 	$('.show-original-deck-modal-body').html('');
-	myOriginalDeck.forEach((deckCard) => {
+	candidates.forEach((deckCard) => {
 		const removeCardDiv = createCardDom(deckCard);
 		removeCardDiv
 			.attr('id', `show-original-deck-card${deckCard.id}`)
@@ -2324,7 +2331,7 @@ function effectSelectRemove(amount){
 			.click(() => {
 				const index = findIndexTemporaryArea('id', deckCard.id);
 				if(index === -1){
-					if(tmpArea.length < amount.count){
+					if(tmpArea.length < count){
 						pushTemporaryArea(deckCard);
 						removeCardDiv.addClass('select');
 					} else {
@@ -2343,22 +2350,9 @@ function effectSelectRemove(amount){
 	$('.show-original-deck-btn').off();
 	$('.show-original-deck-btn')
 		.click(() => {
-			if(tmpArea.length < amount.count){
+			if(!removeSelectedDeckCards(count)){
 				return false;
 			}
-			const discardCards = deleteAllTemporaryArea();
-			discardCards.forEach((discardCard) => {
-				setLocalStorage(keyContinueTemporary, tmpArea);
-				const index = findIndexOriginalDeck('id', discardCard.id);
-				if(index === -1){
-					return false;
-				}
-				const card = spliceOriginalDeck(index);
-				if(card === undefined){
-					return false;
-				}
-
-			});
 			$('.show-original-deck-area').removeClass('active');
 			$('.show-original-deck-modal-body').html('');
 			setupOriginalDeckBtnDom();

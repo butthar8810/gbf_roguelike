@@ -80,7 +80,7 @@ function selectRestAction(){
 	}
 	const restAttackUp = ownedArtifact('restAttackUp');
 	if(restAttackUp && restAttackUp.amount.Count < restAttackUp.amount.max){
-		const thirdBtn = appendTalkingBtn(`鍛錬する(攻撃力アップ:${restAttackUp.amount.Count}/${restAttackUp.amount.max})`);
+		const thirdBtn = appendTalkingBtn(`鍛錬する(${buffStatus.attackUp.name}:${restAttackUp.amount.Count}/${restAttackUp.amount.max})`);
 		thirdBtn.click((e) => {
 			deleteTalkingBtn();
 			restAttackUp.amount.Count++;
@@ -97,13 +97,13 @@ function selectRestAction(){
 		selectFlag = false;
 	}
 	const restRemove = ownedArtifact('restRemove');
-	if(restRemove){
+	if(restRemove && myOriginalDeck.some(canRemoveDeckCard)){
 		const fourthBtn = appendTalkingBtn('武器を解体する');
 		fourthBtn.click((e) => {
 			$('.black-back-area').addClass('active');
 			$('.delete-area').addClass('active');
 			$('.delete-modal-body').html('');
-			myOriginalDeck.forEach((card) => {
+			myOriginalDeck.filter(canRemoveDeckCard).forEach((card) => {
 				const deleteCardDiv = createCardDom(card);
 				deleteCardDiv
 					.attr('id', `shop-card${card.id}`)
@@ -130,6 +130,8 @@ function selectRestAction(){
 			$('.delete-cancel-btn').off();
 			$('.delete-cancel-btn')
 				.click(() => {
+					deleteAllTemporaryArea();
+					setLocalStorage(keyContinueTemporary, tmpArea);
 					$('.black-back-area').removeClass('active');
 					$('.delete-area').removeClass('active');
 					$('.delete-modal-body').html('');
@@ -137,8 +139,10 @@ function selectRestAction(){
 			$('.delete-btn').off();
 			$('.delete-btn')
 				.click(() => {
+					if(!deleteCardInRest()){
+						return;
+					}
 					deleteTalkingBtn();
-					deleteCardInRest();
 					const btn = appendTalkingBtn('塔へ上る');
 					btn.click((e) => {
 						setLocalStorage(keyContinuePlayerStatus, playerStatus);
@@ -192,22 +196,10 @@ function exchangeEnhancedCard(card, enhancedCard){
 /*******************************************************/
 /* deleteCardInRest：削除イベント（決定後）
 /*******************************************************/
-function deleteCardInRest(card, enhancedCard){
-	if(tmpArea.length === 0){
+function deleteCardInRest(){
+	if(!removeSelectedDeckCards(1)){
 		return false;
 	}
-	const deleteCards = deleteAllTemporaryArea();
-	setLocalStorage(keyContinueTemporary, tmpArea);
-	deleteCards.forEach((deleteCard) => {
-		const index = findIndexOriginalDeck('id', deleteCard.id);
-		if(index === -1){
-			return false;
-		}
-		const card = spliceOriginalDeck(index);
-		if(card === undefined){
-			return false;
-		}
-	});
 	setupOriginalDeckBtnDom();
 
 	$('.black-back-area').removeClass('active');
@@ -413,7 +405,7 @@ function shopCardList(){
 				}
 				$('.delete-area').addClass('active');
 				$('.delete-modal-body').html('');
-				myOriginalDeck.forEach((card) => {
+				myOriginalDeck.filter(canRemoveDeckCard).forEach((card) => {
 					const deleteCardDiv = createCardDom(card);
 					deleteCardDiv
 						.attr('id', `shop-card${card.id}`)
@@ -562,7 +554,7 @@ function buyArtifact(selectInfo, selectArtifactWrapperDiv){
 /*******************************************************/
 function buyDeleteService(deleteInfo, selectedCard){
 	const index = myOriginalDeck.indexOf(selectedCard);
-	if(!deleteInfo.stock || index === -1 || deleteInfo.price > playerStatus.money){
+	if(!deleteInfo.stock || !canRemoveDeckCard(myOriginalDeck[index]) || deleteInfo.price > playerStatus.money){
 		return false;
 	}
 	spliceOriginalDeck(index);
