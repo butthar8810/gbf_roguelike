@@ -2183,9 +2183,11 @@ function trashAndDrawCard(){
 function effectAddRandomCard(amount){
 	console.log('effectAddRandomCard');
 	const selectChara = getLocalStorage(keySelectChara);
-	if('count' in amount){
+	// 慧眼などのドロー後に空いている枠だけを使い、満杯なら追加演出も行わない。
+	if('count' in amount && myHand.length < maxHandCardNum){
 		const displayCard = [];
-		for(let i = 0; i < amount.count; i++){
+		const count = Math.min(amount.count, maxHandCardNum - myHand.length);
+		for(let i = 0; i < count; i++){
 			let selectCardList = [];
 			if(selectChara){
 				if(selectChara === selectCharacter.gran.name){

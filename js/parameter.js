@@ -74,15 +74,18 @@ const buffStatus = {
 	flight: {id: '0040', type: statusType.buff, name: '飛行', amount: '', get effect(){ return `アタックのダメージを半減する。このターン中にあと{X}回アタックでHPを失うと${buffStatus.fainting.name}する。`; }, image: 'images/status/status_6480.png'},
 	training: {id: '0041', type: statusType.buff, name: '反応硬化', amount: '', effect: 'アタックでHPを失うたびに{X}ブロックを得て、獲得量が1増える。毎ターン3に戻る。', image: 'images/status/status_3164.png'},
 	// 実装待ち
-	afterImage: {id: '0042', type: statusType.buff, name: '残像', amount: '', effect: 'カードを1枚プレイするたび、{X}ブロックを得る。', image: 'images/status/status_1566.png'},
 	anger: {id: '0043', type: statusType.buff, name: '怒り', amount: '', get effect(){ return `アタックでHPを失うたび、${buffStatus.attackUp.name}{X}を得る。`; }, image: 'images/status/status_1463.png'},
-	minion: {id: '0044', type: statusType.buff, name: 'ミニオン', amount: '', effect: '召喚した敵が倒されると逃走する。', image: 'images/enemy/omen/Power1.png'},
+	minion: {id: '0044', type: statusType.buff, name: 'ミニオン', amount: '', effect: '召喚した敵が倒されると逃走する。', image: 'images/status/status_31.png'},
 	painfulStab: {id: '0045', type: statusType.buff, name: '苦痛の一撃', amount: '', effect: '攻撃で相手のHPを減らすたび、相手の捨て札に負傷を1枚加える。', image: 'images/status/status_3360.png'},
-	stasis: {id: '0046', type: statusType.buff, name: '停滞', amount: '', effect: '撃破時に奪ったカードを返す。', image: 'images/enemy/omen/Weakness2.png'},
-	lifeLink: {id: '0047', type: statusType.buff, name: 'ライフリンク', amount: '', effect: '仲間が生存している場合、倒されても2ターン後に最大HPの半分で復活する。', image: 'images/status/status_2.png'},
-	explosive: {id: '0048', type: statusType.buff, name: '爆発', amount: '', effect: 'あと{X}ターンで自爆し、30ダメージを与える。', image: 'images/status/status_3096.png'},
-	shifting: {id: '0049', type: statusType.buff, name: '変化', amount: '', get effect(){ return `HPを失うたび、このターン中だけ失った値と同じ量の${buffStatus.attackDown.name}を得る。`; }, image: 'images/status/status_1010.png'},
-	reactive: {id: '0050', type: statusType.buff, name: '反応性', amount: '', effect: 'アタックでHPを失うたび、次の行動を変更する。', image: 'images/status/status_3164.png'},
+	stasis: {id: '0046', type: statusType.buff, name: '吸収', amount: '', effect: '撃破時に奪ったカードを返す。', image: 'images/status/status_1188_1.png'},
+	lifeLink: {id: '0047', type: statusType.buff, name: 'ライフリンク', amount: '', effect: '仲間が生存している場合、倒されても2ターン後に最大HPの半分で復活する。', image: 'images/status/status_1273.png'},
+	explosive: {id: '0048', type: statusType.buff, name: '爆発', amount: '', effect: 'あと{X}ターンで自爆し、30ダメージを与える。', image: 'images/status/status_7392.png'},
+	shifting: {id: '0049', type: statusType.buff, name: '変化', amount: '', get effect(){ return `HPを失うたび、このターン中だけ失った値と同じ量の${buffStatus.attackDown.name}を得る。`; }, image: 'images/status/status_9999.png'},
+	reactive: {id: '0050', type: statusType.buff, name: '反応性', amount: '', effect: 'アタックでHPを失うたび、次の行動を変更する。', image: 'images/status/status_5027.png'},
+	sleepingBoss: {id: '0051', type: statusType.buff, name: '眠り', amount: '', effect: 'HPが0になると一度だけ全回復して復活する。', image: 'images/status/status_1263.png'},
+	curiosity: {id: '0052', type: statusType.buff, name: '好奇心', amount: '', get effect(){ return `パワーをプレイするたび、${buffStatus.attackUp.name}{X}を得る。`; }, image: 'images/status/status_9999_2.png'},
+	bossRegen: {id: '0053', type: statusType.buff, name: '再生', amount: '', effect: '毎ターン終了時にHPを{X}回復する。', image: 'images/status/status_2.png'},
+	timeWarp: {id: '0054', type: statusType.buff, name: 'タイムワープ', amount: '', get effect(){ return `累計12枚プレイするたび、${buffStatus.attackUp.name}2を得てプレイヤーのターンを終了する。`; }, image: 'images/status/status_5017.png'},
 
 	// バフ：ターン制（01xx）
 	defenseUp: {id: '0101', type: statusType.buff, name: '防御力アップ', amount: '', effect: 'アタックで受けるダメージが50%減少。{X}ターン有効。', image: 'images/status/status_1019.png'},
@@ -135,6 +138,7 @@ const buffStatus = {
 	sleep: {id: '1106', type: statusType.debuff, name: '眠り', amount: '', effect: 'この敵はまだ目覚めていない…', image: 'images/status/status_6327.png'},
 	noBlock: {id: '1107', type: statusType.debuff, name: 'ブロック不可', amount: '', effect: 'カードからブロックを得られない。{X}ターン有効。', image: 'images/status/status_6765.png'},
 	Fading: {id: '1108', type: statusType.debuff, name: '死の宣告', amount: '', effect: '{X}ターン経過後、死亡する。', image: 'images/status/status_100.png'},
+	drawReduction: {id: '1109', type: statusType.debuff, name: 'ドロー減少', amount: '', effect: 'ターン開始時に引くカードが1枚減る。{X}ターン有効。', image: 'images/status/status_3170.png'},
 
 	// デバフ：1ターン限定（12xx）
 	noDraw: {id: '1201', type: statusType.debuff, name: 'ショート', amount: '', effect: 'ターン終了時までカードが引けない。1ターン有効', image: 'images/status/status_1472.png'},

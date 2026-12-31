@@ -536,7 +536,7 @@ const bossEnemyList = {
 
 	// 第2階層・ボス
 	Mahus: createEnemy({
-		name: 'マフス',
+		name: 'マギ',
 		size: 'boss',
 		minHP: 300,
 		maxHP: 300,
@@ -563,11 +563,54 @@ const bossEnemyList = {
 		actionAlgorithm: 'actionQueenBeeBoss',
 		actionCount: {step: 0, last: ''},
 	}),
+
+	// 第3階層のボス
+	AwakenedOne: createEnemy({
+		name: '目覚めし者',
+		size: 'boss',
+		minHP: 300,
+		maxHP: 300,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionAwakenedOne',
+		initialStatus: [buffStatus.sleepingBoss, {...buffStatus.curiosity, amount: 1}, {...buffStatus.bossRegen, amount: 10}],
+		actionCount: {step: 0, last: '', awakened: false},
+	}),
+	Deca: createEnemy({
+		name: 'デカ',
+		size: 'boss',
+		minHP: 250,
+		maxHP: 250,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionDeca',
+		initialStatus: [{...buffStatus.mount, amount: 2}],
+		actionCount: {step: 0},
+	}),
+	Donu: createEnemy({
+		name: 'ドヌー',
+		size: 'boss',
+		minHP: 250,
+		maxHP: 250,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionDonu',
+		initialStatus: [{...buffStatus.mount, amount: 2}],
+		actionCount: {step: 0},
+	}),
+	TimeEater: createEnemy({
+		name: 'タイムイーター',
+		size: 'boss',
+		minHP: 456,
+		maxHP: 456,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionTimeEater',
+		initialStatus: [buffStatus.timeWarp],
+		actionCount: {step: 0, last: '', healed: false},
+	}),
 };
 
-// 第2階層だけ専用のボス候補を使い、他の階層は従来の候補を維持する。
+// デカとドヌーはデカを代表キーとして1組で抽選する。
 const defaultBossKeys = ['GoldSlime', 'Dogu', 'Diablo'];
 const secondBossKeys = ['Mahus', 'Hekatonkheir', 'QueenBee'];
+const thirdBossKeys = ['AwakenedOne', 'Deca', 'TimeEater'];
 
 const testEnemies = [
 	{weight: 100, enemiesFunc(){
@@ -791,6 +834,7 @@ const enemyActionType = {
 	buff: 'バフ',
 	debuff: 'デバフ',
 	blockAndAttack: 'ブロックとアタック',
+	blockAndDebuff: 'ブロックとデバフ',
 	blockAndBuff: 'ブロックとバフ',
 	buffAndAttack: 'バフとアタック',
 	debuffAndAttack: 'デバフとアタック',
@@ -1459,6 +1503,63 @@ const enemyMoves = {
 		debuffType: 'weak', secondDebuffType: 'defenseDown', thirdDebuff: 'frail', debuff: 3,
 	},
 
+	// 目覚めし者
+	awakenedStrike: {
+		name: '攻撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 20,
+	},
+	soulStrike: {
+		name: 'ソウルストライク', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6, count: 4,
+	},
+	darkEcho: {
+		name: 'ダークエコー', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 40,
+	},
+	sludge: {
+		name: '汚泥', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 18, deckCard: 'Void',
+	},
+	awakenedTriple: {
+		name: '連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 10, count: 3,
+	},
+
+	// デカとドヌー
+	decaBeam: {
+		name: '光線', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 10, count: 2, abnormal: 2, abnormalType: 'Dizziness',
+	},
+	decaGuard: {
+		name: '全体防御', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
+		partyBlock: 16,
+	},
+	powerCircle: {
+		name: 'パワーサークル', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		partyPower: 3,
+	},
+	donuBeam: {
+		name: '光線', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 10, count: 2,
+	},
+
+	// タイムイーター
+	timeTriple: {
+		name: '連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7, count: 3,
+	},
+	timeCrush: {
+		name: '強打', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 26, debuffType: 'drawReduction', debuff: 2,
+	},
+	timeGuard: {
+		name: '防御と弱体', func: 'executeEnemyMove', type: enemyActionType.blockAndDebuff, icon: 'Defense2',
+		block: 20, debuffType: 'defenseDown', secondDebuffType: 'weak', debuff: 1,
+	},
+	timeHaste: {
+		name: 'ヘイスト', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+	},
+
 	// 気絶（ホーンバード・シルフィードベル・マフス）
 	stun: {
 		name: '気絶', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power1',
@@ -1638,6 +1739,11 @@ function executeEnemyMove(enemy, player, animate, enemies){
 		state.stances++;
 		enemyActionStatusBuf(enemy, animate, buffStatus.barrier, move.barrier);
 	}
+	if(move.key === 'timeHaste'){
+		state.healed = true;
+		status.remainHP = Math.floor(status.maxHP / 2);
+		status.status = status.status.filter(item => item.type !== statusType.debuff);
+	}
 	if(move.key === 'champRage'){
 		// 攻撃力アップやバリアを残し、弱体効果だけを解除する。
 		status.status = status.status.filter(item => item.type !== statusType.debuff);
@@ -1693,10 +1799,14 @@ function executeEnemyMove(enemy, player, animate, enemies){
 	} else if(move.block){
 		enemyActionBlock(getGuardTarget(enemies) ?? enemy, animate, move.block);
 	}
-	if(move.heal || move.partyPower){
+	if(move.heal || move.partyPower || move.partyBlock){
 		for(const ally of enemies){
 			const target = ally.currentStatus;
 			if(target.remainHP <= 0 || target.status.some(item => item.id === dead.id)){
+				continue;
+			}
+			if(move.partyBlock){
+				enemyActionBlock(ally, animate, move.partyBlock);
 				continue;
 			}
 			if(move.heal){
@@ -2653,13 +2763,23 @@ function actionBlackMist(status){
 }
 
 /*******************************************************/
-/* resolveBlackMistRevival：戦闘が続いている場合だけ、待機した個体を2回目の敵ターン終了時に復活させる
+/* resolveEnemyRevivals：黒霧は2ターン後、目覚めし者は次の敵ターン終了時に復活する
 /*******************************************************/
-function resolveBlackMistRevival(){
+function resolveEnemyRevivals(){
 	for(const enemy of currentEnemies){
 		const status = enemy.currentStatus;
 		const state = status.actionCount;
 		if(!state.revive || --state.revive > 0){
+			continue;
+		}
+		if(enemy.actionAlgorithm === 'actionAwakenedOne'){
+			status.remainHP = status.maxHP;
+			status.actionCount = {awakened: true, step: 0, last: ''};
+			status.status = [{...buffStatus.bossRegen, amount: 10}];
+			if(state.power){
+				enemyActionStatusBuf(enemy, false, buffStatus.attackUp, state.power);
+			}
+			targetingEnemy();
 			continue;
 		}
 		status.remainHP = Math.floor(status.maxHP / 2);
@@ -3028,6 +3148,93 @@ function applySlowDamage(damage, enemy){
 	return slow?.amount ? Math.floor(damage * (10 + slow.amount) / 10) : damage;
 }
 
+// 第3階層・ボス
+
+/*******************************************************/
+/* actionAwakenedOne：形態ごとの初手と連続使用制限から攻撃を決める
+/*******************************************************/
+function actionAwakenedOne(status){
+	const state = status.actionCount;
+	if(state.awakened){
+		return state.step === 0 ? createEnemyMove('darkEcho') : selectEnemyMove({sludge: 1, awakenedTriple: 1});
+	}
+	if(!state.step || state.last === 'soulStrike'){
+		return createEnemyMove('awakenedStrike');
+	}
+	return selectEnemyMove({awakenedStrike: state.repeats >= 2 ? 0 : 75, soulStrike: 25});
+}
+
+/*******************************************************/
+/* actionDeca：初手の連撃と全体防御を交互に使用する
+/*******************************************************/
+function actionDeca(status){
+	return createEnemyMove(status.actionCount.step % 2 === 0 ? 'decaBeam' : 'decaGuard');
+}
+
+/*******************************************************/
+/* actionDonu：初手の全体強化と連撃を交互に使用する
+/*******************************************************/
+function actionDonu(status){
+	return createEnemyMove(status.actionCount.step % 2 === 0 ? 'powerCircle' : 'donuBeam');
+}
+
+/*******************************************************/
+/* actionTimeEater：HPが半分を下回った次の予兆を一度だけ回復に固定する
+/*******************************************************/
+function actionTimeEater(status){
+	const state = status.actionCount;
+	if(!state.healed && status.remainHP < status.maxHP / 2){
+		return createEnemyMove('timeHaste');
+	}
+	return selectEnemyMove({
+		timeTriple: 45,
+		timeCrush: state.last === 'timeCrush' ? 0 : 35,
+		timeGuard: state.last === 'timeGuard' ? 0 : 20,
+	});
+}
+
+/*******************************************************/
+/* createBossParty：マップで固定したボスと開幕のお供を戦闘用に複製する
+/*******************************************************/
+function createBossParty(key){
+	const party = deepCopyEnemies([bossEnemyList[key]]);
+	if(key === 'Deca'){
+		party.push(...deepCopyEnemies([bossEnemyList.Donu]));
+	} else if(key === 'AwakenedOne'){
+		// 狂信者はミノタウロスのHPと行動を共有し、本体の最終撃破時だけ撤退する。
+		const allies = deepCopyEnemies([enemyList.Minotaur, enemyList.Minotaur]);
+		for(const ally of allies){
+			ally.name = '狂信者';
+			ally.size = 'small';
+			ally.image = party[0].image;
+			const hp = ally.minHP + Math.floor(Math.random() * (ally.maxHP - ally.minHP + 1));
+			ally.currentStatus.maxHP = hp;
+			ally.currentStatus.remainHP = hp;
+			ally.currentStatus.status.push({...buffStatus.minion});
+		}
+		party.unshift(...allies);
+	}
+	party.forEach((enemy, index) => {
+		enemy.currentStatus.divId = `enemy${index}`;
+	});
+	return party;
+}
+
+/*******************************************************/
+/* prepareAwakening：復活待機中は攻撃対象から外し、正の攻撃力補正だけを記録する
+/*******************************************************/
+function prepareAwakening(status){
+	const state = status.actionCount;
+	const up = status.status.find(item => item.id === buffStatus.attackUp.id);
+	const down = status.status.find(item => item.id === buffStatus.attackDown.id);
+	state.power = Math.max(0, (up?.amount ?? 0) - (down?.amount ?? 0));
+	state.revive = 1;
+	status.remainHP = 0;
+	status.block = 0;
+	status.nextAction = {};
+	status.status = [dead];
+}
+
 // 共通処理
 
 /*******************************************************/
@@ -3074,7 +3281,8 @@ function isMinion(enemy){
 /*******************************************************/
 function isSummonerDefeated(enemies){
 	return enemies.some(enemy => enemy.currentStatus.remainHP <= 0 &&
-		['actionGoblinKing', 'actionMahus', 'actionQueenBeeBoss', 'actionReptomancer'].includes(enemy.actionAlgorithm));
+		((enemy.actionAlgorithm === 'actionAwakenedOne' && enemy.currentStatus.actionCount.awakened) ||
+			['actionGoblinKing', 'actionMahus', 'actionQueenBeeBoss', 'actionReptomancer'].includes(enemy.actionAlgorithm)));
 }
 
 /*******************************************************/

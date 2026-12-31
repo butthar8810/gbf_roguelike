@@ -122,7 +122,8 @@ function climbTowerStart(){
 	potionRate = potionBaseRate;
 	savePotions();
 	setLocalStorage(keyContinueTowerStartCount, battleCount);
-	const bossKeys = getLocalStorage(keyContinueClearedTowers) === 1 ? secondBossKeys : defaultBossKeys;
+	const clearedTowers = getLocalStorage(keyContinueClearedTowers) ?? 0;
+	const bossKeys = [defaultBossKeys, secondBossKeys, thirdBossKeys][clearedTowers] ?? defaultBossKeys;
 	setLocalStorage(keyContinueTowerBoss, shuffleArray(bossKeys)[0]);
 	mapHistory.length = 0;
 	currentMap = {...initialMap};

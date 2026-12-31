@@ -3686,7 +3686,7 @@ const djeetaCardList = {
 			cost: 3,
 			buff: 3,
 			buffType: 'mirror',
-			discard: false,
+			discard: true,
 		}
 	},
 	// 死体爆破
@@ -4961,7 +4961,7 @@ const djeetaEnhancedCardList = {
 			cost: 2,
 			buff: 3,
 			buffType: 'mirror',
-			discard: false,
+			discard: true,
 		}
 	},
 	// 死体爆破
@@ -6581,6 +6581,23 @@ const abnormalCardList = {
 			discard: true,
 			burnDamage: 4,
 		}
+	},
+	Void: {
+		No: 914007,
+		name: '空虚',
+		class: cardClass.abnormal,
+		rarity: rarity.common,
+		type: type.abnormal,
+		func: '',
+		image: 'images/card/abnormal_Dizziness.jpg',
+		effect: '使用不可。引いたとき、エナジーを1失う。エセリアル。',
+		amount: {
+			conditions: 'conditionsAbnormal',
+			cost: 0,
+			discard: true,
+			ethereal: true,
+			drawFanc: 'drawVoid',
+		},
 	},
 	Dizziness: {
 		No: 914005,
@@ -9125,6 +9142,14 @@ function changeCostDownEveryTrash(amount){
 /* ドロー条件用関数
 /*****************************************************/
 /*******************************************************/
+/* drawVoid：空虚を引いたときにエナジーを下限0まで減らす
+/*******************************************************/
+function drawVoid(){
+	playerStatus.remainEnergy = Math.max(0, playerStatus.remainEnergy - 1);
+	updateEnergyDom();
+}
+
+/*******************************************************/
 /* drawReproduction：ドロー時にカードを複製する
 /*******************************************************/
 function drawReproduction(card){
@@ -9138,12 +9163,18 @@ function drawReproduction(card){
 /* enemyRandomSelect：攻撃対象の敵をランダムに選ぶ
 /*******************************************************/
 function enemyRandomSelect(number){
-	let random = 0;
-	console.log(currentEnemies[random]);
-	do {
-		random = Math.floor(Math.random() * number);
-		//すでに倒されているエネミーは省く
-	} while(currentEnemies[random].currentStatus.status.some(status => status.id === dead.id));
+	// 復活待機で全員が対象外の場合も抽選を終了する。
+	console.log(currentEnemies[0]);
+	const indices = [];
+	for(let i = 0; i < number; i++){
+		if(currentEnemies[i].currentStatus.remainHP > 0){
+			indices.push(i);
+		}
+	}
+	if(!indices.length){
+		return -1;
+	}
+	const random = indices[Math.floor(Math.random() * indices.length)];
 	console.log(`Random Hit: ${random}`);
 	return random;
 }
@@ -9407,6 +9438,9 @@ function actionAllAttackAndAbsorb(amount, attackCardFlag = true){
 /*******************************************************/
 function actionRandomAttack(amount, attackCardFlag = true){
 	const enemy = currentEnemies[enemyRandomSelect(currentEnemies.length)];
+	if(!enemy){
+		return;
+	}
 	const totalAttack = calcDamage(amount, enemy);
 	calcAttackDamageToTarget(totalAttack, enemy, attackCardFlag);
 	// アニメーション
@@ -9429,6 +9463,9 @@ function actionAttackSimple(attackCount, attackCardFlag = true){
 /*******************************************************/
 function actionRandomAttackSimple(attackCount, attackCardFlag = true){
 	const enemy = currentEnemies[enemyRandomSelect(currentEnemies.length)];
+	if(!enemy){
+		return;
+	}
 	const totalAttack = attackCount;
 	calcAttackDamageToTarget(totalAttack, enemy, attackCardFlag);
 	// アニメーション
@@ -9591,6 +9628,9 @@ function actionLoseHP(loseHP){
 /* actionStatusDebufToTarget：状態異常を与える関数
 /*******************************************************/
 function actionStatusDebufToTarget(debuf, amountCount, target, animateFlag = true){
+	if(target.currentStatus.actionCount.revive){
+		return;
+	}
 	console.log(`${debuf.name}: ${amountCount}`);
 	let totalAmount = amountCount;
 	// 弱体無効がついていれば、無効になる
@@ -9673,6 +9713,9 @@ function actionStatusAllDebuffForAnimate(enemiesInfo, debuf, amountCount, animat
 function actionStatusRandomDebuf(debuf, amountCount){
 	console.log('actionStatusRandomDebuf');
 	const enemy = currentEnemies[enemyRandomSelect(currentEnemies.length)];
+	if(!enemy){
+		return;
+	}
 
 	actionStatusDebufToTarget(debuf, amountCount, enemy, true);
 }
@@ -10115,11 +10158,12 @@ function repairCard(){
 		if(index === -1){
 			return false;
 		}
-		const card = spliceHand(index);
-		if(card === undefined){
-			return false;
+		// 再利用で選んだエセリアルは手札に残し、ターン終了時の廃棄処理に渡す。
+		// 次ターン用に登録済みの複製は保留札に残す。
+		if(myHand[index].amount.ethereal){
+			return;
 		}
-		holdCard.push(card);
+		holdCard.push(spliceHand(index));
 	});
 	setLocalStorage(keyContinueHold, holdCard);
 	startPhase(phase.enemy);
@@ -10129,6 +10173,9 @@ function repairCard(){
 /* actionDeckTopPlay：デッキトップのカードをプレイする関数
 /*******************************************************/
 function actionDeckTopPlay(){
+	if(isTimeWarpPending()){
+		return;
+	}
 	if(myDeck.length <= 0){
 		// 捨て札をデッキに再構築する
 		reconfigureDeck();

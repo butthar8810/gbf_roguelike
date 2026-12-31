@@ -967,6 +967,7 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 			case buffStatus.defenseDown.id:
 			case buffStatus.frail.id:
 			case buffStatus.weak.id:
+			case buffStatus.drawReduction.id:
 			case buffStatus.attackSealed.id:
 				status.amount--;// ターン制の状態変化のターンを進める
 				break;
@@ -1027,6 +1028,11 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 					}
 					// 一時的な低下分を戻したら、次のターン以降の攻撃力ダウンを消さないようにする。
 					status.amount = 0;
+					break;
+				case buffStatus.bossRegen.id:
+					if(enemy.currentStatus.remainHP > 0){
+						enemy.currentStatus.remainHP = Math.min(enemy.currentStatus.maxHP, enemy.currentStatus.remainHP + status.amount);
+					}
 					break;
 				case buffStatus.rage.id:// 「激怒」の効果
 					enemyActionStatusBuf(enemy, animateFlag, buffStatus.attackUp, status.amount);
@@ -1151,8 +1157,9 @@ function startTurnProcess(){
 			drawCardQueue.push(drawCard);
 		});
 	}
-	// カードを5枚引く
-	drawCardFromDeck(initialHandNum).forEach((drawCard) => {
+	// ドロー減少は通常のターン開始ドローだけに適用する。
+	const reduced = playerStatus.statuses.some(item => item.id === buffStatus.drawReduction.id);
+	drawCardFromDeck(initialHandNum - (reduced ? 1 : 0)).forEach((drawCard) => {
 		drawCardQueue.push(drawCard);
 	});
 	// フェイズを決定
@@ -1204,6 +1211,14 @@ function takeBlockableDamage(damage){
 }
 
 /*******************************************************/
+/* requestEndTurn：手動とタイムワープの両方で保留カードの選択を経てターンを終了する
+/*******************************************************/
+function requestEndTurn(){
+	const repair = playerStatus.statuses.some(status => status.id === buffStatus.repair.id);
+	startPhase(repair ? phase.repair : phase.enemy);
+}
+
+/*******************************************************/
 /* endTurn：ターン終了処理を行う
 /*******************************************************/
 function endTurn(){
@@ -1235,24 +1250,25 @@ function endTurn(){
 	for(const card of [...myHand, ...holdCard, ...myTrash, ...myDeck, ...discard]){
 		delete card.amount.potionFree;
 	}
-	// 手札を捨て札エリアに格納
+	// 機神の基板で手札を維持してもエセリアルは廃棄する。
+	// 廃棄時のドローで増えた手札を巻き込まないよう、先に対象を切り離す。
 	const noTrash = ownedArtifact('NoTrash');
-	if(!noTrash){
-		deleteAllHand().forEach((card) => {
-			// 一時的なコストは削除
-			if('tmpCost' in card.amount){
-				delete card.amount.tmpCost;
-			}
-			if('ethereal' in card.amount && card.amount.ethereal){
-				// エセリアルは廃棄
-				discardCardProcess(card);
-				animateHandToDiscard(card);
-			} else {
-				pushTrash(card);
-				animateHandToTrash(card);
-			}
-		});
+	const endTurnCards = noTrash ? myHand.filter(card => card.amount.ethereal) : deleteAllHand();
+	if(noTrash){
+		myHand = myHand.filter(card => !card.amount.ethereal);
+	}
+	for(const card of endTurnCards){
+		if(card.amount.ethereal){
+			discardCardProcess(card);
+			animateHandToDiscard(card);
+		} else {
+			delete card.amount.tmpCost;
+			pushTrash(card);
+			animateHandToTrash(card);
+		}
+	}
 
+	if(!noTrash){
 		// トラッシュアニメーションが完了したら
 		$.when(
 			cardTrashPromise,
@@ -1536,6 +1552,58 @@ function reconfigureDeck(){
 }
 
 /*******************************************************/
+/* isTimeWarpPending：12枚目の効果を解決している間は追加プレイを止める
+/*******************************************************/
+function isTimeWarpPending(){
+	return currentEnemies.some(enemy => enemy.currentStatus.actionCount.timeWarpPending);
+}
+
+/*******************************************************/
+/* queueCardPlay：複製を含む各プレイを登録し、好奇心とタイムワープの回数を進める
+/*******************************************************/
+function queueCardPlay(card, amount = card.amount){
+	if(isTimeWarpPending()){
+		return;
+	}
+	pushStackCards({func: card.func, amount});
+	for(const enemy of currentEnemies){
+		const status = enemy.currentStatus;
+		if(status.remainHP <= 0){
+			continue;
+		}
+		const curiosity = status.status.find(item => item.id === buffStatus.curiosity.id);
+		if(curiosity && card.type === type.power){
+			enemyActionStatusBuf(enemy, true, buffStatus.attackUp, curiosity.amount);
+		}
+		const warp = status.status.find(item => item.id === buffStatus.timeWarp.id);
+		if(warp){
+			warp.amount = Number(warp.amount) + 1;
+			if(warp.amount === 12){
+				status.actionCount.timeWarpPending = true;
+			}
+		}
+	}
+	countCardPlay();
+}
+
+/*******************************************************/
+/* resolveTimeWarp：12枚目の効果と撃破判定が完了してから一度だけ敵ターンに移る
+/*******************************************************/
+function resolveTimeWarp(){
+	const enemy = currentEnemies.find(unit => unit.currentStatus.actionCount.timeWarpPending);
+	if(!enemy || enemy.currentStatus.remainHP <= 0 || isDefeated || stackCards.length || currentPhase !== phase.action){
+		return;
+	}
+	delete enemy.currentStatus.actionCount.timeWarpPending;
+	const warp = enemy.currentStatus.status.find(item => item.id === buffStatus.timeWarp.id);
+	warp.amount = '';
+	enemyActionStatusBuf(enemy, false, buffStatus.attackUp, 2);
+	setLocalStorage(keyContinueEnemy, currentEnemies);
+	updateEnemyAreaDom(currentEnemies, true);
+	requestEndTurn();
+}
+
+/*******************************************************/
 /* countCardPlay：プレイ回数を加算し、均衡の秩序の全体ダメージを判定する
 /*******************************************************/
 function countCardPlay(){
@@ -1655,12 +1723,7 @@ function playEffectCard(card, useCost = true){
 		const attackCombo = playerStatus.statuses
 			.find((status) => status.id === buffStatus.attackCombo.id);
 		if(attackCombo && attackCombo.amount > 0){
-			pushStackCards({
-				func: card.func,
-				amount: card.amount,
-			});
-			// カードプレイのカウント
-			countCardPlay();
+			queueCardPlay(card);
 			attackCombo.amount--;
 		}
 		// アーティファクトの効果を発動
@@ -1674,12 +1737,7 @@ function playEffectCard(card, useCost = true){
 		const skillCombo = playerStatus.statuses
 			.find((status) => status.id === buffStatus.skillCombo.id);
 		if(skillCombo && skillCombo.amount > 0 && card.type === type.skill){
-			pushStackCards({
-				func: card.func,
-				amount: card.amount,
-			});
-			// カードプレイのカウント
-			countCardPlay();
+			queueCardPlay(card);
 			skillCombo.amount--;
 		}
 		// アーティファクトの効果を発動
@@ -1714,20 +1772,13 @@ function playEffectCard(card, useCost = true){
 	// 複製は全カード種別で効果のみを追加し、カード移動とコスト消費は1回に限る。
 	const duplicate = playerStatus.statuses.find(status => status.id === buffStatus.duplicate.id);
 	if(duplicate && duplicate.amount > 0){
-		pushStackCards({func: card.func, amount: {...card.amount}});
-		countCardPlay();
+		queueCardPlay(card, {...card.amount});
 		duplicate.amount--;
 		if(duplicate.amount === 0){
 			playerStatus.statuses = playerStatus.statuses.filter(status => status !== duplicate);
 		}
 	}
-	// 手札表示の更新
-	pushStackCards({
-		func: card.func,
-		amount: card.amount,
-	});
-	// カードプレイのカウント
-	countCardPlay();
+	queueCardPlay(card);
 	pushPlayArea(card);
 	setLocalStorage(keyContinueHand, myHand);
 	setLocalStorage(keyContinueStack, stackCards);
@@ -1804,6 +1855,10 @@ function endAction(){
 				updateTrashDom();
 			}
 		});
+		// 再帰したendActionの外側で撃破判定やセーブが終わるのを待つ。
+		if(isTimeWarpPending()){
+			queueMicrotask(resolveTimeWarp);
+		}
 		drawIfEmptyHand();
 		return true;
 	}
@@ -1925,6 +1980,12 @@ function clickHandProcess(handCardDiv, hand){
 			const cost = hand.amount.changedCost ?? hand.amount.untilPlayCost ?? hand.amount.tmpCost ?? hand.amount.cost;
 			if(!hand.amount.potionFree && !isSacredSkill(hand) && hand.amount.cost !== 'X' && cost > playerStatus.remainEnergy){
 				alert('エネルギーが足りません');
+				return;
+			}
+			// 復活待機中に対象のない攻撃を消費しない。
+			const needsTarget = hand.type === type.attack ||
+				['effectDebuff', 'effectDoubleDebuff', 'effectTimesDebuff', 'effectDefenseAndDebuff'].includes(hand.func);
+			if(needsTarget && !currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0)){
 				return;
 			}
 			const handIndex = findIndexHand('id', hand.id);
@@ -2236,7 +2297,7 @@ function setupEnemy(){
 			}
 			case stageLevel.boss: {
 				const bossKey = getLocalStorage(keyContinueTowerBoss);
-				currentEnemies = deepCopyEnemies([bossEnemyList[bossKey]]);
+				currentEnemies = createBossParty(bossKey);
 				break;
 			}
 			default:
@@ -2315,7 +2376,7 @@ async function startEnemiesTurn(){
 	resolveGoblinSummons();
 	resolveBossSummons();
 	resolveDaggerSummons();
-	resolveBlackMistRevival();
+	resolveEnemyRevivals();
 	// ターン開始効果とセーブは分裂後の編成に適用し、演出には行動前のコピーを使う。
 	resolveSlimeSplits();
 	startTurnStatuses(playerStatus, currentEnemies, false);
@@ -2339,6 +2400,9 @@ async function startEnemiesTurn(){
 	setLocalStorage(keyContinueDeck, myDeck);
 	setLocalStorage(keyContinueHand, myHand);
 	setLocalStorage(keyContinueTrash, myTrash);
+	setLocalStorage(keyContinueDiscard, discard);
+	// 保留札は手札へ移動済み。演出用に残した分を再開時に再度加えない。
+	removeLocalStorage(keyContinueHold);
 	setLocalStorage(keyContinueTurn, currentTurn);
 	setLocalStorage(keyContinueEnemy, currentEnemies);
 	setLocalStorage(keyContinuePlayerStatus, playerStatus);
@@ -2428,6 +2492,11 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 	enemies.forEach((enemy) => {
 		if(!enemy.currentStatus.status.some(status => status.id === dead.id)){
 			if(enemy.currentStatus.remainHP <= 0){
+				if(enemy.currentStatus.status.some(item => item.id === buffStatus.sleepingBoss.id)){
+					prepareAwakening(enemy.currentStatus);
+					targetingEnemy();
+					return;
+				}
 				// 待機中は討伐扱いにして攻撃対象から外す。全員が倒れた場合はそのまま勝利する。
 				if(enemy.currentStatus.status.some(item => item.id === buffStatus.lifeLink.id)){
 					enemy.currentStatus.remainHP = 0;
@@ -2493,6 +2562,10 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 			}
 		}
 	});
+	// お供が全滅していても、第一形態の撃破では報酬を出さない。
+	if(enemies.some(enemy => enemy.actionAlgorithm === 'actionAwakenedOne' && enemy.currentStatus.actionCount.revive)){
+		allDefeatedFlag = false;
+	}
 	// 撃破時のドローで弾幕が発動すると、判定済みの敵が新たに倒れることがある。
 	const pendingDefeat = enemies.some(enemy => enemy.currentStatus.remainHP <= 0 &&
 		!enemy.currentStatus.status.some(status => status.id === dead.id));
@@ -2505,6 +2578,11 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 /* targetingEnemy：自動でターゲッティングする
 /*******************************************************/
 function targetingEnemy(){
+	// 全員が倒れた復活待機中も、再読み込み時のカード表示に必要な参照を保持する。
+	const waiting = currentEnemies.find(enemy => enemy.currentStatus.actionCount.revive);
+	if(waiting){
+		currentTarget = waiting;
+	}
 	currentEnemies.forEach((enemy) => {
 		if(!enemy.currentStatus.status.some(status => status.id === dead.id)){
 			currentTarget = enemy;
@@ -2537,6 +2615,7 @@ function omenText(omenAction, totalAttack = 0){
 		case enemyActionType.blockAndAttack:
 			return omenText + omenAction.type + 'を<span>' + totalAttack + '</span>ダメージ。';
 			break;
+		case enemyActionType.blockAndDebuff:
 		case enemyActionType.blockAndBuff:
 			return omenText + omenAction.type + 'の使用。';
 			break;

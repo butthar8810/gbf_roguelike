@@ -206,6 +206,9 @@ function canUsePotion(key){
 	if(!potionBattleReady || currentPhase !== phase.action || drawCardQueue.length || stackCards.length || playArea.length || $('.end-btn').prop('disabled')){
 		return false;
 	}
+	if(mode === 'target' && !currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0)){
+		return false;
+	}
 	if(key === 'smoke' && currentLevel === stageLevel.boss){
 		return false;
 	}
@@ -317,7 +320,7 @@ function movePotionCards(key, indexes){
 /* playChaosPotion：蒸留した混沌の各カードを順番に処理し、対象選択が必要なら残りをキューに残す
 /*******************************************************/
 function playChaosPotion(amount){
-	if(!currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0)){
+	if(isTimeWarpPending() || !currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0)){
 		return endAction();
 	}
 	if(!myDeck.length){

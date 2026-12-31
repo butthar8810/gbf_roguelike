@@ -1070,6 +1070,13 @@ header{
 	object-fit: contain;
 	object-position: center bottom;
 }
+/* 2体のボスと仮画像を各自のクリック範囲に収める */
+.enemies-area:has(.boss + .boss) > .enemy-area > img,
+.enemy-area.boss > img[src$="/uinasu_dark.png"]{
+	width: 100%;
+	object-fit: contain;
+	object-position: center bottom;
+}
 /* 召喚後もボスと両脇のお供をそれぞれのクリック範囲に収める */
 .enemies-area:has(.boss):has(.small) > .enemy-area > img{
 	width: 100%;

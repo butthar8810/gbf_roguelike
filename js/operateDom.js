@@ -322,6 +322,7 @@ function showTowerMapDom(){
 	canvas.height(height);
 	drawTowerPathsDom(canvas, height);
 	const boss = bossEnemyList[getLocalStorage(keyContinueTowerBoss)];
+	const bossName = boss === bossEnemyList.Deca ? 'デカ＆ドヌー' : boss?.name;
 	map.forEach((floor, row) => {
 		$('<span>').addClass('map-floor').css('top', mapTopMargin + row * mapRowHeight)
 			.text(`${mapRows - row}F`).appendTo(canvas);
@@ -330,7 +331,7 @@ function showTowerMapDom(){
 				return;
 			}
 			const isBoss = row === fixedStageBoss && boss;
-			const label = isBoss ? boss.name : node.name;
+			const label = isBoss ? bossName : node.name;
 			const button = $('<button>').addClass('stage')
 				.attr({type: 'button', title: label, 'aria-label': `${mapRows - row}階 ${label}`})
 				.prop('disabled', true)
@@ -982,7 +983,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 				enemyAreaDiv.css('visibility', 'hidden');
 			}
 		}
-		if(enemy.size === 'boss'){
+		if(enemy.size === 'boss' || (enemy.actionAlgorithm === 'actionMinotaur' && isMinion(enemy))){
 			enemyImage.attr('alt', enemy.name);
 			enemyAreaDiv.append($('<div>').addClass('boss-name').text(enemy.name));
 		}
@@ -1397,15 +1398,7 @@ function disabledEndBtn(flag){
 		$('.end-btn').off();
 	} else {
 		$('.end-btn').off();
-		$('.end-btn').click((e) => {
-			const repair = playerStatus.statuses
-				.find((status) => status.id === buffStatus.repair.id);
-			if(repair){
-				startPhase(phase.repair);
-			} else {
-				startPhase(phase.enemy);
-			}
-		});
+		$('.end-btn').click(requestEndTurn);
 	}
 	return $('.end-btn').prop('disabled', flag);
 }
