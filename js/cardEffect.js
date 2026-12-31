@@ -6468,6 +6468,23 @@ const commonEnhancedCardList = {
 /* 呪いカードリスト
 /********************************************************************************************************/
 const curseCardList = {
+	Parasite: {
+		No: 814002,
+		name: '寄生',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		// 専用画像が決まるまで福音の黒翼の画像を使用する。
+		image: 'images/card/curse_Wings.jpg',
+		effect: '使用不可。所有デッキから削除したとき、最大HPを3失う。',
+		amount: {
+			conditions: 'conditionsCurse',
+			cost: 0,
+			discard: true,
+			removeMaxHP: 3,
+		}
+	},
 	Wings: {
 		No: 814001,
 		name: '福音の黒翼',
@@ -9255,6 +9272,14 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 		firstAttackUp.amount = 0;
 	}
 
+	// スローはアタックにだけ適用し、トゲは命中ごとにブロック可能な反撃を行う。
+	if(attackCardFlag){
+		totalAttack = applySlowDamage(totalAttack, target);
+		const counter = target.currentStatus.status.find(item => item.id === buffStatus.counter.id);
+		if(counter && totalAttack > 0){
+			takeBlockableDamage(counter.amount);
+		}
+	}
 	// 飛行はカードのアタックだけをブロック計算前に半減する。
 	if(attackCardFlag && target.currentStatus.status.some(item => item.id === buffStatus.flight.id)){
 		totalAttack = Math.floor(totalAttack / 2);
@@ -9286,6 +9311,10 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 			testArtifact.name === normalArtifact.damageBuff.name);
 		if(damageBuff && attackCardFlag && totalAttack < 5){
 			totalAttack = 5;
+		}
+		// HP吸収量にもダメージカット後の値を使う。
+		if(target.currentStatus.status.some(item => item.id === buffStatus.damageCut.id)){
+			totalAttack = Math.min(1, totalAttack);
 		}
 		// ダメージ発生
 		applyEnemyHPDamage(target, totalAttack);

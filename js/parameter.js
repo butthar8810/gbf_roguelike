@@ -19,6 +19,7 @@ const battleArea = {
 	stage1: 'images/stage1.jpg',
 	stage2: 'images/stage2.jpg',
 	stage3: 'images/stage3.jpg',
+	stage4: 'images/stage4.jpg',
 };
 
 /*****************************************************************************/
@@ -78,6 +79,10 @@ const buffStatus = {
 	minion: {id: '0044', type: statusType.buff, name: 'ミニオン', amount: '', effect: '召喚した敵が倒されると逃走する。', image: 'images/enemy/omen/Power1.png'},
 	painfulStab: {id: '0045', type: statusType.buff, name: '苦痛の一撃', amount: '', effect: '攻撃で相手のHPを減らすたび、相手の捨て札に負傷を1枚加える。', image: 'images/status/status_3360.png'},
 	stasis: {id: '0046', type: statusType.buff, name: '停滞', amount: '', effect: '撃破時に奪ったカードを返す。', image: 'images/enemy/omen/Weakness2.png'},
+	lifeLink: {id: '0047', type: statusType.buff, name: 'ライフリンク', amount: '', effect: '仲間が生存している場合、倒されても2ターン後に最大HPの半分で復活する。', image: 'images/status/status_2.png'},
+	explosive: {id: '0048', type: statusType.buff, name: '爆発', amount: '', effect: 'あと{X}ターンで自爆し、30ダメージを与える。', image: 'images/status/status_3096.png'},
+	shifting: {id: '0049', type: statusType.buff, name: '変化', amount: '', get effect(){ return `HPを失うたび、このターン中だけ失った値と同じ量の${buffStatus.attackDown.name}を得る。`; }, image: 'images/status/status_1010.png'},
+	reactive: {id: '0050', type: statusType.buff, name: '反応性', amount: '', effect: 'アタックでHPを失うたび、次の行動を変更する。', image: 'images/status/status_3164.png'},
 
 	// バフ：ターン制（01xx）
 	defenseUp: {id: '0101', type: statusType.buff, name: '防御力アップ', amount: '', effect: 'アタックで受けるダメージが50%減少。{X}ターン有効。', image: 'images/status/status_1019.png'},
@@ -118,6 +123,8 @@ const buffStatus = {
 	heat: {id: '1007', type: statusType.debuff, name: '灼熱', amount: '', effect: 'カードをプレイするたび、あなたは{X}ダメージを受ける。', image: 'images/status/status_83.png'},
 	// 未実装：期間未設定のため永続に仮分類
 	petrification: {id: '1008', type: statusType.debuff, name: '石化', amount: '', effect: '', image: 'images/status/status_1241.png'},
+	constricted: {id: '1009', type: statusType.debuff, name: '締め付け', amount: '', effect: 'ターン終了時に{X}ダメージを受ける。', image: 'images/status/status_1103.png'},
+	slow: {id: '1010', type: statusType.debuff, name: 'スロー', amount: '', effect: 'このターンにプレイされたカード1枚につき、次のアタックで受けるダメージが10%ずつ増加する。', image: 'images/status/status_3270.png'},
 
 	// デバフ：ターン制（11xx）
 	defenseDown: {id: '1101', type: statusType.debuff, name: '防御力ダウン', amount: '', effect: 'アタックで受けるダメージが50%増加。{X}ターン有効。', image: 'images/status/status_1020.png'},
@@ -127,7 +134,6 @@ const buffStatus = {
 	attackSealed: {id: '1105', type: statusType.debuff, name: 'アタック封印', amount: '', effect: '{X}ターンの間「アタック」をプレイできない。', image: 'images/status/status_111.png'},
 	sleep: {id: '1106', type: statusType.debuff, name: '眠り', amount: '', effect: 'この敵はまだ目覚めていない…', image: 'images/status/status_6327.png'},
 	noBlock: {id: '1107', type: statusType.debuff, name: 'ブロック不可', amount: '', effect: 'カードからブロックを得られない。{X}ターン有効。', image: 'images/status/status_6765.png'},
-	// 未実装
 	Fading: {id: '1108', type: statusType.debuff, name: '死の宣告', amount: '', effect: '{X}ターン経過後、死亡する。', image: 'images/status/status_100.png'},
 
 	// デバフ：1ターン限定（12xx）
@@ -147,7 +153,7 @@ const dead = {id: '9999', type: statusType.dead, name: '討伐', amount: 1, effe
 /*****************************************************************************/
 const selectCharacter = {
 	gran:	{name: 'グラン', maxHP: 80, money: 99},
-	djeeta:	{name: 'ジータ', maxHP: 75, money: 9999}
+	djeeta:	{name: 'ジータ', maxHP: 75, money: 99}
 };
 
 /*****************************************************************************/

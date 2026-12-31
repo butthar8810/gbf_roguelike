@@ -981,6 +981,20 @@ header{
 	height: 470px;
 	width: 480px;
 }
+/* ダガーが4体まで増えても隣の敵のクリック範囲に重ねない */
+.enemies-area:has(.reptomancer) > .enemy-area > img{
+	width: 100%;
+	object-fit: contain;
+	object-position: bottom;
+}
+.enemy-area.reviving{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+	color: #fff;
+	text-shadow: 0 1px 4px #000;
+}
 .defeated{
 	opacity: 0;
 }

@@ -10,6 +10,12 @@ function createCardDom(card){
 	let effect = card.effect;
 	if('attack' in card.amount){
 		let attackDamage = calcDamage(card.amount, currentTarget);
+		if(card.type === type.attack){
+			attackDamage = applySlowDamage(attackDamage, currentTarget);
+			if(currentTarget?.currentStatus?.status.some(item => item.id === buffStatus.damageCut.id)){
+				attackDamage = Math.min(1, attackDamage);
+			}
+		}
 		if(card.type === type.attack && currentTarget?.currentStatus?.status.some(item => item.id === buffStatus.flight.id)){
 			attackDamage = Math.floor(attackDamage / 2);
 		}
@@ -607,7 +613,7 @@ function hiddenBattleArea(){
 /*******************************************************/
 function changeBattleArea(){
 	const clearedTowers = getLocalStorage(keyContinueClearedTowers) ?? 0;
-	// 第4階層は専用背景が用意されるまで第1階層の画像を使う。
+	// 該当する階層の背景が未設定の場合は第1階層の画像を使う。
 	const background = battleArea[`stage${clearedTowers + 1}`] ?? battleArea.stage1;
 	$('.battle-area > img').attr('src', background);
 }
@@ -933,6 +939,20 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 			.append(statusesDiv)
 			.append(modalsDiv);
 
+		// 仮の立ち絵を共有する間も、画像の代替テキストとツールチップで個体を識別できるようにする。
+		if(enemy.image === 'images/enemy/small/uinasu_dark.png'){
+			enemyImage.attr('alt', enemy.name);
+			enemyAreaDiv.attr('title', enemy.name);
+		}
+		if(enemy.actionAlgorithm === 'actionReptomancer'){
+			enemyAreaDiv.addClass('reptomancer');
+		}
+		// 復活待機中の個体は攻撃対象にせず、残りターンだけ表示する。
+		if(enemy.currentStatus.actionCount.revive){
+			enemyAreaDiv.empty().addClass('reviving').text(`復活まで${enemy.currentStatus.actionCount.revive}ターン`);
+			$('.enemies-area').append(enemyAreaDiv);
+			return;
+		}
 		if(enemy.actionAlgorithm === 'actionGoblinKing'){
 			enemyAreaDiv.addClass('goblin-king');
 			enemyImage.attr('alt', enemy.name);

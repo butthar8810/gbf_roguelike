@@ -1002,6 +1002,16 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 				case buffStatus.training.id:
 					status.amount = 3;
 					break;
+				case buffStatus.slow.id:
+					status.amount = '';
+					break;
+				case buffStatus.explosive.id:
+				case buffStatus.Fading.id:
+					status.amount--;
+					if(status.amount === 0){
+						enemy.currentStatus.remainHP = 0;
+					}
+					break;
 				case buffStatus.armor.id:
 					enemyActionBlock(enemy, animateFlag, status.amount);
 					break;
@@ -1056,6 +1066,10 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 					break;
 			}
 		});
+		// 偶数ターンの開始時に付け、次の敵行動が終わるまで反射を含めて軽減する。
+		if(enemy.actionAlgorithm === 'actionNemesis' && enemy.currentStatus.actionCount.step % 2 === 1){
+			enemy.currentStatus.status.push({...buffStatus.damageCut, amount: 1});
+		}
 		// 効果が切れた状態変化を削除する
 		enemy.currentStatus.status = enemy.currentStatus.status.filter((status) => {
 			return status.amount !== 0;
@@ -1329,6 +1343,13 @@ function endTurn(){
 			return;
 		}
 	}
+	const constricted = playerStatus.statuses.find(item => item.id === buffStatus.constricted.id);
+	if(constricted){
+		takeBlockableDamage(constricted.amount);
+		if(isDefeated){
+			return;
+		}
+	}
 	// エネミーの状態変化処理
 	currentEnemies.forEach((enemy) => {
 		// ブロックの初期化
@@ -1379,14 +1400,21 @@ function applyConfusionCost(card, force = false){
 /*******************************************************/
 function insertHexCard(){
 	const card = deepCopyCard(abnormalCardList.Dizziness);
+	insertAbnormalCard(card);
+	setLocalStorage(keyContinueDeck, myDeck);
+	updateDeckDom();
+	animatePlayerAddDeck([card]);
+}
+
+/*******************************************************/
+/* insertAbnormalCard：状態異常カード1枚を山札のランダムな位置に挿入する
+/*******************************************************/
+function insertAbnormalCard(card){
 	const position = Math.floor(Math.random() * (myDeck.length + 1));
 	pushDeck(card);
 	const added = myDeck.pop();
 	myDeck.splice(position, 0, added);
 	myDeck = renumberCards(myDeck);
-	setLocalStorage(keyContinueDeck, myDeck);
-	updateDeckDom();
-	animatePlayerAddDeck([added]);
 }
 
 /*******************************************************/
@@ -1513,6 +1541,10 @@ function reconfigureDeck(){
 function countCardPlay(){
 	// 2回プレイの追加分でも5枚目を通過するため、1回加算するたびに判定する。
 	playerStatus.Count.playCardPerTurn++;
+	// 複製分も実行順に数えるため、各プレイの直前の枚数を効果キューに残す。
+	if(currentEnemies.some(enemy => enemy.actionAlgorithm === 'actionGiantHead')){
+		stackCards[stackCards.length - 1].previousPlays = playerStatus.Count.playCardPerTurn - 1;
+	}
 	if(playerStatus.Count.playCardPerTurn % 5 !== 0){
 		return;
 	}
@@ -1732,6 +1764,13 @@ function endAction(){
 		return false;
 	}
 	resolveTrainingBlock();
+	// カードの解決を終えた時点で次のアタック用の倍率に切り替える。
+	for(const enemy of currentEnemies){
+		const slow = enemy.currentStatus.status.find(item => item.id === buffStatus.slow.id);
+		if(slow){
+			slow.amount = (stackCards[0]?.previousPlays ?? playerStatus.Count.playCardPerTurn) || '';
+		}
+	}
 	console.log('endAction');
 	let ret = false;
 	if(stackCards.length === 0){
@@ -2212,6 +2251,16 @@ function setupEnemy(){
 				break;
 		}
 		console.log(`currentLevel: ${currentLevel}`);
+		// 第3階層のガーゴイルだけ、最初の予兆より前に興奮を適用する。
+		if(getLocalStorage(keyContinueClearedTowers) === 2){
+			for(const enemy of currentEnemies){
+				if(enemy.actionAlgorithm === 'actionGargoyle'){
+					enemyActionBlock(enemy, false, enemyMoves.crusherPower.block);
+					enemyActionStatusBuf(enemy, false, buffStatus.attackUp, enemyMoves.crusherPower.buff);
+					enemy.currentStatus.actionCount.last = 'crusherPower';
+				}
+			}
+		}
 		// 初回表示前に敵HPを確定する。戦闘再開時は保存済みの編成を使い、回数を消費しない。
 		triggerArtifactEffects('enemySetupFunc');
 		setLocalStorage(keyContinueLevel, currentLevel);
@@ -2265,9 +2314,20 @@ async function startEnemiesTurn(){
 	}
 	resolveGoblinSummons();
 	resolveBossSummons();
+	resolveDaggerSummons();
+	resolveBlackMistRevival();
 	// ターン開始効果とセーブは分裂後の編成に適用し、演出には行動前のコピーを使う。
 	resolveSlimeSplits();
 	startTurnStatuses(playerStatus, currentEnemies, false);
+	// 自爆・死の宣告・反射による死亡も次のドロー前に確定し、全滅時は演出後に報酬へ進む。
+	if(currentEnemies.some(enemy => enemy.currentStatus.remainHP <= 0 && !enemy.currentStatus.status.some(item => item.id === dead.id))){
+		checkEnemyDefeated(currentEnemies, playerStatus, false);
+		if(allDefeatedFlag){
+			await animateEnemyActions(animateCurrentEnemies, animatePlayerStatus);
+			allEnemiesDefeated();
+			return;
+		}
+	}
 	startTurnProcess();
 	if(isDefeated){
 		return;
@@ -2368,6 +2428,12 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 	enemies.forEach((enemy) => {
 		if(!enemy.currentStatus.status.some(status => status.id === dead.id)){
 			if(enemy.currentStatus.remainHP <= 0){
+				// 待機中は討伐扱いにして攻撃対象から外す。全員が倒れた場合はそのまま勝利する。
+				if(enemy.currentStatus.status.some(item => item.id === buffStatus.lifeLink.id)){
+					enemy.currentStatus.remainHP = 0;
+					enemy.currentStatus.actionCount.revive = 2;
+					enemy.currentStatus.nextAction = {};
+				}
 				// 停滞のカードは撃破したときだけ返す。逃走した個体はこの処理を通らない。
 				if(enemy.currentStatus.actionCount.stolenCard){
 					releaseOrbCard(enemy.currentStatus);
@@ -2418,7 +2484,9 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 						cards.forEach((card) => animateDrawDeck(card));
 					}
 				}
-				animateDefeated(enemy);
+				if(animationFlag){
+					animateDefeated(enemy);
+				}
 				targetingEnemy();
 			} else {
 				allDefeatedFlag = false;
@@ -2500,6 +2568,10 @@ function allEnemiesDefeated(){
 	} else {
 		// 初期化
 		rewards = [];
+		// 寄生は戦闘中に引かせず、初回の勝利報酬生成時にだけ所有デッキへ加える。
+		if(currentEnemies.some(enemy => enemy.currentStatus.actionCount.implanted)){
+			getCurseToOriginalDeck('Parasite');
+		}
 		decidePotionReward();
 		// コイン報酬
 		const decidedMoneyReward = decideMoneyReward();

@@ -4,14 +4,7 @@
 /* エネミー情報
 /*****************************************************************************/
 const enemyList = {
-	Test: createEnemy({
-		name: 'ういなす',
-		size: 'small',
-		minHP: 10,
-		maxHP: 15,
-		image: 'images/enemy/small/uinasu_wind.png',
-		actionAlgorithm: 'actionTEST',
-	}),
+	// 第1階層・通常戦（スライム系。ゴールドスライムの分裂先にも使用）
 	AcidS: createEnemy({
 		name: 'アシッドスライムS',
 		size: 'small',
@@ -68,112 +61,70 @@ const enemyList = {
 		actionFirst: 'setupLargeSlime',
 		actionCount: {color: 'silver', rank: 'L'},
 	}),
-	Hornbird: createEnemy({
-		name: 'ホーンバード',
-		size: 'small',
-		minHP: 25,
-		maxHP: 31,
-		image: 'images/enemy/small/Bird_Hornbird.png',
-		actionAlgorithm: 'actionHornbird',
-		initialStatus: [{...buffStatus.flight, amount: 3}],
-		actionCount: {step: 0, last: '', repeats: 0},
-	}),
-	BelleSylphid: createEnemy({
-		name: 'シルフィードベル',
-		size: 'small',
-		minHP: 68,
-		maxHP: 72,
-		image: 'images/enemy/small/BelleSylphid.png',
-		actionAlgorithm: 'actionBelleSylphid',
-		initialStatus: [{...buffStatus.armor, amount: 14}],
-		actionCount: {step: 0, last: '', repeats: 0},
-	}),
-	Lamia: createEnemy({
-		name: 'ラミア',
+
+	// 第1階層・通常戦（弱プールから出現）
+	Minotaur: createEnemy({
+		name: 'ミノタウロス',
 		size: 'middle',
-		minHP: 95,
-		maxHP: 99,
-		image: 'images/enemy/middle/Lamia.png',
-		actionAlgorithm: 'actionLamia',
-		actionCount: {step: 0, last: '', repeats: 0},
+		minHP: 48,
+		maxHP: 55,
+		image: 'images/enemy/middle/Minotaur.png',
+		actionAlgorithm: 'actionMinotaur',
 	}),
-	Hitodama: createEnemy({
-		name: 'ヒトダマ',
-		size: 'tall',
-		minHP: 114,
-		maxHP: 120,
-		image: 'images/enemy/tall/Hitodama.png',
-		actionAlgorithm: 'actionHitodama',
-		actionCount: {step: 0, last: '', repeats: 0},
-	}),
-	Nopal: createEnemy({
-		name: 'ノパル',
+	Crusher: createEnemy({
+		name: 'ランページシェル',
 		size: 'small',
-		minHP: 75,
-		maxHP: 79,
-		image: 'images/enemy/small/Nopal.png',
-		actionAlgorithm: 'actionNopal',
-		initialStatus: [{...buffStatus.training, amount: 3}],
-		actionCount: {step: 0, last: '', repeats: 0},
+		minHP: 40,
+		maxHP: 44,
+		image: 'images/enemy/small/Crab_Crusher.png',
+		actionAlgorithm: 'actionCrusher',
 	}),
-	Mining: createEnemy({
-		name: '採掘機',
-		size: 'tall',
-		minHP: 160,
-		maxHP: 162,
-		image: 'images/enemy/tall/Mining.png',
-		actionAlgorithm: 'actionMining',
-		initialStatus: [{...buffStatus.painfulStab}],
-		actionCount: {step: 0, last: '', repeats: 0, multiUses: 0},
-	}),
-	Celeste: createEnemy({
-		name: 'セレスト',
-		size: 'tall',
-		minHP: 54,
-		maxHP: 60,
-		image: 'images/enemy/tall/Celeste.png',
-		actionAlgorithm: 'actionCeleste',
-		actionCount: {step: 0, last: '', repeats: 0},
-	}),
-	Balthazar: createEnemy({
-		name: 'バルタザール',
+	Skewerfish: createEnemy({
+		name: 'ミートミキサー',
 		size: 'small',
-		minHP: 52,
-		maxHP: 58,
-		image: 'images/enemy/small/Balthazar.png',
-		actionAlgorithm: 'actionOrb',
-		initialStatus: [{...buffStatus.minion}],
-		actionCount: {step: 0},
+		minHP: 10,
+		maxHP: 17,
+		image: 'images/enemy/small/fish_Skewerfish.png',
+		actionAlgorithm: 'actionSkewerfish',
 	}),
-	Melchior: createEnemy({
-		name: 'メルキオール',
+	Rivacuda: createEnemy({
+		name: 'ウラザナ',
 		size: 'small',
-		minHP: 52,
-		maxHP: 58,
-		image: 'images/enemy/small/Melchior.png',
-		actionAlgorithm: 'actionOrb',
-		initialStatus: [{...buffStatus.minion}],
-		actionCount: {step: 0},
+		minHP: 10,
+		maxHP: 17,
+		image: 'images/enemy/small/fish_Rivacuda.png',
+		actionAlgorithm: 'actionRivacuda',
 	}),
-	AirDevil: createEnemy({
-		name: 'エアデビル',
+
+	// 第1階層・通常戦（強プールから出現）
+	Skeleton: createEnemy({
+		name: 'スケルトン',
 		size: 'small',
-		minHP: 38,
-		maxHP: 40,
-		image: 'images/enemy/small/Bee_AirDevil.png',
-		actionAlgorithm: 'actionAirDevil',
-		initialStatus: [{...buffStatus.minion}],
-		actionCount: {step: 0},
+		minHP: 46,
+		maxHP: 50,
+		image: 'images/enemy/small/Skeleton_Skeleton.png',
+		actionAlgorithm: 'actionSkeleton',
 	}),
-	GoblinKing: createEnemy({
-		name: 'ゴブリンキング',
-		size: 'tall',
-		minHP: 140,
-		maxHP: 148,
-		image: 'images/enemy/tall/GoblinKing.png',
-		actionAlgorithm: 'actionGoblinKing',
-		actionCount: {last: ''},
+	Purgatorian: createEnemy({
+		name: '辺獄の亡者',
+		size: 'small',
+		minHP: 46,
+		maxHP: 50,
+		image: 'images/enemy/small/Skeleton_Purgatorian.png',
+		actionAlgorithm: 'actionPurgatorian',
+		actionCount: {onceAttackFlag: false},
 	}),
+	Sleepyhead: createEnemy({
+		name: 'スリーピィ',
+		size: 'small',
+		minHP: 22,
+		maxHP: 28,
+		image: 'images/enemy/small/Sleepyhead.png',
+		actionAlgorithm: 'actionSleepyhead',
+		actionFirst: 'buffPollen',
+	}),
+
+	// 第1階層・通常戦（ゴブリン4体編成。第2階層のゴブリンキングも召喚）
 	GoblinGuardian: createEnemy({
 		name: 'ゴブリンガーディアン',
 		size: 'middle',
@@ -220,82 +171,8 @@ const enemyList = {
 		actionAlgorithm: 'actionGoblin',
 		actionCount: {step: 0, last: '', repeats: 0},
 	}),
-	Trold: createEnemy({
-		name: 'トロール',
-		size: 'middle',
-		minHP: 76,
-		maxHP: 80,
-		image: 'images/enemy/middle/Trold.png',
-		actionAlgorithm: 'actionTrold',
-		actionCount: {step: 0, last: '', repeats: 0},
-	}),
-	GoblinMagi: createEnemy({
-		name: 'ゴブリンメイジ',
-		size: 'middle',
-		minHP: 48,
-		maxHP: 56,
-		image: 'images/enemy/middle/GoblinMagi.png',
-		actionAlgorithm: 'actionGoblinMagi',
-		actionCount: {step: 0, last: '', repeats: 0},
-	}),
-	Minotaur: createEnemy({
-		name: 'ミノタウロス',
-		size: 'middle',
-		minHP: 48,
-		maxHP: 55,
-		image: 'images/enemy/middle/Minotaur.png',
-		actionAlgorithm: 'actionMinotaur',
-	}),
-	Crusher: createEnemy({
-		name: 'ランページシェル',
-		size: 'small',
-		minHP: 40,
-		maxHP: 44,
-		image: 'images/enemy/small/Crab_Crusher.png',
-		actionAlgorithm: 'actionCrusher',
-	}),
-	Skewerfish: createEnemy({
-		name: 'ミートミキサー',
-		size: 'small',
-		minHP: 10,
-		maxHP: 17,
-		image: 'images/enemy/small/fish_Skewerfish.png',
-		actionAlgorithm: 'actionSkewerfish',
-	}),
-	Rivacuda: createEnemy({
-		name: 'ウラザナ',
-		size: 'small',
-		minHP: 10,
-		maxHP: 17,
-		image: 'images/enemy/small/fish_Rivacuda.png',
-		actionAlgorithm: 'actionRivacuda',
-	}),
-	Skeleton: createEnemy({
-		name: 'スケルトン',
-		size: 'small',
-		minHP: 46,
-		maxHP: 50,
-		image: 'images/enemy/small/Skeleton_Skeleton.png',
-		actionAlgorithm: 'actionSkeleton',
-	}),
-	Purgatorian: createEnemy({
-		name: '辺獄の亡者',
-		size: 'small',
-		minHP: 46,
-		maxHP: 50,
-		image: 'images/enemy/small/Skeleton_Purgatorian.png',
-		actionAlgorithm: 'actionPurgatorian',
-		actionCount: {onceAttackFlag: false},
-	}),
-	Sleepyhead: createEnemy({
-		name: 'スリーピィ',
-		size: 'small',
-		minHP: 22,
-		maxHP: 28,
-		image: 'images/enemy/small/Sleepyhead.png',
-		actionAlgorithm: 'actionSleepyhead',
-		actionFirst: 'buffPollen',
-	}),
+
+	// 第1階層・エリート
 	GoblinMonster: createEnemy({
 		name: 'ゴブリンモンスター',
 		size: 'middle',
@@ -303,16 +180,6 @@ const enemyList = {
 		maxHP: 86,
 		image: 'images/enemy/tall/Sorcerer.png',
 		actionAlgorithm: 'actionGoblinMonster',
-	}),
-	Ikelos: createEnemy({
-		name: 'イケロス',
-		size: 'middle',
-		minHP: 109,
-		maxHP: 111,
-		image: 'images/enemy/middle/Ikelos.png',
-		actionAlgorithm: 'actionIkelos',
-		actionFirst: 'buffBarrier',
-		actionCount: {attackCount: 0, AwakeningFlag: false},
 	}),
 	Despair: createEnemy({
 		name: '絶望',
@@ -332,6 +199,18 @@ const enemyList = {
 		actionAlgorithm: 'actionGrief',
 		actionFirst: 'buffMount',
 	}),
+	Ikelos: createEnemy({
+		name: 'イケロス',
+		size: 'middle',
+		minHP: 109,
+		maxHP: 111,
+		image: 'images/enemy/middle/Ikelos.png',
+		actionAlgorithm: 'actionIkelos',
+		actionFirst: 'buffBarrier',
+		actionCount: {attackCount: 0, AwakeningFlag: false},
+	}),
+
+	// 第2階層・通常戦（弱プールから出現）
 	Branwen: createEnemy({
 		name: 'ブランウェン',
 		size: 'tall',
@@ -341,37 +220,290 @@ const enemyList = {
 		actionAlgorithm: 'actionBranwen',
 		actionFirst: 'buffFirstBranwen',
 	}),
+	Lamia: createEnemy({
+		name: 'ラミア',
+		size: 'middle',
+		minHP: 95,
+		maxHP: 99,
+		image: 'images/enemy/middle/Lamia.png',
+		actionAlgorithm: 'actionLamia',
+		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+	BelleSylphid: createEnemy({
+		name: 'シルフィードベル',
+		size: 'small',
+		minHP: 68,
+		maxHP: 72,
+		image: 'images/enemy/small/BelleSylphid.png',
+		actionAlgorithm: 'actionBelleSylphid',
+		initialStatus: [{...buffStatus.armor, amount: 14}],
+		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+	Hornbird: createEnemy({
+		name: 'ホーンバード',
+		size: 'small',
+		minHP: 25,
+		maxHP: 31,
+		image: 'images/enemy/small/Bird_Hornbird.png',
+		actionAlgorithm: 'actionHornbird',
+		initialStatus: [{...buffStatus.flight, amount: 3}],
+		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+
+	// 第2階層・通常戦（強プールから出現）
+	Nopal: createEnemy({
+		name: 'ノパル',
+		size: 'small',
+		minHP: 75,
+		maxHP: 79,
+		image: 'images/enemy/small/Nopal.png',
+		actionAlgorithm: 'actionNopal',
+		initialStatus: [{...buffStatus.training, amount: 3}],
+		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+	GoblinMagi: createEnemy({
+		name: 'ゴブリンメイジ',
+		size: 'middle',
+		minHP: 48,
+		maxHP: 56,
+		image: 'images/enemy/middle/GoblinMagi.png',
+		actionAlgorithm: 'actionGoblinMagi',
+		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+	Trold: createEnemy({
+		name: 'トロール',
+		size: 'middle',
+		minHP: 76,
+		maxHP: 80,
+		image: 'images/enemy/middle/Trold.png',
+		actionAlgorithm: 'actionTrold',
+		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+	Hitodama: createEnemy({
+		name: 'ヒトダマ',
+		size: 'tall',
+		minHP: 114,
+		maxHP: 120,
+		image: 'images/enemy/tall/Hitodama.png',
+		actionAlgorithm: 'actionHitodama',
+		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+
+	// 第2階層・エリート
+	GoblinKing: createEnemy({
+		name: 'ゴブリンキング',
+		size: 'tall',
+		minHP: 140,
+		maxHP: 148,
+		image: 'images/enemy/tall/GoblinKing.png',
+		actionAlgorithm: 'actionGoblinKing',
+		actionCount: {last: ''},
+	}),
+	Setekh: createEnemy({
+		name: 'セト',
+		size: 'tall',
+		minHP: 160,
+		maxHP: 162,
+		image: 'images/enemy/tall/setekh.png',
+		actionAlgorithm: 'actionSetekh',
+		initialStatus: [{...buffStatus.painfulStab}],
+		actionCount: {step: 0, last: '', repeats: 0, multiUses: 0},
+	}),
+	Celeste: createEnemy({
+		name: 'セレスト',
+		size: 'tall',
+		minHP: 54,
+		maxHP: 60,
+		image: 'images/enemy/tall/Celeste.png',
+		actionAlgorithm: 'actionCeleste',
+		actionCount: {step: 0, last: '', repeats: 0},
+	}),
+
+	// 第2階層・ボスの召喚敵（マフス、クイーンビー）
+	Balthazar: createEnemy({
+		name: 'バルタザール',
+		size: 'small',
+		minHP: 52,
+		maxHP: 58,
+		image: 'images/enemy/small/Balthazar.png',
+		actionAlgorithm: 'actionOrb',
+		initialStatus: [{...buffStatus.minion}],
+		actionCount: {step: 0},
+	}),
+	Melchior: createEnemy({
+		name: 'メルキオール',
+		size: 'small',
+		minHP: 52,
+		maxHP: 58,
+		image: 'images/enemy/small/Melchior.png',
+		actionAlgorithm: 'actionOrb',
+		initialStatus: [{...buffStatus.minion}],
+		actionCount: {step: 0},
+	}),
+	AirDevil: createEnemy({
+		name: 'エアデビル',
+		size: 'small',
+		minHP: 38,
+		maxHP: 40,
+		image: 'images/enemy/small/Bee_AirDevil.png',
+		actionAlgorithm: 'actionAirDevil',
+		initialStatus: [{...buffStatus.minion}],
+		actionCount: {step: 0},
+	}),
+
+	// 第3階層・弱プールから出現
+	BlackMist: createEnemy({
+		name: '黒霧',
+		size: 'middle',
+		minHP: 48,
+		maxHP: 56,
+		image: 'images/enemy/middle/BlackMist.png',
+		actionAlgorithm: 'actionBlackMist',
+		actionFirst: 'setupBlackMist',
+		initialStatus: [buffStatus.lifeLink],
+		actionCount: {step: 0, last: ''},
+	}),
+	Hellhound: createEnemy({
+		name: 'ヘルハウンド',
+		size: 'middle',
+		minHP: 90,
+		maxHP: 96,
+		image: 'images/enemy/middle/Hellhound.png',
+		actionAlgorithm: 'actionHellhound',
+		initialStatus: [{...buffStatus.rage, amount: 3}],
+		actionCount: {step: 0, last: ''},
+	}),
+	WaterElemental: createEnemy({
+		name: 'ウォーターエレメンタル',
+		size: 'small',
+		minHP: 29,
+		maxHP: 35,
+		image: 'images/enemy/small/WaterElemental.png',
+		actionAlgorithm: 'actionWaterElemental',
+		actionCount: {step: 0, last: ''},
+	}),
+	EarthElemental: createEnemy({
+		name: 'アースエレメンタル',
+		size: 'small',
+		minHP: 30,
+		maxHP: 30,
+		image: 'images/enemy/small/EatthElemental.png',
+		actionAlgorithm: 'actionEarthElemental',
+		initialStatus: [{...buffStatus.explosive, amount: 3}],
+		actionCount: {step: 0, last: ''},
+	}),
+	WindElemental: createEnemy({
+		name: 'ウィンドエレメンタル',
+		size: 'small',
+		minHP: 42,
+		maxHP: 56,
+		image: 'images/enemy/small/WindElemental.png',
+		actionAlgorithm: 'actionWindElemental',
+		initialStatus: [{...buffStatus.counter, amount: 3}],
+		actionCount: {step: 0, last: '', boosts: 0},
+	}),
+
+	// 第3階層・強プールから出現
+	Zeuble: createEnemy({
+		name: 'ゼーブル',
+		size: 'tall',
+		minHP: 300,
+		maxHP: 300,
+		image: 'images/enemy/tall/Zeuble.png',
+		actionAlgorithm: 'actionZeuble',
+		actionCount: {step: 0, last: ''},
+	}),
+	Basilisk: createEnemy({
+		name: 'バジリスク',
+		size: 'tall',
+		minHP: 170,
+		maxHP: 170,
+		image: 'images/enemy/tall/Basilisk.png',
+		actionAlgorithm: 'actionBasilisk',
+		actionCount: {step: 0, last: ''},
+	}),
+	Gargoyle: createEnemy({
+		name: 'ガーゴイル',
+		size: 'small',
+		minHP: 40,
+		maxHP: 44,
+		image: 'images/enemy/small/Gargoyle.png',
+		actionAlgorithm: 'actionGargoyle',
+	}),
+	NecrosisBeacon: createEnemy({
+		name: 'ネクロシスビーコン',
+		size: 'tall',
+		minHP: 999,
+		maxHP: 999,
+		image: 'images/enemy/tall/NecrosisBeacon.png',
+		actionAlgorithm: 'actionNecrosisBeacon',
+		initialStatus: [{...buffStatus.Fading, amount: 5}, buffStatus.shifting],
+		actionCount: {step: 0, last: ''},
+	}),
+	Mining: createEnemy({
+		name: '採掘機',
+		size: 'tall',
+		minHP: 160,
+		maxHP: 160,
+		image: 'images/enemy/tall/Mining.png',
+		actionAlgorithm: 'actionMining',
+		initialStatus: [{...buffStatus.training, amount: 3}, buffStatus.reactive],
+		actionCount: {step: 0, last: ''},
+	}),
+
+	// 第3階層・エリートと召喚敵
+	Reptomancer: createEnemy({
+		name: 'レプトマンサー',
+		size: 'small',
+		minHP: 180,
+		maxHP: 190,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionReptomancer',
+		actionCount: {step: 0, last: ''},
+	}),
+	Dagger: createEnemy({
+		name: 'ダガー',
+		size: 'small',
+		minHP: 20,
+		maxHP: 25,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionDagger',
+		initialStatus: [buffStatus.minion],
+		actionCount: {step: 0, last: ''},
+	}),
+	GiantHead: createEnemy({
+		name: 'ジャイアントヘッド',
+		size: 'small',
+		minHP: 500,
+		maxHP: 500,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionGiantHead',
+		initialStatus: [buffStatus.slow],
+		actionCount: {step: 0, last: ''},
+	}),
+	Nemesis: createEnemy({
+		name: 'ネメシス',
+		size: 'small',
+		minHP: 185,
+		maxHP: 185,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionNemesis',
+		actionCount: {step: 0, last: ''},
+	}),
+
+	// テスト用（第4階層の仮編成にも使用）
+	Test: createEnemy({
+		name: 'ういなす',
+		size: 'small',
+		minHP: 10,
+		maxHP: 15,
+		image: 'images/enemy/small/uinasu_wind.png',
+		actionAlgorithm: 'actionTEST',
+	}),
 };
 
 const bossEnemyList = {
-	Mahus: createEnemy({
-		name: 'マフス',
-		size: 'boss',
-		minHP: 300,
-		maxHP: 300,
-		image: 'images/enemy/boss/Mahus.png',
-		actionAlgorithm: 'actionMahus',
-		initialStatus: [{...buffStatus.mount, amount: 3}],
-		actionCount: {step: 0},
-	}),
-	Hekatonkheir: createEnemy({
-		name: 'ヘカトンケイル',
-		size: 'boss',
-		minHP: 420,
-		maxHP: 420,
-		image: 'images/enemy/boss/Hekatonkheir.png',
-		actionAlgorithm: 'actionHekatonkheir',
-		actionCount: {step: 0, stances: 0, rageStep: 0},
-	}),
-	QueenBee: createEnemy({
-		name: 'クイーンビー',
-		size: 'boss',
-		minHP: 282,
-		maxHP: 282,
-		image: 'images/enemy/tall/QueenBee.png',
-		actionAlgorithm: 'actionQueenBeeBoss',
-		actionCount: {step: 0, last: ''},
-	}),
+	// 第1階層・ボス
 	GoldSlime: createEnemy({
 		name: 'ゴールドスライム',
 		size: 'boss',
@@ -400,6 +532,36 @@ const bossEnemyList = {
 		image: 'images/enemy/boss/Diablo.png',
 		actionAlgorithm: 'actionDiablo',
 		actionCount: {step: 0, inferno: false},
+	}),
+
+	// 第2階層・ボス
+	Mahus: createEnemy({
+		name: 'マフス',
+		size: 'boss',
+		minHP: 300,
+		maxHP: 300,
+		image: 'images/enemy/boss/Mahus.png',
+		actionAlgorithm: 'actionMahus',
+		initialStatus: [{...buffStatus.mount, amount: 3}],
+		actionCount: {step: 0},
+	}),
+	Hekatonkheir: createEnemy({
+		name: 'ヘカトンケイル',
+		size: 'boss',
+		minHP: 420,
+		maxHP: 420,
+		image: 'images/enemy/boss/Hekatonkheir.png',
+		actionAlgorithm: 'actionHekatonkheir',
+		actionCount: {step: 0, stances: 0, rageStep: 0},
+	}),
+	QueenBee: createEnemy({
+		name: 'クイーンビー',
+		size: 'boss',
+		minHP: 282,
+		maxHP: 282,
+		image: 'images/enemy/tall/QueenBee.png',
+		actionAlgorithm: 'actionQueenBeeBoss',
+		actionCount: {step: 0, last: ''},
 	}),
 };
 
@@ -533,27 +695,60 @@ const second_strongEnemiesPool = [
 const second_eliteEnemiesPool = [
 	{weight: 1000, enemiesFunc: decideGoblinKingGroup},
 	{weight: 1000, enemiesFunc(){
-		return [enemyList.Mining];
+		return [enemyList.Setekh];
 	}},
 	{weight: 1000, enemiesFunc(){
 		return [enemyList.Skeleton, enemyList.Celeste, enemyList.Purgatorian];
 	}},
 ];
 
-// 3階層目の敵プール（テスト用：正式な編成が決まるまでういなす1体を配置する）
+// 第3階層は弱3編成、強8編成、エリート3編成から各プール内で等確率に選ぶ。
 const third_easyEnemiesPool = [
-	{weight: 100, enemiesFunc(){
-		return [enemyList.Test];
+	{weight: 1, enemiesFunc(){
+		return [enemyList.BlackMist, enemyList.BlackMist, enemyList.BlackMist];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.Hellhound];
+	}},
+	{weight: 1, enemiesFunc(){
+		return decideElementals(3);
 	}},
 ];
 const third_strongEnemiesPool = [
-	{weight: 100, enemiesFunc(){
-		return [enemyList.Test];
+	{weight: 1, enemiesFunc(){
+		return decideElementals(4);
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.Zeuble];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.Branwen, ...decideElementals(2)];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.BlackMist, enemyList.BlackMist, enemyList.BlackMist];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.Basilisk];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.Gargoyle, enemyList.Gargoyle, enemyList.Gargoyle];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.NecrosisBeacon];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.Mining];
 	}},
 ];
 const third_eliteEnemiesPool = [
-	{weight: 100, enemiesFunc(){
-		return [enemyList.Test];
+	{weight: 1, enemiesFunc(){
+		return [enemyList.Dagger, enemyList.Reptomancer, enemyList.Dagger];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.GiantHead];
+	}},
+	{weight: 1, enemiesFunc(){
+		return [enemyList.Nemesis];
 	}},
 ];
 
@@ -603,203 +798,97 @@ const enemyActionType = {
 
 // 予兆と実行処理は同じ行動データを使い、抽選結果は個体のnextActionに保存する。
 const enemyMoves = {
-	// ホーンバード
-	peck: {
-		name: '連続ついばみ', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 1, count: 5,
+	// スライム共通（サイズによる数値は行動決定時に設定）
+	split: {
+		name: '分裂', func: 'executeSlimeSplit', type: enemyActionType.none, icon: 'Power1',
+		detail: '残りHPと同じHPの2体に分裂する。分裂前に倒すと阻止できる。',
 	},
-	dive: {
-		name: '急降下', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 12,
+	tackle: {
+		name: '体当たり', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
 	},
-	cry: {
-		name: '雄叫び', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
-		power: 1,
+	mucusShot: {
+		name: '粘液弾', func: 'executeSlimeShot', type: enemyActionType.debuffAndAttack, icon: 'Break',
 	},
-	ground: {
-		name: 'くちばし', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+	lick: {
+		name: '舐める', func: 'executeSlimeDebuff', type: enemyActionType.debuff, icon: 'Weakness1',
+	},
+
+	// ミノタウロス
+	minotaurRage: {
+		name: '激怒', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power2',
+		damage: 0, buff: 3, buffType: 'rage',
+	},
+	minotaurStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
 		damage: 3,
 	},
-	fly: {
-		name: '飛び立つ', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
-		detail: `${buffStatus.flight.name}を3回分回復する。`,
+
+	// ランページシェル、ガーゴイル
+	crusherStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 11,
 	},
-	stun: {
-		name: '気絶', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power1',
-		detail: 'このターンは行動できない。',
+	crusherGuard: {
+		name: '攻撃+防御', func: 'enemyAttackAndBlock', type: enemyActionType.blockAndAttack, icon: 'PowerAttack',
+		damage: 7, block: 5,
+	},
+	crusherPower: {
+		name: '興奮', func: 'enemyBlockAndBuff', type: enemyActionType.blockAndBuff, icon: 'Defense1',
+		damage: 0, block: 6, buff: 3, buffType: 'attackUp',
 	},
 
-	// シルフィードベル
-	claws: {
-		name: '双鋏', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 6, count: 2,
+	// ミートミキサー
+	skewerStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6,
 	},
-	siphon: {
-		name: '吸収', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 10, detail: '与えたHPダメージ分、自身を回復する。',
-	},
-	crush: {
-		name: '甲殻砕き', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 18, debuffType: 'frail', debuff: 2,
+	threaten: {
+		name: '威嚇', func: 'enemyDebuf', type: enemyActionType.debuff, icon: 'Weakness1',
+		damage: 0, debuff: 2, debuffType: 'weak',
 	},
 
-	// ラミア
-	bolts: {
-		name: '双魔弾', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 5, count: 2,
+	// ウラザナ
+	rivaStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6,
 	},
-	hex: {
-		name: '呪詛', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
-		debuffType: 'hex', detail: buffStatus.hex.effect,
-	},
-	blast: {
-		name: '魔力砲', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 18,
-	},
-	rupture: {
-		name: '破砕弾', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 10, debuffType: 'defenseDown', debuff: 2,
-	},
-	drain: {
-		name: '魔力吸収', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
-		debuffType: 'weak', debuff: 3, power: 3,
+	growth: {
+		name: '成長', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
+		damage: 0, buff: 3, buffType: 'attackUp',
 	},
 
-	// ヒトダマ
-	gaze: {
-		name: '惑乱の瞳', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
-		debuffType: 'confusion', detail: buffStatus.confusion.effect,
+	// スケルトン
+	skeletonStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 12,
 	},
-	tail: {
-		name: '尾撃', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 8, debuffType: 'defenseDown', debuff: 2,
-	},
-	bite: {
-		name: '噛みつき', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 15,
+	fear: {
+		name: '畏怖', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 7, debuff: 2, debuffType: 'weak',
 	},
 
-	// ノパル
-	thorns: {
-		name: '連棘', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 7, count: 3,
+	// 辺獄の亡者
+	purgatoryStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 13,
 	},
-	spores: {
-		name: '衰弱の花粉', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
-		debuffType: 'frail', secondDebuffType: 'weak', debuff: 2,
+	dread: {
+		name: '畏怖', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 8, debuff: 2, debuffType: 'defenseDown',
 	},
-
-	// 採掘機
-	miningPierce: {
-		name: '穿孔', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 21,
-	},
-	miningDrill: {
-		name: '連続穿孔', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 6, count: 2,
+	attackSealed: {
+		name: '凍結', func: 'enemyAttackAndDebuf', type: enemyActionType.debuff, icon: 'Break',
+		damage: 0, debuff: 2, debuffType: 'attackSealed',
 	},
 
-	// セレスト
-	celesteStrike: {
-		name: '深淵の一撃', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 7, abnormal: 1, abnormalType: 'Injury',
+	// スリーピィ
+	sleepyStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6,
 	},
-
-	// マフスと随伴機
-	mahusCall: {
-		name: '双機召喚', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power2',
-		summons: ['Balthazar', 'Melchior'],
-	},
-	doubleBeam: {
-		name: '二連砲', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 7, count: 2,
-	},
-	chargeBeam: {
-		name: '充填', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
-		block: 9, power: 3,
-	},
-	hyperBeam: {
-		name: 'ハイパービーム', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 45,
-	},
-	orbStrike: {
-		name: '攻撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 8,
-	},
-	orbGuard: {
-		name: '護衛', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
-		guardBoss: 12,
-	},
-	orbStasis: {
-		name: '停滞', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness2',
-		steal: true,
-	},
-
-	// ヘカトンケイル
-	champSlap: {
-		name: '平手打ち', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 12, debuffType: 'frail', secondDebuffType: 'defenseDown', debuff: 2,
-	},
-	champStrike: {
-		name: '強撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 16,
-	},
-	champGuard: {
-		name: '防御の構え', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
-		block: 15, barrier: 5,
-	},
-	champPower: {
-		name: '力溜め', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power1',
-		power: 2,
-	},
-	champTaunt: {
-		name: '挑発', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
-		debuffType: 'weak', secondDebuffType: 'defenseDown', debuff: 2,
-	},
-	champRage: {
-		name: '憤怒', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
-		power: 6,
-	},
-	champExecute: {
-		name: '処刑', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 10, count: 2,
-	},
-
-	// クイーンビー（ボス）とエアデビル
-	beeCall: {
-		name: '眷属召喚', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power2',
-		summons: ['AirDevil', 'AirDevil'],
-	},
-	queenStrike: {
-		name: '毒針', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 18,
-	},
-	queenRally: {
-		name: '女王の号令', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
-		block: 15, partyPower: 3,
-	},
-	queenCurse: {
-		name: '女王の呪縛', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness2',
-		debuffType: 'weak', secondDebuffType: 'defenseDown', thirdDebuff: 'frail', debuff: 3,
-	},
-	airDevilStrike: {
-		name: '突撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 7,
-	},
-
-	// ゴブリンキング
-	kingSmash: {
-		name: 'スマッシュ', func: 'executeGoblinKing', type: enemyActionType.attack, icon: 'Attack',
-		damage: 6, count: 3,
-	},
-	kingRally: {
-		name: '鼓舞', func: 'executeGoblinKing', type: enemyActionType.blockAndBuff, icon: 'Defense2',
-		partyPower: 3, block: 6,
-		detail: `全体に${buffStatus.attackUp.name}3、${buffStatus.minion.name}に6ブロックを付与する。`,
-	},
-	kingCall: {
-		name: 'みんな集まれ！', func: 'executeGoblinKing', type: enemyActionType.none, icon: 'Power2',
-		summon: 2, detail: `${buffStatus.minion.name}を2体召喚する。`,
+	sleepyGrowth: {
+		name: '成長', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
+		damage: 0, buff: 3, buffType: 'attackUp',
 	},
 
 	// 第1階層のゴブリン集団
@@ -832,18 +921,129 @@ const enemyMoves = {
 		damage: 9,
 	},
 
-	// トロール
-	slash: {
-		name: '斬撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+	// ゴブリンモンスター
+	goblinMonsterStrategy: {
+		name: '戦略', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
+		damage: 0, buff: 3, buffType: 'strategy',
+	},
+	goblinMonsterStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6,
+	},
+	goblinMonsterSting: {
+		name: '毒針', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 6, debuff: 3, debuffType: 'defenseDown',
+	},
+
+	// 絶望・悲哀
+	emotionStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 9,
+	},
+	emotionDaze: {
+		name: 'めまい', func: 'enemyCardDebuf', type: enemyActionType.debuff, icon: 'Weakness1',
+		damage: 0, abnormal: 2, abnormalType: 'Dizziness',
+	},
+
+	// イケロス
+	sleep: {
+		name: '睡眠中', func: '', type: enemyActionType.none, icon: 'Power2',
+		damage: 0,
+	},
+	ikelosStrike: {
+		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 18,
+	},
+	// 旧定義は同じ項目が重複していたため、実際に使われていた後者の回避率ダウンを維持する。
+	weaken: {
+		name: '戦略', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 0, debuff: 1, debuffType: 'dexterityDown',
+	},
+
+	// ブランウェン
+	branwenBlock: {
+		name: '防御', func: 'enemyBlock', type: enemyActionType.block, icon: 'Defense1',
+		damage: 0, block: 25,
+	},
+	branwenBreak: {
+		name: '攻撃+戦略', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 10, debuff: 5, debuffType: 'frail',
+	},
+	branwenDouble: {
+		name: '攻撃', func: 'enemyTimesAttack', type: enemyActionType.attack, icon: 'Attack',
+		damage: 10, count: 2,
+	},
+	branwenGuard: {
+		name: '攻撃+防御', func: 'enemyAttackAndBlock', type: enemyActionType.blockAndAttack, icon: 'Break',
+		damage: 10, block: 15,
+	},
+
+	// ラミア
+	bolts: {
+		name: '双魔弾', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 5, count: 2,
+	},
+	hex: {
+		name: '呪詛', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		debuffType: 'hex', detail: buffStatus.hex.effect,
+	},
+	blast: {
+		name: '魔力砲', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 18,
+	},
+	rupture: {
+		name: '破砕弾', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 10, debuffType: 'defenseDown', debuff: 2,
+	},
+	drain: {
+		name: '魔力吸収', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		debuffType: 'weak', debuff: 3, power: 3,
+	},
+
+	// シルフィードベル
+	claws: {
+		name: '双鋏', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6, count: 2,
+	},
+	siphon: {
+		name: '吸収', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 10, detail: '与えたHPダメージ分、自身を回復する。',
+	},
+	crush: {
+		name: '甲殻砕き', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 18, debuffType: 'frail', debuff: 2,
+	},
+
+	// ホーンバード
+	peck: {
+		name: '連続ついばみ', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 1, count: 5,
+	},
+	dive: {
+		name: '急降下', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
 		damage: 12,
 	},
-	flurry: {
-		name: '乱れ斬り', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
-		damage: 6, count: 3,
+	cry: {
+		name: '雄叫び', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		power: 1,
 	},
-	guard: {
-		name: '護衛', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
-		block: 15, detail: 'ゴブリンメイジに15ブロックを付与する。対象がいなければ自身を守る。',
+	ground: {
+		name: 'くちばし', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 3,
+	},
+	fly: {
+		name: '飛び立つ', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		detail: `${buffStatus.flight.name}を3回分回復する。`,
+	},
+
+	// ノパル
+	thorns: {
+		name: '連棘', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7, count: 3,
+	},
+	spores: {
+		name: '衰弱の花粉', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		debuffType: 'frail', secondDebuffType: 'weak', debuff: 2,
 	},
 
 	// ゴブリンメイジ
@@ -860,21 +1060,268 @@ const enemyMoves = {
 		damage: 8, debuffType: 'frail', debuff: 2,
 	},
 
-	// スライム共通（サイズによる数値は行動決定時に設定）
-	split: {
-		name: '分裂', func: 'executeSlimeSplit', type: enemyActionType.none, icon: 'Power1',
-		detail: '残りHPと同じHPの2体に分裂する。分裂前に倒すと阻止できる。',
+	// トロール
+	slash: {
+		name: '斬撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 12,
 	},
-	tackle: {
-		name: '体当たり', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
+	flurry: {
+		name: '乱れ斬り', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6, count: 3,
 	},
-	mucusShot: {
-		name: '粘液弾', func: 'executeSlimeShot', type: enemyActionType.debuffAndAttack, icon: 'Break',
-	},
-	lick: {
-		name: '舐める', func: 'executeSlimeDebuff', type: enemyActionType.debuff, icon: 'Weakness1',
+	guard: {
+		name: '護衛', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
+		block: 15, detail: 'ゴブリンメイジに15ブロックを付与する。対象がいなければ自身を守る。',
 	},
 
+	// ヒトダマ
+	gaze: {
+		name: '惑乱の瞳', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		debuffType: 'confusion', detail: buffStatus.confusion.effect,
+	},
+	tail: {
+		name: '尾撃', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 8, debuffType: 'defenseDown', debuff: 2,
+	},
+	bite: {
+		name: '噛みつき', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 15,
+	},
+
+	// ゴブリンキング
+	kingSmash: {
+		name: 'スマッシュ', func: 'executeGoblinKing', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6, count: 3,
+	},
+	kingRally: {
+		name: '鼓舞', func: 'executeGoblinKing', type: enemyActionType.blockAndBuff, icon: 'Defense2',
+		partyPower: 3, block: 6,
+		detail: `全体に${buffStatus.attackUp.name}3、${buffStatus.minion.name}に6ブロックを付与する。`,
+	},
+	kingCall: {
+		name: 'みんな集まれ！', func: 'executeGoblinKing', type: enemyActionType.none, icon: 'Power2',
+		summon: 2, detail: `${buffStatus.minion.name}を2体召喚する。`,
+	},
+
+	// セト
+	setekhPierce: {
+		name: '穿孔', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 21,
+	},
+	setekhDrill: {
+		name: '連続穿孔', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6, count: 2,
+	},
+
+	// セレスト
+	celesteStrike: {
+		name: '深淵の一撃', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 7, abnormal: 1, abnormalType: 'Injury',
+	},
+
+	// バルタザール・メルキオール
+	orbStrike: {
+		name: '攻撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 8,
+	},
+	orbGuard: {
+		name: '護衛', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
+		guardBoss: 12,
+	},
+	orbStasis: {
+		name: '停滞', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness2',
+		steal: true,
+	},
+
+	// エアデビル
+	airDevilStrike: {
+		name: '突撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7,
+	},
+
+	// 黒霧
+	blackMistGuard: {
+		name: '防御', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
+		block: 12,
+	},
+	blackMistStrike: {
+		name: '強打', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7,
+	},
+	blackMistDouble: {
+		name: '連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 8, count: 2,
+	},
+
+	// ヘルハウンド
+	hellhoundBurn: {
+		name: '灼熱弾', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 10, abnormal: 1, abnormalType: 'Burn', deckCard: 'Burn',
+	},
+	hellhoundBeam: {
+		name: '光線', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 15,
+	},
+
+	// ウォーターエレメンタル
+	repulse: {
+		name: '反発', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		deckCard: 'Dizziness', deckCount: 2,
+	},
+	waterElementalStrike: {
+		name: '突進', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 11,
+	},
+
+	// アースエレメンタル
+	earthElementalStrike: {
+		name: '突撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 9,
+	},
+	explode: {
+		name: '自爆', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power1',
+		blast: 30,
+	},
+
+	// ウィンドエレメンタル
+	windElementalStrike: {
+		name: '刺突', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7,
+	},
+	growSpikes: {
+		name: '針の強化', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		thorns: 2,
+	},
+
+	// ゼーブル
+	zeubleRoar: {
+		name: '咆哮', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		debuff: 'weak', secondDebuff: 'frail', turns: 3,
+	},
+	zeublePower: {
+		name: '強化', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		power: 3,
+	},
+	zeubleSmash: {
+		name: '強打', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 25,
+	},
+	zeubleBite: {
+		name: '噛みつき', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 5,
+	},
+
+	// バジリスク
+	constrict: {
+		name: '締め付け', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		constrict: 10,
+	},
+	basiliskStrike: {
+		name: '打撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 16,
+	},
+	basiliskSmash: {
+		name: '強打', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 22,
+	},
+
+	// ネクロシスビーコン
+	necrosisBeaconStrike: {
+		name: '崩壊の一撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 30,
+	},
+
+	// 採掘機
+	miningGuard: {
+		name: '防御攻撃', func: 'executeEnemyMove', type: enemyActionType.blockAndAttack, icon: 'PowerAttack',
+		damage: 15, block: 15,
+	},
+	miningDebuff: {
+		name: '弱体攻撃', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 10, debuff: 'defenseDown', secondDebuff: 'weak', turns: 2,
+	},
+	miningTriple: {
+		name: '三連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7, count: 3,
+	},
+	miningSmash: {
+		name: '強打', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 32,
+	},
+	implant: {
+		name: '寄生', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+	},
+
+	// レプトマンサー
+	daggerCall: {
+		name: 'ダガー召喚', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power1',
+	},
+	snakeBite: {
+		name: '蛇牙', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 13, count: 2, debuff: 'weak', turns: 2,
+	},
+	reptoStrike: {
+		name: '強襲', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 30,
+	},
+
+	// ダガー
+	daggerStab: {
+		name: '刺傷', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 9, abnormal: 1, abnormalType: 'Injury',
+	},
+	daggerBurst: {
+		name: '自爆', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 25,
+	},
+
+	// ジャイアントヘッド
+	headStrike: {
+		name: '打撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 13,
+	},
+	headWeak: {
+		name: '凝視', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		debuff: 'weak', turns: 1,
+	},
+	giantAttack: {
+		name: 'ジャイアントヘッドアタック', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 30,
+	},
+
+	// ネメシス
+	nemesisTriple: {
+		name: '三連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 6, count: 3,
+	},
+	scythe: {
+		name: '大鎌', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 45,
+	},
+	nemesisBurn: {
+		name: '業火', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		abnormal: 3, abnormalType: 'Burn',
+	},
+
+	// テスト用
+	testPoison: {
+		name: 'Test1', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'poison',
+		damage: 6, debuff: 2, debuffType: 'poison',
+	},
+	testDefenseDown: {
+		name: 'Test2', func: 'enemyDebuf', type: enemyActionType.debuff, icon: 'Weakness2',
+		damage: 0, debuff: 2, debuffType: 'defenseDown',
+	},
+	testPower: {
+		name: 'Test3', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
+		damage: 0, buff: 2, buffType: 'attackUp',
+	},
+	testMucus: {
+		name: 'Test3', func: 'enemyAttackAndCardDebuf', type: enemyActionType.debuffAndAttack, icon: 'poison',
+		damage: 8, abnormal: 2, abnormalType: 'Mucus',
+	},
+
+	// 第1階層・ボス
 	// ゴールドスライム
 	spray: {
 		name: '粘液散布', func: 'executeGoldSlime', type: enemyActionType.debuff, icon: 'Weakness2',
@@ -944,156 +1391,78 @@ const enemyMoves = {
 		name: '獄炎解放', func: 'executeDiablo', type: enemyActionType.debuffAndAttack, icon: 'Break',
 		damage: 2, count: 6, detail: '火傷をすべて強化し、火傷＋を3枚捨て札に加える。',
 	},
-	// テスト用
-	testPoison: {
-		name: 'Test1', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'poison',
-		damage: 6, debuff: 2, debuffType: 'poison',
+
+	// 第2階層・ボス
+	// マフス
+	mahusCall: {
+		name: '双機召喚', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power2',
+		summons: ['Balthazar', 'Melchior'],
 	},
-	testDefenseDown: {
-		name: 'Test2', func: 'enemyDebuf', type: enemyActionType.debuff, icon: 'Weakness2',
-		damage: 0, debuff: 2, debuffType: 'defenseDown',
+	doubleBeam: {
+		name: '二連砲', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 7, count: 2,
 	},
-	testPower: {
-		name: 'Test3', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
-		damage: 0, buff: 2, buffType: 'attackUp',
+	chargeBeam: {
+		name: '充填', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
+		block: 9, power: 3,
 	},
-	testMucus: {
-		name: 'Test3', func: 'enemyAttackAndCardDebuf', type: enemyActionType.debuffAndAttack, icon: 'poison',
-		damage: 8, abnormal: 2, abnormalType: 'Mucus',
+	hyperBeam: {
+		name: 'ハイパービーム', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 45,
 	},
 
-	// ミノタウロス
-	minotaurRage: {
-		name: '激怒', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power2',
-		damage: 0, buff: 3, buffType: 'rage',
+	// ヘカトンケイル
+	champSlap: {
+		name: '平手打ち', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 12, debuffType: 'frail', secondDebuffType: 'defenseDown', debuff: 2,
 	},
-	minotaurStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 3,
+	champStrike: {
+		name: '強撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 16,
 	},
-
-	// ランページシェル
-	crusherStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 11,
+	champGuard: {
+		name: '防御の構え', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
+		block: 15, barrier: 5,
 	},
-	crusherGuard: {
-		name: '攻撃+防御', func: 'enemyAttackAndBlock', type: enemyActionType.blockAndAttack, icon: 'PowerAttack',
-		damage: 7, block: 5,
+	champPower: {
+		name: '力溜め', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power1',
+		power: 2,
 	},
-	crusherPower: {
-		name: '興奮', func: 'enemyBlockAndBuff', type: enemyActionType.blockAndBuff, icon: 'Defense1',
-		damage: 0, block: 6, buff: 3, buffType: 'attackUp',
+	champTaunt: {
+		name: '挑発', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		debuffType: 'weak', secondDebuffType: 'defenseDown', debuff: 2,
 	},
-
-	// ミートミキサー
-	skewerStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 6,
+	champRage: {
+		name: '憤怒', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		power: 6,
 	},
-	threaten: {
-		name: '威嚇', func: 'enemyDebuf', type: enemyActionType.debuff, icon: 'Weakness1',
-		damage: 0, debuff: 2, debuffType: 'weak',
-	},
-
-	// ウラザナ
-	rivaStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 6,
-	},
-	growth: {
-		name: '成長', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
-		damage: 0, buff: 3, buffType: 'attackUp',
-	},
-
-	// スケルトン
-	skeletonStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 12,
-	},
-	fear: {
-		name: '畏怖', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 7, debuff: 2, debuffType: 'weak',
-	},
-
-	// 辺獄の亡者
-	purgatoryStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 13,
-	},
-	dread: {
-		name: '畏怖', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 8, debuff: 2, debuffType: 'defenseDown',
-	},
-	attackSealed: {
-		name: '凍結', func: 'enemyAttackAndDebuf', type: enemyActionType.debuff, icon: 'Break',
-		damage: 0, debuff: 2, debuffType: 'attackSealed',
-	},
-
-	// スリーピィ
-	sleepyStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 6,
-	},
-	sleepyGrowth: {
-		name: '成長', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
-		damage: 0, buff: 3, buffType: 'attackUp',
-	},
-
-	// ゴブリンモンスター
-	goblinMonsterStrategy: {
-		name: '戦略', func: 'enemyBuff', type: enemyActionType.buff, icon: 'Power1',
-		damage: 0, buff: 3, buffType: 'strategy',
-	},
-	goblinMonsterStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 6,
-	},
-	goblinMonsterSting: {
-		name: '毒針', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 6, debuff: 3, debuffType: 'defenseDown',
-	},
-
-	// イケロス
-	sleep: {
-		name: '睡眠中', func: '', type: enemyActionType.none, icon: 'Power2',
-		damage: 0,
-	},
-	ikelosStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 18,
-	},
-	// 旧定義は同じ項目が重複していたため、実際に使われていた後者の回避率ダウンを維持する。
-	weaken: {
-		name: '戦略', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 0, debuff: 1, debuffType: 'dexterityDown',
-	},
-	// 絶望・悲哀
-	emotionStrike: {
-		name: '攻撃', func: 'enemyAttack', type: enemyActionType.attack, icon: 'Attack',
-		damage: 9,
-	},
-	emotionDaze: {
-		name: 'めまい', func: 'enemyCardDebuf', type: enemyActionType.debuff, icon: 'Weakness1',
-		damage: 0, abnormal: 2, abnormalType: 'Dizziness',
-	},
-
-	// ブランウェン
-	branwenBlock: {
-		name: '防御', func: 'enemyBlock', type: enemyActionType.block, icon: 'Defense1',
-		damage: 0, block: 25,
-	},
-	branwenBreak: {
-		name: '攻撃+戦略', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'Break',
-		damage: 10, debuff: 5, debuffType: 'frail',
-	},
-	branwenDouble: {
-		name: '攻撃', func: 'enemyTimesAttack', type: enemyActionType.attack, icon: 'Attack',
+	champExecute: {
+		name: '処刑', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
 		damage: 10, count: 2,
 	},
-	branwenGuard: {
-		name: '攻撃+防御', func: 'enemyAttackAndBlock', type: enemyActionType.blockAndAttack, icon: 'Break',
-		damage: 10, block: 15,
+
+	// クイーンビー（ボス）
+	beeCall: {
+		name: '眷属召喚', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power2',
+		summons: ['AirDevil', 'AirDevil'],
+	},
+	queenStrike: {
+		name: '毒針', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 18,
+	},
+	queenRally: {
+		name: '女王の号令', func: 'executeEnemyMove', type: enemyActionType.blockAndBuff, icon: 'Defense2',
+		block: 15, partyPower: 3,
+	},
+	queenCurse: {
+		name: '女王の呪縛', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness2',
+		debuffType: 'weak', secondDebuffType: 'defenseDown', thirdDebuff: 'frail', debuff: 3,
+	},
+
+	// 気絶（ホーンバード・シルフィードベル・マフス）
+	stun: {
+		name: '気絶', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power1',
+		detail: 'このターンは行動できない。',
 	},
 };
 
@@ -1144,7 +1513,7 @@ function createEnemyMove(key, overrides = {}){
 	const {icon, ...definition} = enemyMoves[key];
 	const move = {...definition, ...overrides, image: `images/enemy/omen/${icon}.png`};
 	// 技キーで効果を切り替える行動だけに従来どおりkeyを保存する。
-	if(move.func === 'executeEnemyMove' || move.func === 'executeDiablo' || move.func === 'executeGoblinKing'){
+	if(move.func === 'executeEnemyMove' || move.func === 'executeDiablo' || move.func === 'executeGoblinKing' || key.startsWith('crusher')){
 		move.key = key;
 	}
 	// executeEnemyMove の実行用に弱体名と持続ターン数を分ける。
@@ -1188,404 +1557,6 @@ function selectEnemyMove(weights, logRoll = false){
 }
 
 /*******************************************************/
-/* actionHornbird：撃墜後は地上攻撃と再飛行を挟み、空中では直前と初手の制約を守る
-/*******************************************************/
-function actionHornbird(status){
-	if(!status.status.some(item => item.id === buffStatus.flight.id)){
-		return createEnemyMove(status.actionCount.last === 'ground' ? 'fly' : 'ground');
-	}
-	const last = status.actionCount.last;
-	const dive = last && last !== 'dive' ? 20 : 0;
-	const cry = last === 'cry' ? 0 : 30;
-	return selectEnemyMove({peck: 50, dive, cry});
-}
-
-/*******************************************************/
-/* actionBelleSylphid：初手と甲殻砕きの直後は双鋏と吸収だけを抽選する
-/*******************************************************/
-function actionBelleSylphid(status){
-	const last = status.actionCount.last;
-	return selectEnemyMove({claws: 40, siphon: 40, crush: last && last !== 'crush' ? 20 : 0});
-}
-
-/*******************************************************/
-/* actionLamia：双魔弾と呪詛の後に弱体と攻撃を交互に選ぶ
-/*******************************************************/
-function actionLamia(status){
-	const step = status.actionCount.step;
-	if(step < 2){
-		return createEnemyMove(step === 0 ? 'bolts' : 'hex');
-	}
-	if(step % 2 === 0){
-		return selectEnemyMove({rupture: 50, drain: 50});
-	}
-	return selectEnemyMove({bolts: 60, blast: 40});
-}
-
-/*******************************************************/
-/* actionHitodama：初手だけ混乱を付与し、その後は尾撃と噛みつきを抽選する
-/*******************************************************/
-function actionHitodama(status){
-	if(status.actionCount.step === 0){
-		return createEnemyMove('gaze');
-	}
-	return selectEnemyMove({tail: 40, bite: 60});
-}
-
-/*******************************************************/
-/* actionNopal：通常難易度では花粉の連続使用だけを禁止する
-/*******************************************************/
-function actionNopal(status){
-	if(status.actionCount.last === 'spores'){
-		return createEnemyMove('thorns');
-	}
-	return selectEnemyMove({thorns: 65, spores: 35});
-}
-
-/*******************************************************/
-/* actionMahus：初手に随伴機を召喚し、以降は6手の周期を繰り返す
-/*******************************************************/
-function actionMahus(status){
-	const step = status.actionCount.step;
-	const cycle = ['doubleBeam', 'chargeBeam', 'doubleBeam', 'chargeBeam', 'hyperBeam', 'stun'];
-	return createEnemyMove(step === 0 ? 'mahusCall' : cycle[(step - 1) % cycle.length]);
-}
-
-/*******************************************************/
-/* actionOrb：カードを預かるまでは停滞を優先する
-/*******************************************************/
-function actionOrb(status){
-	if(!status.actionCount.stolenCard && probability(75)){
-		return createEnemyMove('orbStasis');
-	}
-	return selectEnemyMove({orbStrike: 30, orbGuard: 70});
-}
-
-/*******************************************************/
-/* stealOrbCard：山札を優先し、最も希少なカードの中から1枚を隔離する
-/*******************************************************/
-function stealOrbCard(status){
-	const pile = myDeck.length ? myDeck : myTrash;
-	if(!pile.length || status.actionCount.stolenCard){
-		return;
-	}
-	const ranks = [rarity.starter, rarity.common, rarity.uncommon, rarity.rare];
-	const scores = pile.map(card => ranks.indexOf(card.rarity));
-	const highest = Math.max(...scores);
-	const candidates = scores.flatMap((score, index) => score === highest ? [index] : []);
-	const index = candidates[Math.floor(Math.random() * candidates.length)];
-	const card = pile === myDeck ? spliceDeck(index) : spliceTrash(index);
-	status.actionCount.stolenCard = card;
-	status.status.push({...buffStatus.stasis, effect: `撃破時に「${card.name}」を手札に戻す。手札が満杯なら捨て札に戻す。`});
-}
-
-/*******************************************************/
-/* releaseOrbCard：撃破時に停滞を解除し、手札上限を超えたカードは捨て札に戻す
-/*******************************************************/
-function releaseOrbCard(status){
-	const card = status.actionCount.stolenCard;
-	delete status.actionCount.stolenCard;
-	if(myHand.length < maxHandCardNum){
-		pushHand(card);
-	} else {
-		pushTrash(card);
-	}
-}
-
-/*******************************************************/
-/* actionHekatonkheir：前半の挑発と、憤怒後の処刑を通常行動より優先する
-/*******************************************************/
-function actionHekatonkheir(status){
-	const state = status.actionCount;
-	if(!state.rageStep){
-		if(status.remainHP < status.maxHP / 2){
-			return createEnemyMove('champRage');
-		}
-		if(state.step % 4 === 3){
-			return createEnemyMove('champTaunt');
-		}
-	} else if((state.step - state.rageStep) % 3 === 0){
-		return createEnemyMove('champExecute');
-	}
-	const weights = {champSlap: 25, champStrike: 45, champGuard: state.stances < 2 ? 15 : 0, champPower: 15};
-	delete weights[state.last];
-	return selectEnemyMove(weights);
-}
-
-/*******************************************************/
-/* actionQueenBeeBoss：初手召喚、4手目の呪縛、空き枠に応じた再召喚を決める
-/*******************************************************/
-function actionQueenBeeBoss(status){
-	const state = status.actionCount;
-	if(state.step === 0){
-		return createEnemyMove('beeCall');
-	}
-	if(state.step === 3){
-		return createEnemyMove('queenCurse');
-	}
-	const count = currentEnemies.filter(enemy => isMinion(enemy) && enemy.currentStatus.remainHP > 0).length;
-	const summon = count < enemyMoves.beeCall.summons.length ? 25 : 0;
-	return selectEnemyMove({beeCall: summon, queenStrike: 70 - summon, queenRally: state.last === 'queenRally' ? 0 : 30});
-}
-
-/*******************************************************/
-/* actionAirDevil：毎ターン突撃する
-/*******************************************************/
-function actionAirDevil(){
-	return createEnemyMove('airDevilStrike');
-}
-
-/*******************************************************/
-/* resolveBossSummons：全員の行動後、ボスの左右の空き枠だけを補充する
-/*******************************************************/
-function resolveBossSummons(){
-	const boss = currentEnemies.find(enemy => enemy.currentStatus.actionCount.pendingBossSummons);
-	if(!boss || boss.currentStatus.remainHP <= 0){
-		return;
-	}
-	const state = boss.currentStatus.actionCount;
-	const allies = state.pendingBossSummons.map((key, slot) => {
-		// 生存中の個体はHP・状態・予兆の履歴ごと維持する。
-		const ally = currentEnemies.find(enemy => enemy.currentStatus.actionCount.slot === slot);
-		if(ally && ally.currentStatus.remainHP > 0){
-			return ally;
-		}
-		const [unit] = deepCopyEnemies([enemyList[key]]);
-		const hp = unit.minHP + Math.floor(Math.random() * (unit.maxHP - unit.minHP + 1));
-		unit.currentStatus.maxHP = hp;
-		unit.currentStatus.remainHP = hp;
-		unit.currentStatus.actionCount.slot = slot;
-		return unit;
-	});
-	delete state.pendingBossSummons;
-	currentEnemies = [allies[0], boss, allies[1]];
-	currentEnemies.forEach((enemy, index) => {
-		enemy.currentStatus.divId = `enemy${index}`;
-	});
-	if(!currentEnemies.includes(currentTarget)){
-		currentTarget = boss;
-	}
-}
-
-/*******************************************************/
-/* isSummonerDefeated：召喚元が倒れたときだけミニオンを逃走させる
-/*******************************************************/
-function isSummonerDefeated(enemies){
-	return enemies.some(enemy => enemy.currentStatus.remainHP <= 0 &&
-		['actionGoblinKing', 'actionMahus', 'actionQueenBeeBoss'].includes(enemy.actionAlgorithm));
-}
-
-/*******************************************************/
-/* actionMining：単発は連続禁止、連撃は最大2回連続で選ぶ
-/*******************************************************/
-function actionMining(status){
-	const state = status.actionCount;
-	const move = selectEnemyMove({
-		miningPierce: state.last === 'miningPierce' ? 0 : 15,
-		miningDrill: state.last === 'miningDrill' && state.repeats >= 2 ? 0 : 85,
-	});
-	// 単発を挟んでも、実行済みの連撃回数だけ攻撃回数を増やす。
-	if(move.key === 'miningDrill'){
-		move.count += state.multiUses;
-	}
-	return move;
-}
-
-/*******************************************************/
-/* actionCeleste：毎ターン負傷を伴う攻撃を選ぶ
-/*******************************************************/
-function actionCeleste(){
-	return createEnemyMove('celesteStrike');
-}
-
-/*******************************************************/
-/* createGoblinMinions：通常戦の敵定義を変更せず、個体ごとにミニオン属性を付ける
-/*******************************************************/
-function createGoblinMinions(count){
-	const minions = deepCopyEnemies(enemyRandomOrganize(count, goblinMinionList));
-	for(const minion of minions){
-		minion.currentStatus.status.push({...buffStatus.minion});
-	}
-	return minions;
-}
-
-/*******************************************************/
-/* decideGoblinKingGroup：お供2体の後にキングが行動する編成を作る
-/*******************************************************/
-function decideGoblinKingGroup(){
-	return [...createGoblinMinions(2), enemyList.GoblinKing];
-}
-
-/*******************************************************/
-/* isMinion：召喚元の撃破時に逃走するお供を判定する
-/*******************************************************/
-function isMinion(enemy){
-	return enemy.currentStatus.status.some(item => item.id === buffStatus.minion.id);
-}
-
-/*******************************************************/
-/* actionGoblinKing：生存するお供の数と直前に実行した技から次の行動を抽選する
-/*******************************************************/
-function actionGoblinKing(status){
-	const count = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0 && isMinion(enemy)).length;
-	const last = status.actionCount.last;
-	let weights;
-	if(count === 0){
-		weights = {kingSmash: 25, kingCall: 75};
-	} else if(count === 1){
-		// 直前が攻撃のときだけ、召喚と鼓舞を5対3で抽選する。
-		weights = last === 'kingSmash' ? {kingCall: 5, kingRally: 3} : {kingSmash: 50, kingCall: 50};
-	} else {
-		weights = {kingSmash: 34, kingRally: 66};
-	}
-	// 同じ技を連続で使わない。予兆の表示や再開では履歴を更新しない。
-	delete weights[last];
-	return selectEnemyMove(weights);
-}
-
-/*******************************************************/
-/* executeGoblinKing：確定した予兆に従い、連撃・鼓舞・召喚予約を処理する
-/*******************************************************/
-function executeGoblinKing(enemy, player, animate, enemies){
-	const status = enemy.currentStatus;
-	const move = status.nextAction;
-	status.actionCount.last = move.key;
-	if(move.key === 'kingSmash'){
-		executeEnemyHits(enemy, player, animate, move);
-	} else if(move.key === 'kingRally'){
-		for(const ally of enemies){
-			if(ally.currentStatus.remainHP <= 0 || ally.currentStatus.status.some(item => item.id === dead.id)){
-				continue;
-			}
-			enemyActionStatusBuf(ally, animate, buffStatus.attackUp, move.partyPower);
-			if(isMinion(ally)){
-				enemyActionBlock(ally, animate, move.block);
-			}
-		}
-	} else if(move.key === 'kingCall' && !animate){
-		// 行動中は配列を変更せず、演出用のコピーでは再抽選しない。
-		status.actionCount.pendingSummon = move.summon;
-	}
-}
-
-/*******************************************************/
-/* resolveGoblinSummons：敵の行動終了後に空いた枠へお供を追加し、次ターンから行動させる
-/*******************************************************/
-function resolveGoblinSummons(){
-	const king = currentEnemies.find(enemy => enemy.actionAlgorithm === 'actionGoblinKing');
-	if(!king || king.currentStatus.remainHP <= 0 || !king.currentStatus.actionCount.pendingSummon){
-		return;
-	}
-	const state = king.currentStatus.actionCount;
-	const survivors = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0 && isMinion(enemy));
-	const count = Math.min(state.pendingSummon, goblinMinionLimit - survivors.length);
-	delete state.pendingSummon;
-	const newcomers = createGoblinMinions(count);
-	for(const minion of newcomers){
-		const hp = minion.minHP + Math.floor(Math.random() * (minion.maxHP - minion.minHP + 1));
-		minion.currentStatus.maxHP = hp;
-		minion.currentStatus.remainHP = hp;
-	}
-	// 生き残った個体のHP・チャージ・ターゲットは維持し、倒された個体の枠を再利用する。
-	currentEnemies = [...survivors, ...newcomers, king];
-	currentEnemies.forEach((enemy, index) => {
-		enemy.currentStatus.divId = `enemy${index}`;
-	});
-	if(!currentEnemies.includes(currentTarget)){
-		targetingEnemy();
-	}
-}
-
-/*******************************************************/
-/* decideGoblinGroup：各種の出現上限を守って8枠から4体を抽選する
-/*******************************************************/
-function decideGoblinGroup(){
-	const candidates = [
-		enemyList.GoblinGuardian, enemyList.GoblinCleric,
-		enemyList.GoblinMonk, enemyList.GoblinMonk,
-		enemyList.GoblinStranger, enemyList.GoblinStranger,
-		enemyList.Goblin, enemyList.Goblin,
-	];
-	return shuffleArray(candidates).slice(0, 4);
-}
-
-/*******************************************************/
-/* getGoblinAllies：ガーディアン自身と討伐済みの敵を護衛候補から除く
-/*******************************************************/
-function getGoblinAllies(status, enemies){
-	return enemies.filter(ally => ally.currentStatus !== status && ally.currentStatus.remainHP > 0 &&
-		!ally.currentStatus.status.some(item => item.id === dead.id));
-}
-
-/*******************************************************/
-/* actionGoblinGuardian：仲間がいればかばい、単独なら攻撃する
-/*******************************************************/
-function actionGoblinGuardian(status){
-	if(getGoblinAllies(status, currentEnemies).length === 0){
-		return createEnemyMove('guardianStrike');
-	}
-	// 行動時に生きている仲間から選び、実処理と演出で同じ相手を守るため抽選値を保存する。
-	return createEnemyMove('goblinGuard', {guardRoll: Math.random()});
-}
-
-/*******************************************************/
-/* actionGoblinMonk：怒りによる攻撃力補正を受ける通常攻撃を選ぶ
-/*******************************************************/
-function actionGoblinMonk(){
-	return createEnemyMove('monkStrike');
-}
-
-/*******************************************************/
-/* actionGoblinStranger：毎ターン弱体効果を伴うスマッシュを選ぶ
-/*******************************************************/
-function actionGoblinStranger(){
-	return createEnemyMove('goblinSmash');
-}
-
-/*******************************************************/
-/* actionGoblinCleric：初回は2回、以降は3回チャージしてから大技を放つ
-/*******************************************************/
-function actionGoblinCleric(status){
-	const step = status.actionCount.step;
-	return createEnemyMove(step % 4 === 2 ? 'clericBlast' : 'clericCharge');
-}
-
-/*******************************************************/
-/* actionGoblin：毎ターン通常攻撃を選ぶ
-/*******************************************************/
-function actionGoblin(){
-	return createEnemyMove('goblinStrike');
-}
-
-/*******************************************************/
-/* getGuardTarget：同じ編成で生きている護衛対象を取得する
-/*******************************************************/
-function getGuardTarget(enemies){
-	return enemies.find(enemy => enemy.actionAlgorithm === 'actionGoblinMagi' && enemy.currentStatus.remainHP > 0);
-}
-
-/*******************************************************/
-/* actionTrold：護衛対象がいなくなった後は護衛の代わりに三連撃を選ぶ
-/*******************************************************/
-function actionTrold(status){
-	const support = getGuardTarget(currentEnemies) ? 'guard' : 'flurry';
-	return selectEnemyMove({slash: 35, [support]: 65});
-}
-
-/*******************************************************/
-/* actionGoblinMagi：負傷時は回復を優先し、3回連続での回復は避ける
-/*******************************************************/
-function actionGoblinMagi(status){
-	const state = status.actionCount;
-	const wounded = currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0 &&
-		enemy.currentStatus.maxHP - enemy.currentStatus.remainHP >= enemyMoves.heal.heal);
-	if(wounded && (state.last !== 'heal' || state.repeats < 2)){
-		return createEnemyMove('heal');
-	}
-	return selectEnemyMove({chime: 60, chant: 40});
-}
-
-/*******************************************************/
 /* executeEnemyHits：攻撃開始時の予兆を使い、どちらかが倒れた時点で連撃を止める
 /*******************************************************/
 function executeEnemyHits(enemy, player, animate, move){
@@ -1613,6 +1584,43 @@ function executeEnemyMove(enemy, player, animate, enemies){
 	state.step++;
 	state.repeats = state.last === move.key ? state.repeats + 1 : 1;
 	state.last = move.key;
+	// 召喚・寄生は演出用のコピーでは予約せず、編成更新時・勝利時に一度だけ処理する。
+	if(move.key === 'daggerCall' && !animate){
+		state.callDagger = true;
+	}
+	if(move.key === 'implant' && !animate){
+		state.implanted = true;
+	}
+	if(move.thorns){
+		state.boosts++;
+		enemyActionStatusBuf(enemy, animate, buffStatus.counter, move.thorns);
+	}
+	if(move.constrict){
+		enemyActionStatusDebuff(enemy, player, animate, buffStatus.constricted, move.constrict);
+	}
+	if(move.deckCard){
+		const cards = Array.from({length: move.deckCount ?? 1}, () => deepCopyCard(abnormalCardList[move.deckCard]));
+		if(animate){
+			animatePlayerAddDeck(cards);
+		} else {
+			for(const card of cards){
+				insertAbnormalCard(card);
+			}
+		}
+	}
+	// 爆発は攻撃力や反射の影響を受けず、ブロックで軽減できる。
+	if(move.blast){
+		const blocked = Math.min(player.block, move.blast);
+		player.block -= blocked;
+		if(move.blast > blocked){
+			battleDamageHP(move.blast - blocked, player, animate, true);
+		}
+		if(animate){
+			enemyAttackWaitFlag = true;
+		}
+		status.remainHP = 0;
+		return;
+	}
 	// 予兆の再表示では進めず、実際に選んだ技の履歴だけを残す。
 	if(move.summons && !animate){
 		state.pendingBossSummons = move.summons;
@@ -1635,12 +1643,15 @@ function executeEnemyMove(enemy, player, animate, enemies){
 		status.status = status.status.filter(item => item.type !== statusType.debuff);
 		state.rageStep = state.step;
 	}
-	if(move.key === 'miningDrill'){
+	if(move.key === 'setekhDrill'){
 		state.multiUses++;
 	}
 	if(move.damage){
 		const before = player.remainHP;
 		executeEnemyHits(enemy, player, animate, move);
+		if(move.key === 'daggerBurst'){
+			status.remainHP = 0;
+		}
 		// 反射やカウンターで倒された場合は吸収で復活させない。
 		if(status.remainHP <= 0){
 			return;
@@ -1702,6 +1713,10 @@ function executeEnemyMove(enemy, player, animate, enemies){
 /*******************************************************/
 function applyEnemyHitEffects(enemy){
 	const status = enemy.currentStatus;
+	// 連撃でもHPを削ったヒットごとに、直前と異なる予兆へ変える。
+	if(status.status.some(item => item.id === buffStatus.reactive.id)){
+		status.nextAction = actionMining(status, true);
+	}
 	const flight = status.status.find(item => item.id === buffStatus.flight.id);
 	const armor = status.status.find(item => item.id === buffStatus.armor.id);
 	const training = status.status.find(item => item.id === buffStatus.training.id);
@@ -1740,16 +1755,6 @@ function resolveTrainingBlock(){
 				enemyActionBlock(enemy, true, amount);
 			}
 		}
-	}
-}
-
-/*******************************************************/
-/* setupLargeSlime：通常戦の抽選または親からの引き継ぎで最大HPが確定してから分裂値を設定する
-/*******************************************************/
-function setupLargeSlime(enemy){
-	const status = enemy.currentStatus;
-	if(status.maxHP > 1){
-		status.status.push({...buffStatus.slimeSplit, amount: Math.floor(status.maxHP / 2)});
 	}
 }
 
@@ -1977,8 +1982,10 @@ function enemyAttackAndCardDebuf(enemy, player, animate){
 }
 
 /*****************************************************************************/
-/* スライム・ボス・通常敵の行動決定と固有処理
+/* エネミーの行動決定と固有処理
 /*****************************************************************************/
+// 第1階層・スライム系
+
 /*******************************************************/
 /* actionTowerSlime：分裂を優先し、親は固定順、子は色と大きさで予兆を決める
 /*******************************************************/
@@ -2020,6 +2027,16 @@ function actionTowerSlime(status){
 }
 
 /*******************************************************/
+/* setupLargeSlime：通常戦の抽選または親からの引き継ぎで最大HPが確定してから分裂値を設定する
+/*******************************************************/
+function setupLargeSlime(enemy){
+	const status = enemy.currentStatus;
+	if(status.maxHP > 1){
+		status.status.push({...buffStatus.slimeSplit, amount: Math.floor(status.maxHP / 2)});
+	}
+}
+
+/*******************************************************/
 /* createSlimeDebuff：種類に対応する弱体効果と有効ターンを予兆に表示する
 /*******************************************************/
 function createSlimeDebuff(debuffType, turns){
@@ -2037,19 +2054,6 @@ function executeSlimeDebuff(enemy, player, animate){
 	const debuff = buffStatus[action.debuffType];
 	const active = player.statuses.some(item => item.id === debuff.id);
 	enemyActionStatusDebuff(enemy, player, animate, debuff, action.debuff + (active ? 0 : 1));
-}
-
-/*******************************************************/
-/* executeGoldSlime：粘液散布、溜め、強打の順に行動する
-/*******************************************************/
-function executeGoldSlime(enemy, player, animate){
-	const status = enemy.currentStatus;
-	if(status.nextAction.mucus){
-		executeSlimeShot(enemy, player, animate);
-	} else if(status.nextAction.damage){
-		enemyAttack(enemy, player, animate);
-	}
-	status.actionCount.step = (status.actionCount.step + 1) % goldSlimeActions.length;
 }
 
 /*******************************************************/
@@ -2112,38 +2116,769 @@ function resolveSlimeSplits(){
 	}
 }
 
+// 第1階層・弱プールから出現
+
+/*******************************************************/
+/* actionMinotaur：ミノタウロスの次の行動を決定する
+/*******************************************************/
+function actionMinotaur(status){
+	console.log('actionMinotaur');
+	// 1ターン目に必ず激怒を使用する。
+	return createEnemyMove(currentTurn === 1 ? 'minotaurRage' : 'minotaurStrike');
+}
+
+/*******************************************************/
+/* actionCrusher：ランページシェルの次の行動を決定する
+/*******************************************************/
+function actionCrusher(status){
+	console.log('actionCrusher');
+	return selectEnemyMove({crusherStrike: 25, crusherGuard: 30, crusherPower: 45});
+}
+
+/*******************************************************/
+/* actionSkewerfish：ミートミキサーの次の行動を決定する
+/*******************************************************/
+function actionSkewerfish(status){
+	console.log('actionSkewerfish');
+	return selectEnemyMove({skewerStrike: 75, threaten: 25});
+}
+
+/*******************************************************/
+/* actionRivacuda：ウラザナの次の行動を決定する
+/*******************************************************/
+function actionRivacuda(status){
+	console.log('actionRivacuda');
+	return selectEnemyMove({rivaStrike: 75, growth: 25});
+}
+
+// 第1階層・強プールから出現
+
+/*******************************************************/
+/* actionSkeleton：スケルトンの次の行動を決定する
+/*******************************************************/
+function actionSkeleton(status){
+	console.log('actionSkeleton');
+	return selectEnemyMove({skeletonStrike: 60, fear: 40});
+}
+
+/*******************************************************/
+/* actionPurgatorian：辺獄の亡者の次の行動を決定する
+/*******************************************************/
+function actionPurgatorian(status){
+	console.log('actionPurgatorian');
+	console.log(status);
+	// アタック封印は2ターン目以降に一度だけ候補に加える。
+	const state = status.actionCount;
+	console.log(state);
+	const attackSealed = !state.onceAttackFlag && currentTurn !== 1 ? 25 : 0;
+	const move = selectEnemyMove({purgatoryStrike: 45, dread: 55, attackSealed}, true);
+	if(move.name === enemyMoves.attackSealed.name){
+		state.onceAttackFlag = true;
+	}
+	return move;
+}
+
+/*******************************************************/
+/* actionSleepyhead：スリーピィの次の行動を決定する
+/*******************************************************/
+function actionSleepyhead(status){
+	console.log('actionSleepyhead');
+	return selectEnemyMove({sleepyStrike: 60, sleepyGrowth: 40});
+}
+
+/*******************************************************/
+/* buffPollen：戦闘開始時に花粉を付与する
+/*******************************************************/
+function buffPollen(enemyInfo, playerInfo, animationFlag){
+	// 花粉2を自身に付与
+	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.pollen, 2);
+}
+
+// 第1階層・ゴブリン集団
+
+/*******************************************************/
+/* decideGoblinGroup：各種の出現上限を守って8枠から4体を抽選する
+/*******************************************************/
+function decideGoblinGroup(){
+	const candidates = [
+		enemyList.GoblinGuardian, enemyList.GoblinCleric,
+		enemyList.GoblinMonk, enemyList.GoblinMonk,
+		enemyList.GoblinStranger, enemyList.GoblinStranger,
+		enemyList.Goblin, enemyList.Goblin,
+	];
+	return shuffleArray(candidates).slice(0, 4);
+}
+
+/*******************************************************/
+/* getGoblinAllies：ガーディアン自身と討伐済みの敵を護衛候補から除く
+/*******************************************************/
+function getGoblinAllies(status, enemies){
+	return enemies.filter(ally => ally.currentStatus !== status && ally.currentStatus.remainHP > 0 &&
+		!ally.currentStatus.status.some(item => item.id === dead.id));
+}
+
+/*******************************************************/
+/* actionGoblinGuardian：仲間がいればかばい、単独なら攻撃する
+/*******************************************************/
+function actionGoblinGuardian(status){
+	if(getGoblinAllies(status, currentEnemies).length === 0){
+		return createEnemyMove('guardianStrike');
+	}
+	// 行動時に生きている仲間から選び、実処理と演出で同じ相手を守るため抽選値を保存する。
+	return createEnemyMove('goblinGuard', {guardRoll: Math.random()});
+}
+
+/*******************************************************/
+/* actionGoblinMonk：怒りによる攻撃力補正を受ける通常攻撃を選ぶ
+/*******************************************************/
+function actionGoblinMonk(){
+	return createEnemyMove('monkStrike');
+}
+
+/*******************************************************/
+/* actionGoblinStranger：毎ターン弱体効果を伴うスマッシュを選ぶ
+/*******************************************************/
+function actionGoblinStranger(){
+	return createEnemyMove('goblinSmash');
+}
+
+/*******************************************************/
+/* actionGoblinCleric：初回は2回、以降は3回チャージしてから大技を放つ
+/*******************************************************/
+function actionGoblinCleric(status){
+	const step = status.actionCount.step;
+	return createEnemyMove(step % 4 === 2 ? 'clericBlast' : 'clericCharge');
+}
+
+/*******************************************************/
+/* actionGoblin：毎ターン通常攻撃を選ぶ
+/*******************************************************/
+function actionGoblin(){
+	return createEnemyMove('goblinStrike');
+}
+
+// 第1階層・エリート
+
+/*******************************************************/
+/* actionGoblinMonster：ゴブリンモンスターの次の行動を決定する
+/*******************************************************/
+function actionGoblinMonster(status){
+	console.log('actionGoblinMonster');
+	if(currentTurn === 1){
+		return createEnemyMove('goblinMonsterStrategy');
+	}
+	return selectEnemyMove({goblinMonsterStrike: 67, goblinMonsterSting: 33});
+}
+
+/*******************************************************/
+/* actionDespair：絶望の次の行動を決定する
+/*******************************************************/
+function actionDespair(status){
+	console.log('actionDespair');
+	// 1ターン目から絶望と悲哀が交互に攻撃とめまいを使う。
+	return createEnemyMove(emotionsActions[currentTurn % 2 === 0 ? 0 : 1]);
+}
+
+/*******************************************************/
+/* actionGrief：悲哀の次の行動を決定する
+/*******************************************************/
+function actionGrief(status){
+	console.log('actionGrief');
+	// 1ターン目から絶望と悲哀が交互に攻撃とめまいを使う。
+	return createEnemyMove(emotionsActions[currentTurn % 2 === 0 ? 1 : 0]);
+}
+
+/*******************************************************/
+/* buffMount：戦闘開始時に弱体無効を付与する
+/*******************************************************/
+function buffMount(enemyInfo, playerInfo, animationFlag){
+	// 弱体無効1を自身に付与
+	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.mount, 1);
+}
+
+/*******************************************************/
+/* actionIkelos：イケロスの次の行動を決定する
+/*******************************************************/
+function actionIkelos(status){
+	console.log('actionIkelos');
+	console.log(status);
+	if(status.status.some(item => item.id === buffStatus.sleep.id)){
+		return createEnemyMove('sleep');
+	}
+	// 起床後は通常攻撃2回と戦略を繰り返す。
+	if(status.actionCount.attackCount >= 2){
+		status.actionCount.attackCount = 0;
+		return createEnemyMove('weaken');
+	}
+	status.actionCount.attackCount++;
+	return createEnemyMove('ikelosStrike');
+}
+
+/*******************************************************/
+/* buffBarrier：戦闘開始時にブロックを付与する
+/*******************************************************/
+function buffBarrier(enemyInfo, playerInfo, animationFlag){
+	// ブロックを付与
+	enemyActionBlock(
+		enemyInfo,
+		animationFlag,
+		8,
+	);
+	// バリアを自身に付与
+	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.barrier, 8);
+	// 睡眠を付与
+	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.sleep, 3);
+}
+
+// 第2階層・弱プールから出現
+
+/*******************************************************/
+/* actionBranwen：ブランウェンの次の行動を決定する
+/*******************************************************/
+function actionBranwen(status){
+	console.log('actionBranwen');
+	if(currentTurn === 1){
+		return createEnemyMove('branwenBlock');
+	}
+	if(currentTurn === 2){
+		return createEnemyMove('branwenBreak');
+	}
+	// 3ターン目以降は奇数ターンに2連撃、偶数ターンに攻撃と防御を繰り返す。
+	return createEnemyMove(currentTurn % 2 === 1 ? 'branwenDouble' : 'branwenGuard');
+}
+
+/*******************************************************/
+/* buffFirstBranwen：ブランウェンの戦闘開始時効果を適用する
+/*******************************************************/
+function buffFirstBranwen(enemyInfo, playerInfo, animationFlag){
+	// ブロック40を自身に付与
+	enemyActionBlock(
+		enemyInfo,
+		animationFlag,
+		40,
+	);
+	// 弱体無効1を自身に付与
+	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.mount, 3);
+	// 英雄の盾を自身に付与
+	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.tears, '');
+
+}
+
+/*******************************************************/
+/* actionLamia：双魔弾と呪詛の後に弱体と攻撃を交互に選ぶ
+/*******************************************************/
+function actionLamia(status){
+	const step = status.actionCount.step;
+	if(step < 2){
+		return createEnemyMove(step === 0 ? 'bolts' : 'hex');
+	}
+	if(step % 2 === 0){
+		return selectEnemyMove({rupture: 50, drain: 50});
+	}
+	return selectEnemyMove({bolts: 60, blast: 40});
+}
+
+/*******************************************************/
+/* actionBelleSylphid：初手と甲殻砕きの直後は双鋏と吸収だけを抽選する
+/*******************************************************/
+function actionBelleSylphid(status){
+	const last = status.actionCount.last;
+	return selectEnemyMove({claws: 40, siphon: 40, crush: last && last !== 'crush' ? 20 : 0});
+}
+
+/*******************************************************/
+/* actionHornbird：撃墜後は地上攻撃と再飛行を挟み、空中では直前と初手の制約を守る
+/*******************************************************/
+function actionHornbird(status){
+	if(!status.status.some(item => item.id === buffStatus.flight.id)){
+		return createEnemyMove(status.actionCount.last === 'ground' ? 'fly' : 'ground');
+	}
+	const last = status.actionCount.last;
+	const dive = last && last !== 'dive' ? 20 : 0;
+	const cry = last === 'cry' ? 0 : 30;
+	return selectEnemyMove({peck: 50, dive, cry});
+}
+
+// 第2階層・強プールから出現
+
+/*******************************************************/
+/* actionNopal：通常難易度では花粉の連続使用だけを禁止する
+/*******************************************************/
+function actionNopal(status){
+	if(status.actionCount.last === 'spores'){
+		return createEnemyMove('thorns');
+	}
+	return selectEnemyMove({thorns: 65, spores: 35});
+}
+
+/*******************************************************/
+/* actionGoblinMagi：負傷時は回復を優先し、3回連続での回復は避ける
+/*******************************************************/
+function actionGoblinMagi(status){
+	const state = status.actionCount;
+	const wounded = currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0 &&
+		enemy.currentStatus.maxHP - enemy.currentStatus.remainHP >= enemyMoves.heal.heal);
+	if(wounded && (state.last !== 'heal' || state.repeats < 2)){
+		return createEnemyMove('heal');
+	}
+	return selectEnemyMove({chime: 60, chant: 40});
+}
+
+/*******************************************************/
+/* getGuardTarget：同じ編成で生きている護衛対象を取得する
+/*******************************************************/
+function getGuardTarget(enemies){
+	return enemies.find(enemy => enemy.actionAlgorithm === 'actionGoblinMagi' && enemy.currentStatus.remainHP > 0);
+}
+
+/*******************************************************/
+/* actionTrold：護衛対象がいなくなった後は護衛の代わりに三連撃を選ぶ
+/*******************************************************/
+function actionTrold(status){
+	const support = getGuardTarget(currentEnemies) ? 'guard' : 'flurry';
+	return selectEnemyMove({slash: 35, [support]: 65});
+}
+
+/*******************************************************/
+/* actionHitodama：初手だけ混乱を付与し、その後は尾撃と噛みつきを抽選する
+/*******************************************************/
+function actionHitodama(status){
+	if(status.actionCount.step === 0){
+		return createEnemyMove('gaze');
+	}
+	return selectEnemyMove({tail: 40, bite: 60});
+}
+
+// 第2階層・エリート
+
+/*******************************************************/
+/* createGoblinMinions：通常戦の敵定義を変更せず、個体ごとにミニオン属性を付ける
+/*******************************************************/
+function createGoblinMinions(count){
+	const minions = deepCopyEnemies(enemyRandomOrganize(count, goblinMinionList));
+	for(const minion of minions){
+		minion.currentStatus.status.push({...buffStatus.minion});
+	}
+	return minions;
+}
+
+/*******************************************************/
+/* decideGoblinKingGroup：お供2体の後にキングが行動する編成を作る
+/*******************************************************/
+function decideGoblinKingGroup(){
+	return [...createGoblinMinions(2), enemyList.GoblinKing];
+}
+
+/*******************************************************/
+/* actionGoblinKing：生存するお供の数と直前に実行した技から次の行動を抽選する
+/*******************************************************/
+function actionGoblinKing(status){
+	const count = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0 && isMinion(enemy)).length;
+	const last = status.actionCount.last;
+	let weights;
+	if(count === 0){
+		weights = {kingSmash: 25, kingCall: 75};
+	} else if(count === 1){
+		// 直前が攻撃のときだけ、召喚と鼓舞を5対3で抽選する。
+		weights = last === 'kingSmash' ? {kingCall: 5, kingRally: 3} : {kingSmash: 50, kingCall: 50};
+	} else {
+		weights = {kingSmash: 34, kingRally: 66};
+	}
+	// 同じ技を連続で使わない。予兆の表示や再開では履歴を更新しない。
+	delete weights[last];
+	return selectEnemyMove(weights);
+}
+
+/*******************************************************/
+/* executeGoblinKing：確定した予兆に従い、連撃・鼓舞・召喚予約を処理する
+/*******************************************************/
+function executeGoblinKing(enemy, player, animate, enemies){
+	const status = enemy.currentStatus;
+	const move = status.nextAction;
+	status.actionCount.last = move.key;
+	if(move.key === 'kingSmash'){
+		executeEnemyHits(enemy, player, animate, move);
+	} else if(move.key === 'kingRally'){
+		for(const ally of enemies){
+			if(ally.currentStatus.remainHP <= 0 || ally.currentStatus.status.some(item => item.id === dead.id)){
+				continue;
+			}
+			enemyActionStatusBuf(ally, animate, buffStatus.attackUp, move.partyPower);
+			if(isMinion(ally)){
+				enemyActionBlock(ally, animate, move.block);
+			}
+		}
+	} else if(move.key === 'kingCall' && !animate){
+		// 行動中は配列を変更せず、演出用のコピーでは再抽選しない。
+		status.actionCount.pendingSummon = move.summon;
+	}
+}
+
+/*******************************************************/
+/* resolveGoblinSummons：敵の行動終了後に空いた枠へお供を追加し、次ターンから行動させる
+/*******************************************************/
+function resolveGoblinSummons(){
+	const king = currentEnemies.find(enemy => enemy.actionAlgorithm === 'actionGoblinKing');
+	if(!king || king.currentStatus.remainHP <= 0 || !king.currentStatus.actionCount.pendingSummon){
+		return;
+	}
+	const state = king.currentStatus.actionCount;
+	const survivors = currentEnemies.filter(enemy => enemy.currentStatus.remainHP > 0 && isMinion(enemy));
+	const count = Math.min(state.pendingSummon, goblinMinionLimit - survivors.length);
+	delete state.pendingSummon;
+	const newcomers = createGoblinMinions(count);
+	for(const minion of newcomers){
+		const hp = minion.minHP + Math.floor(Math.random() * (minion.maxHP - minion.minHP + 1));
+		minion.currentStatus.maxHP = hp;
+		minion.currentStatus.remainHP = hp;
+	}
+	// 生き残った個体のHP・チャージ・ターゲットは維持し、倒された個体の枠を再利用する。
+	currentEnemies = [...survivors, ...newcomers, king];
+	currentEnemies.forEach((enemy, index) => {
+		enemy.currentStatus.divId = `enemy${index}`;
+	});
+	if(!currentEnemies.includes(currentTarget)){
+		targetingEnemy();
+	}
+}
+
+/*******************************************************/
+/* actionSetekh：単発は連続禁止、連撃は最大2回連続で選ぶ
+/*******************************************************/
+function actionSetekh(status){
+	const state = status.actionCount;
+	const move = selectEnemyMove({
+		setekhPierce: state.last === 'setekhPierce' ? 0 : 15,
+		setekhDrill: state.last === 'setekhDrill' && state.repeats >= 2 ? 0 : 85,
+	});
+	// 単発を挟んでも、実行済みの連撃回数だけ攻撃回数を増やす。
+	if(move.key === 'setekhDrill'){
+		move.count += state.multiUses;
+	}
+	return move;
+}
+
+/*******************************************************/
+/* actionCeleste：毎ターン負傷を伴う攻撃を選ぶ
+/*******************************************************/
+function actionCeleste(){
+	return createEnemyMove('celesteStrike');
+}
+
+// 第2階層・ボスの召喚敵
+
+/*******************************************************/
+/* actionOrb：カードを預かるまでは停滞を優先する
+/*******************************************************/
+function actionOrb(status){
+	if(!status.actionCount.stolenCard && probability(75)){
+		return createEnemyMove('orbStasis');
+	}
+	return selectEnemyMove({orbStrike: 30, orbGuard: 70});
+}
+
+/*******************************************************/
+/* stealOrbCard：山札を優先し、最も希少なカードの中から1枚を隔離する
+/*******************************************************/
+function stealOrbCard(status){
+	const pile = myDeck.length ? myDeck : myTrash;
+	if(!pile.length || status.actionCount.stolenCard){
+		return;
+	}
+	const ranks = [rarity.starter, rarity.common, rarity.uncommon, rarity.rare];
+	const scores = pile.map(card => ranks.indexOf(card.rarity));
+	const highest = Math.max(...scores);
+	const candidates = scores.flatMap((score, index) => score === highest ? [index] : []);
+	const index = candidates[Math.floor(Math.random() * candidates.length)];
+	const card = pile === myDeck ? spliceDeck(index) : spliceTrash(index);
+	status.actionCount.stolenCard = card;
+	status.status.push({...buffStatus.stasis, effect: `撃破時に「${card.name}」を手札に戻す。手札が満杯なら捨て札に戻す。`});
+}
+
+/*******************************************************/
+/* releaseOrbCard：撃破時に停滞を解除し、手札上限を超えたカードは捨て札に戻す
+/*******************************************************/
+function releaseOrbCard(status){
+	const card = status.actionCount.stolenCard;
+	delete status.actionCount.stolenCard;
+	if(myHand.length < maxHandCardNum){
+		pushHand(card);
+	} else {
+		pushTrash(card);
+	}
+}
+
+/*******************************************************/
+/* actionAirDevil：毎ターン突撃する
+/*******************************************************/
+function actionAirDevil(){
+	return createEnemyMove('airDevilStrike');
+}
+
+// 第3階層・通常戦
+
+/*******************************************************/
+/* decideElementals：エレメンタル3種を各2体ずつ用意し、重複を許す上限を2体として抽選する
+/*******************************************************/
+function decideElementals(count){
+	const elementals = [enemyList.WaterElemental, enemyList.EarthElemental, enemyList.WindElemental];
+	return shuffleArray([...elementals, ...elementals]).slice(0, count);
+}
+
+/*******************************************************/
+/* setupBlackMist：個体固有の打点と中央の個体を戦闘開始時に固定する
+/*******************************************************/
+function setupBlackMist(enemy){
+	const state = enemy.currentStatus.actionCount;
+	state.damage = 7 + Math.floor(Math.random() * 5);
+	state.center = currentEnemies[1] === enemy;
+}
+
+/*******************************************************/
+/* actionBlackMist：左右の個体だけ2手目以降に連撃を加え、防御と連撃の連続使用を防ぐ
+/*******************************************************/
+function actionBlackMist(status){
+	const state = status.actionCount;
+	const double = !state.center && state.step > 0;
+	const weight = double ? 3 : 5;
+	const move = selectEnemyMove({
+		blackMistGuard: state.last === 'blackMistGuard' ? 0 : weight,
+		blackMistStrike: weight,
+		blackMistDouble: double && state.last !== 'blackMistDouble' ? 4 : 0,
+	});
+	if(move.key === 'blackMistStrike'){
+		move.damage = state.damage;
+	}
+	return move;
+}
+
+/*******************************************************/
+/* resolveBlackMistRevival：戦闘が続いている場合だけ、待機した個体を2回目の敵ターン終了時に復活させる
+/*******************************************************/
+function resolveBlackMistRevival(){
+	for(const enemy of currentEnemies){
+		const status = enemy.currentStatus;
+		const state = status.actionCount;
+		if(!state.revive || --state.revive > 0){
+			continue;
+		}
+		status.remainHP = Math.floor(status.maxHP / 2);
+		status.block = 0;
+		status.status = [{...buffStatus.lifeLink}];
+		state.last = '';
+	}
+}
+
+/*******************************************************/
+/* actionHellhound：火傷を加える攻撃と単発攻撃を抽選する
+/*******************************************************/
+function actionHellhound(){
+	return selectEnemyMove({hellhoundBurn: 60, hellhoundBeam: 40});
+}
+
+/*******************************************************/
+/* actionWaterElemental：通常攻撃の直後は必ずめまいを加える
+/*******************************************************/
+function actionWaterElemental(status){
+	return selectEnemyMove({waterElementalStrike: status.actionCount.last === 'waterElementalStrike' ? 0 : 20, repulse: 80});
+}
+
+/*******************************************************/
+/* actionEarthElemental：爆発までの残りターンで攻撃と自爆を切り替える
+/*******************************************************/
+function actionEarthElemental(status){
+	return createEnemyMove(status.actionCount.step >= 2 ? 'explode' : 'earthElementalStrike');
+}
+
+/*******************************************************/
+/* actionWindElemental：反撃の強化は6回までとし、それ以降は攻撃する
+/*******************************************************/
+function actionWindElemental(status){
+	const state = status.actionCount;
+	if(state.boosts >= 6){
+		return createEnemyMove('windElementalStrike');
+	}
+	return createEnemyMove(state.last === 'windElementalStrike' || probability(50) ? 'growSpikes' : 'windElementalStrike');
+}
+
+/*******************************************************/
+/* actionZeuble：初手に弱体を付与し、噛みつきの回数を奇数ターンごとに増やす
+/*******************************************************/
+function actionZeuble(status){
+	const state = status.actionCount;
+	if(state.step === 0){
+		return createEnemyMove('zeubleRoar');
+	}
+	if(state.last === 'zeubleBite'){
+		return createEnemyMove('zeublePower');
+	}
+	if(probability(50)){
+		return createEnemyMove('zeubleBite', {count: Math.ceil(currentTurn / 2)});
+	}
+	return createEnemyMove(state.last === 'zeubleSmash' ? 'zeublePower' : 'zeubleSmash');
+}
+
+/*******************************************************/
+/* actionBasilisk：締め付けの有無で強打と締め付けを切り替える
+/*******************************************************/
+function actionBasilisk(status){
+	if(playerStatus.statuses.some(item => item.id === buffStatus.constricted.id)){
+		return selectEnemyMove({basiliskStrike: 1, basiliskSmash: 1});
+	}
+	return selectEnemyMove({basiliskStrike: 1, constrict: status.actionCount.last === 'constrict' ? 0 : 1});
+}
+
+/*******************************************************/
+/* actionGargoyle：ランページシェルと技を共有し、開幕の興奮を直前の行動として扱う
+/*******************************************************/
+function actionGargoyle(status){
+	const state = status.actionCount;
+	const move = selectEnemyMove({
+		crusherStrike: state.last === 'crusherStrike' ? 0 : 25,
+		crusherGuard: 30,
+		crusherPower: state.last === 'crusherPower' ? 0 : 45,
+	});
+	state.last = move.key;
+	return move;
+}
+
+/*******************************************************/
+/* actionNecrosisBeacon：毎ターン基本打点を10増やし、変化による一時減少はダメージ計算で適用する
+/*******************************************************/
+function actionNecrosisBeacon(status){
+	return createEnemyMove('necrosisBeaconStrike', {damage: enemyMoves.necrosisBeaconStrike.damage + 10 * status.actionCount.step});
+}
+
+/*******************************************************/
+/* actionMining：初手を3種類に限定し、被弾時は現在の予兆を抽選から除く
+/*******************************************************/
+function actionMining(status, reroll = false){
+	const state = status.actionCount;
+	if(!reroll && state.step === 0){
+		return selectEnemyMove({miningGuard: 1, miningDebuff: 1, miningTriple: 1});
+	}
+	const weights = {miningGuard: 30, miningDebuff: 20, miningTriple: 30, miningSmash: 10, implant: state.implanted ? 0 : 10};
+	if(reroll){
+		delete weights[status.nextAction.key];
+	}
+	return selectEnemyMove(weights);
+}
+
+// 第3階層・エリートと召喚敵
+
+/*******************************************************/
+/* actionReptomancer：初手は召喚し、以後は連続攻撃の制限とダガーの上限を考慮して抽選する
+/*******************************************************/
+function actionReptomancer(status){
+	const state = status.actionCount;
+	if(state.step === 0){
+		return createEnemyMove('daggerCall');
+	}
+	const full = currentEnemies.filter(enemy => isMinion(enemy) && enemy.currentStatus.remainHP > 0).length >= 4;
+	return selectEnemyMove({
+		daggerCall: full ? 0 : 1,
+		snakeBite: state.last === 'snakeBite' ? 0 : (full ? 2 : 1),
+		reptoStrike: state.last === 'reptoStrike' ? 0 : 1,
+	});
+}
+
+/*******************************************************/
+/* resolveDaggerSummons：自爆したダガーを除き、本体の左右に最大2体ずつ配置する
+/*******************************************************/
+function resolveDaggerSummons(){
+	const leader = currentEnemies.find(enemy => enemy.actionAlgorithm === 'actionReptomancer');
+	if(!leader || leader.currentStatus.remainHP <= 0){
+		return;
+	}
+	const state = leader.currentStatus.actionCount;
+	const daggers = currentEnemies.filter(enemy => enemy !== leader && enemy.currentStatus.remainHP > 0);
+	// 全員の行動が終わってから追加し、召喚ターンには攻撃させない。
+	if(state.callDagger && daggers.length < 4){
+		const [dagger] = deepCopyEnemies([enemyList.Dagger]);
+		const hp = dagger.minHP + Math.floor(Math.random() * (dagger.maxHP - dagger.minHP + 1));
+		dagger.currentStatus.maxHP = hp;
+		dagger.currentStatus.remainHP = hp;
+		daggers.push(dagger);
+	}
+	state.callDagger = false;
+	daggers.splice(Math.ceil(daggers.length / 2), 0, leader);
+	currentEnemies = daggers;
+	currentEnemies.forEach((enemy, index) => {
+		enemy.currentStatus.divId = `enemy${index}`;
+	});
+	if(!currentEnemies.includes(currentTarget)){
+		currentTarget = leader;
+	}
+}
+
+/*******************************************************/
+/* actionDagger：初回は負傷を加え、次の行動で自爆する
+/*******************************************************/
+function actionDagger(status){
+	return createEnemyMove(status.actionCount.step === 0 ? 'daggerStab' : 'daggerBurst');
+}
+
+/*******************************************************/
+/* actionGiantHead：4ターンの猶予後に強攻撃を開始し、最大70まで上昇させる
+/*******************************************************/
+function actionGiantHead(status){
+	const step = status.actionCount.step;
+	if(step < 4){
+		return selectEnemyMove({headStrike: 1, headWeak: 1});
+	}
+	return createEnemyMove('giantAttack', {damage: Math.min(70, enemyMoves.giantAttack.damage + (step - 4) * 5)});
+}
+
+/*******************************************************/
+/* actionNemesis：初手の大鎌と、大鎌・火傷の連続使用を禁止する
+/*******************************************************/
+function actionNemesis(status){
+	const state = status.actionCount;
+	return selectEnemyMove({
+		nemesisTriple: 35,
+		scythe: state.step && state.last !== 'scythe' ? 30 : 0,
+		nemesisBurn: state.last === 'nemesisBurn' ? 0 : 35,
+	});
+}
+
+// テスト用
+
+/*******************************************************/
+/* actionTEST：テスト用の敵の行動を決定する
+/*******************************************************/
+function actionTEST(status){
+	return selectEnemyMove({testPoison: 30, testDefenseDown: 30, testPower: 30, testMucus: 30});
+}
+
+/*******************************************************/
+/* testFirst：テスト用の敵の戦闘開始時効果を処理する
+/*******************************************************/
+function testFirst(enemyInfo, playerInfo, animationFlag){
+	// 開始時効果
+	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.defenseUp, 2);
+}
+
+// 第1階層・ボス（ゴールドスライムの行動決定はスライム共通の actionTowerSlime を使用）
+
+/*******************************************************/
+/* executeGoldSlime：粘液散布、溜め、強打の順に行動する
+/*******************************************************/
+function executeGoldSlime(enemy, player, animate){
+	const status = enemy.currentStatus;
+	if(status.nextAction.mucus){
+		executeSlimeShot(enemy, player, animate);
+	} else if(status.nextAction.damage){
+		enemyAttack(enemy, player, animate);
+	}
+	status.actionCount.step = (status.actionCount.step + 1) % goldSlimeActions.length;
+}
+
 /*******************************************************/
 /* setupDogu：攻撃態勢の開始時に次の変形までの必要ダメージを表示する
 /*******************************************************/
 function setupDogu(enemy){
 	const status = enemy.currentStatus;
 	status.status.push({...buffStatus.modeShift, amount: status.actionCount.threshold});
-}
-
-/*******************************************************/
-/* applyEnemyHPDamage：ブロックを通過したダメージを反映し、ボスの予兆を更新する
-/*******************************************************/
-function applyEnemyHPDamage(enemy, damage){
-	const status = enemy.currentStatus;
-	status.remainHP -= damage;
-	// 反撃で攻撃中に半減した場合も、その場では分裂せず次の予兆だけを変更する。
-	if(enemy.actionAlgorithm === 'actionTowerSlime' && status.remainHP > 0 &&
-		status.status.some(item => item.id === buffStatus.slimeSplit.id && status.remainHP <= item.amount)){
-		status.nextAction = actionTowerSlime(status);
-	}
-	const shift = status.status.find(item => item.id === buffStatus.modeShift.id);
-	if(!shift || damage <= 0 || status.remainHP <= 0){
-		return;
-	}
-	shift.amount -= damage;
-	if(shift.amount > 0){
-		return;
-	}
-	// 連撃の途中でも次の一撃からブロックを適用し、表示中の大技も取り消す。
-	status.status = status.status.filter(item => item !== shift);
-	status.block += 20;
-	status.actionCount.step = 4;
-	status.nextAction = actionDogu(status);
 }
 
 /*******************************************************/
@@ -2238,196 +2973,142 @@ function executeDiablo(enemy, player, animate){
 	state.step = action.key === 'inferno' ? 2 : state.step + 1;
 }
 
+// 第2階層・ボス
+
 /*******************************************************/
-/* actionTEST：テスト用の敵の行動を決定する
+/* actionMahus：初手に随伴機を召喚し、以降は6手の周期を繰り返す
 /*******************************************************/
-function actionTEST(status){
-	return selectEnemyMove({testPoison: 30, testDefenseDown: 30, testPower: 30, testMucus: 30});
+function actionMahus(status){
+	const step = status.actionCount.step;
+	const cycle = ['doubleBeam', 'chargeBeam', 'doubleBeam', 'chargeBeam', 'hyperBeam', 'stun'];
+	return createEnemyMove(step === 0 ? 'mahusCall' : cycle[(step - 1) % cycle.length]);
 }
 
 /*******************************************************/
-/* testFirst：テスト用の敵の戦闘開始時効果を処理する
+/* actionHekatonkheir：前半の挑発と、憤怒後の処刑を通常行動より優先する
 /*******************************************************/
-function testFirst(enemyInfo, playerInfo, animationFlag){
-	// 開始時効果
-	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.defenseUp, 2);
-}
-
-/*******************************************************/
-/* actionMinotaur：ミノタウロスの次の行動を決定する
-/*******************************************************/
-function actionMinotaur(status){
-	console.log('actionMinotaur');
-	// 1ターン目に必ず激怒を使用する。
-	return createEnemyMove(currentTurn === 1 ? 'minotaurRage' : 'minotaurStrike');
-}
-
-/*******************************************************/
-/* actionCrusher：ランページシェルの次の行動を決定する
-/*******************************************************/
-function actionCrusher(status){
-	console.log('actionCrusher');
-	return selectEnemyMove({crusherStrike: 25, crusherGuard: 30, crusherPower: 45});
-}
-
-/*******************************************************/
-/* actionSkewerfish：ミートミキサーの次の行動を決定する
-/*******************************************************/
-function actionSkewerfish(status){
-	console.log('actionSkewerfish');
-	return selectEnemyMove({skewerStrike: 75, threaten: 25});
-}
-
-/*******************************************************/
-/* actionRivacuda：ウラザナの次の行動を決定する
-/*******************************************************/
-function actionRivacuda(status){
-	console.log('actionRivacuda');
-	return selectEnemyMove({rivaStrike: 75, growth: 25});
-}
-
-/*******************************************************/
-/* actionSkeleton：スケルトンの次の行動を決定する
-/*******************************************************/
-function actionSkeleton(status){
-	console.log('actionSkeleton');
-	return selectEnemyMove({skeletonStrike: 60, fear: 40});
-}
-
-/*******************************************************/
-/* actionPurgatorian：辺獄の亡者の次の行動を決定する
-/*******************************************************/
-function actionPurgatorian(status){
-	console.log('actionPurgatorian');
-	console.log(status);
-	// アタック封印は2ターン目以降に一度だけ候補に加える。
+function actionHekatonkheir(status){
 	const state = status.actionCount;
-	console.log(state);
-	const attackSealed = !state.onceAttackFlag && currentTurn !== 1 ? 25 : 0;
-	const move = selectEnemyMove({purgatoryStrike: 45, dread: 55, attackSealed}, true);
-	if(move.name === enemyMoves.attackSealed.name){
-		state.onceAttackFlag = true;
+	if(!state.rageStep){
+		if(status.remainHP < status.maxHP / 2){
+			return createEnemyMove('champRage');
+		}
+		if(state.step % 4 === 3){
+			return createEnemyMove('champTaunt');
+		}
+	} else if((state.step - state.rageStep) % 3 === 0){
+		return createEnemyMove('champExecute');
 	}
-	return move;
+	const weights = {champSlap: 25, champStrike: 45, champGuard: state.stances < 2 ? 15 : 0, champPower: 15};
+	delete weights[state.last];
+	return selectEnemyMove(weights);
 }
 
 /*******************************************************/
-/* actionSleepyhead：スリーピィの次の行動を決定する
+/* actionQueenBeeBoss：初手召喚、4手目の呪縛、空き枠に応じた再召喚を決める
 /*******************************************************/
-function actionSleepyhead(status){
-	console.log('actionSleepyhead');
-	return selectEnemyMove({sleepyStrike: 60, sleepyGrowth: 40});
-}
-
-/*******************************************************/
-/* buffPollen：戦闘開始時に花粉を付与する
-/*******************************************************/
-function buffPollen(enemyInfo, playerInfo, animationFlag){
-	// 花粉2を自身に付与
-	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.pollen, 2);
-}
-
-/*******************************************************/
-/* actionGoblinMonster：ゴブリンモンスターの次の行動を決定する
-/*******************************************************/
-function actionGoblinMonster(status){
-	console.log('actionGoblinMonster');
-	if(currentTurn === 1){
-		return createEnemyMove('goblinMonsterStrategy');
+function actionQueenBeeBoss(status){
+	const state = status.actionCount;
+	if(state.step === 0){
+		return createEnemyMove('beeCall');
 	}
-	return selectEnemyMove({goblinMonsterStrike: 67, goblinMonsterSting: 33});
-}
-
-/*******************************************************/
-/* actionIkelos：イケロスの次の行動を決定する
-/*******************************************************/
-function actionIkelos(status){
-	console.log('actionIkelos');
-	console.log(status);
-	if(status.status.some(item => item.id === buffStatus.sleep.id)){
-		return createEnemyMove('sleep');
+	if(state.step === 3){
+		return createEnemyMove('queenCurse');
 	}
-	// 起床後は通常攻撃2回と戦略を繰り返す。
-	if(status.actionCount.attackCount >= 2){
-		status.actionCount.attackCount = 0;
-		return createEnemyMove('weaken');
+	const count = currentEnemies.filter(enemy => isMinion(enemy) && enemy.currentStatus.remainHP > 0).length;
+	const summon = count < enemyMoves.beeCall.summons.length ? 25 : 0;
+	return selectEnemyMove({beeCall: summon, queenStrike: 70 - summon, queenRally: state.last === 'queenRally' ? 0 : 30});
+}
+
+/*******************************************************/
+/* applySlowDamage：スローの倍率を予測値と実際のアタックに共通で適用する
+/*******************************************************/
+function applySlowDamage(damage, enemy){
+	const slow = enemy?.currentStatus?.status.find(item => item.id === buffStatus.slow.id);
+	return slow?.amount ? Math.floor(damage * (10 + slow.amount) / 10) : damage;
+}
+
+// 共通処理
+
+/*******************************************************/
+/* resolveBossSummons：全員の行動後、ボスの左右の空き枠だけを補充する
+/*******************************************************/
+function resolveBossSummons(){
+	const boss = currentEnemies.find(enemy => enemy.currentStatus.actionCount.pendingBossSummons);
+	if(!boss || boss.currentStatus.remainHP <= 0){
+		return;
 	}
-	status.actionCount.attackCount++;
-	return createEnemyMove('ikelosStrike');
-}
-
-/*******************************************************/
-/* buffBarrier：戦闘開始時にブロックを付与する
-/*******************************************************/
-function buffBarrier(enemyInfo, playerInfo, animationFlag){
-	// ブロックを付与
-	enemyActionBlock(
-		enemyInfo,
-		animationFlag,
-		8,
-	);
-	// バリアを自身に付与
-	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.barrier, 8);
-	// 睡眠を付与
-	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.sleep, 3);
-}
-
-/*******************************************************/
-/* actionDespair：絶望の次の行動を決定する
-/*******************************************************/
-function actionDespair(status){
-	console.log('actionDespair');
-	// 1ターン目から絶望と悲哀が交互に攻撃とめまいを使う。
-	return createEnemyMove(emotionsActions[currentTurn % 2 === 0 ? 0 : 1]);
-}
-
-/*******************************************************/
-/* actionGrief：悲哀の次の行動を決定する
-/*******************************************************/
-function actionGrief(status){
-	console.log('actionGrief');
-	// 1ターン目から絶望と悲哀が交互に攻撃とめまいを使う。
-	return createEnemyMove(emotionsActions[currentTurn % 2 === 0 ? 1 : 0]);
-}
-
-/*******************************************************/
-/* buffMount：戦闘開始時に弱体無効を付与する
-/*******************************************************/
-function buffMount(enemyInfo, playerInfo, animationFlag){
-	// 弱体無効1を自身に付与
-	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.mount, 1);
-}
-
-/*******************************************************/
-/* actionBranwen：ブランウェンの次の行動を決定する
-/*******************************************************/
-function actionBranwen(status){
-	console.log('actionBranwen');
-	if(currentTurn === 1){
-		return createEnemyMove('branwenBlock');
+	const state = boss.currentStatus.actionCount;
+	const allies = state.pendingBossSummons.map((key, slot) => {
+		// 生存中の個体はHP・状態・予兆の履歴ごと維持する。
+		const ally = currentEnemies.find(enemy => enemy.currentStatus.actionCount.slot === slot);
+		if(ally && ally.currentStatus.remainHP > 0){
+			return ally;
+		}
+		const [unit] = deepCopyEnemies([enemyList[key]]);
+		const hp = unit.minHP + Math.floor(Math.random() * (unit.maxHP - unit.minHP + 1));
+		unit.currentStatus.maxHP = hp;
+		unit.currentStatus.remainHP = hp;
+		unit.currentStatus.actionCount.slot = slot;
+		return unit;
+	});
+	delete state.pendingBossSummons;
+	currentEnemies = [allies[0], boss, allies[1]];
+	currentEnemies.forEach((enemy, index) => {
+		enemy.currentStatus.divId = `enemy${index}`;
+	});
+	if(!currentEnemies.includes(currentTarget)){
+		currentTarget = boss;
 	}
-	if(currentTurn === 2){
-		return createEnemyMove('branwenBreak');
-	}
-	// 3ターン目以降は奇数ターンに2連撃、偶数ターンに攻撃と防御を繰り返す。
-	return createEnemyMove(currentTurn % 2 === 1 ? 'branwenDouble' : 'branwenGuard');
 }
 
 /*******************************************************/
-/* buffFirstBranwen：ブランウェンの戦闘開始時効果を適用する
+/* isMinion：召喚元の撃破時に逃走するお供を判定する
 /*******************************************************/
-function buffFirstBranwen(enemyInfo, playerInfo, animationFlag){
-	// ブロック40を自身に付与
-	enemyActionBlock(
-		enemyInfo,
-		animationFlag,
-		40,
-	);
-	// 弱体無効1を自身に付与
-	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.mount, 3);
-	// 英雄の盾を自身に付与
-	enemyActionStatusBuf(enemyInfo, animationFlag, buffStatus.tears, '');
+function isMinion(enemy){
+	return enemy.currentStatus.status.some(item => item.id === buffStatus.minion.id);
+}
 
+/*******************************************************/
+/* isSummonerDefeated：召喚元が倒れたときだけミニオンを逃走させる
+/*******************************************************/
+function isSummonerDefeated(enemies){
+	return enemies.some(enemy => enemy.currentStatus.remainHP <= 0 &&
+		['actionGoblinKing', 'actionMahus', 'actionQueenBeeBoss', 'actionReptomancer'].includes(enemy.actionAlgorithm));
+}
+
+/*******************************************************/
+/* applyEnemyHPDamage：ブロックを通過したダメージを反映し、ボスの予兆を更新する
+/*******************************************************/
+function applyEnemyHPDamage(enemy, damage){
+	const status = enemy.currentStatus;
+	// 毒や反射など、アタック以外のHP減少にもダメージカットと変化を適用する。
+	if(damage > 0 && status.status.some(item => item.id === buffStatus.damageCut.id)){
+		damage = 1;
+	}
+	if(damage > 0 && status.status.some(item => item.id === buffStatus.shifting.id)){
+		enemyActionStatusBuf(enemy, false, buffStatus.attackDown, damage);
+		enemyActionStatusBuf(enemy, false, buffStatus.invalidAttackDown, damage);
+	}
+	status.remainHP -= damage;
+	// 反撃で攻撃中に半減した場合も、その場では分裂せず次の予兆だけを変更する。
+	if(enemy.actionAlgorithm === 'actionTowerSlime' && status.remainHP > 0 &&
+		status.status.some(item => item.id === buffStatus.slimeSplit.id && status.remainHP <= item.amount)){
+		status.nextAction = actionTowerSlime(status);
+	}
+	const shift = status.status.find(item => item.id === buffStatus.modeShift.id);
+	if(!shift || damage <= 0 || status.remainHP <= 0){
+		return;
+	}
+	shift.amount -= damage;
+	if(shift.amount > 0){
+		return;
+	}
+	// 連撃の途中でも次の一撃からブロックを適用し、表示中の大技も取り消す。
+	status.status = status.status.filter(item => item !== shift);
+	status.block += 20;
+	status.actionCount.step = 4;
+	status.nextAction = actionDogu(status);
 }
 
 /*************************************************************************************/

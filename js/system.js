@@ -263,7 +263,15 @@ function removeSelectedDeckCards(count){
 /* spliceOriginalDeck：所有デッキの指定位置からカードを取り出す
 /*******************************************************/
 function spliceOriginalDeck(index){
-	return myOriginalDeck.splice(index, 1)[0];
+	const removed = myOriginalDeck.splice(index, 1)[0];
+	// 寄生は所有デッキからの削除・変化でのみ発動し、戦闘中の廃棄では発動しない。
+	if(removed?.amount.removeMaxHP){
+		playerStatus.maxHP = Math.max(1, playerStatus.maxHP - removed.amount.removeMaxHP);
+		playerStatus.remainHP = Math.min(playerStatus.remainHP, playerStatus.maxHP);
+		setLocalStorage(keyContinuePlayerStatus, playerStatus);
+		updateHPDom();
+	}
+	return removed;
 }
 
 /*******************************************************/

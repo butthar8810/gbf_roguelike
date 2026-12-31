@@ -10,7 +10,7 @@ const firstReadyBonuses = [
 ];
 const secondReadyBonuses = [
 	{text: 'ランダムなノーマルAFを1個獲得', action: 'artifact', rarity: artifactRarity.common},
-	{text: '「デスが描かれたカード」を獲得<br>最初の3回の戦闘で、敵のHPを1にする', action: 'weaken'},
+	{text: '最初の3回の戦闘で、敵のHPを1にする', action: 'weaken'},
 	{text: 'ゴールド100獲得', action: 'gold', amount: 100},
 	{text: '最大HP+10%', action: 'maxHP', percent: 10},
 	{text: 'ランダムなポーションを3個獲得', action: 'potions', amount: 3},
@@ -25,13 +25,13 @@ const thirdReadyBonuses = [
 	{text: '最大HP+20%', action: 'maxHP', percent: 20},
 ];
 const thirdReadyPenalties = [
-	{text: '現在のHPの30%を失い、', action: 'loseHP', percent: 30},
+	{text: '現在HPの30%を失い、', action: 'loseHP', percent: 30},
 	{text: '最大HPを10%減らし、', action: 'loseMaxHP', percent: 10},
 	{text: 'ゴールドを全て失い、', action: 'loseGold'},
 	{text: '呪いを獲得し、', action: 'curse'},
 ];
 const fourthReadyBonus = {
-	text: '初期AFを失い、ランダムなボスAFを獲得', action: 'artifact', rarity: artifactRarity.boss,
+	text: '初期AFを失い,ランダムなボスAFを獲得', action: 'artifact', rarity: artifactRarity.boss,
 };
 const readyCardTitles = {
 	choose: '獲得する',
