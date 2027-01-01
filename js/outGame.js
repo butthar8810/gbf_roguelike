@@ -34,6 +34,9 @@ function startGame(){
 			//戦闘再開
 			continueBattle();
 			break;
+		case continueFlag.eventArea:
+			showRoomEvent(getLocalStorage(keyContinueEvent));
+			break;
 		case continueFlag.restArea:
 			//休憩再開
 			startRestEvent();
@@ -302,6 +305,12 @@ function bindStageChoice(mapDiv, row, column){
 /* enterRandomRoom：封印櫃の入室回数に応じて宝箱またはランダムイベントに進む
 /*******************************************************/
 function enterRandomRoom(){
+	if(ownedArtifact('roomSerpent')){
+		getMoney(50);
+		setLocalStorage(keyContinuePlayerStatus, playerStatus);
+		updateMoneyDom();
+		updateHPDom();
+	}
 	const sealed = ownedArtifact('randomRoom');
 	if(sealed){
 		// 4部屋目でカウントを0に戻し、宝箱に移る前に保存する。
@@ -313,13 +322,7 @@ function enterRandomRoom(){
 			return;
 		}
 	}
-	if(typeof startRandomEvent === 'function'){
-		startRandomEvent();
-		return;
-	}
-	// ランダムイベント本体が未実装の間は、そのまま次の階に進める。
-	displayRestEventArea();
-	appendTalkingBtn('塔へ上る').one('click', climbTowerContinue);
+	startRandomEvent();
 }
 
 /*******************************************************/

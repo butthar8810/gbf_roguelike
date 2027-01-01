@@ -1383,6 +1383,142 @@ const normalArtifact = {
 		}
 	},
 	/*******************************イベント***************************************/
+	roomIdol: {
+		name: '黄金の偶像',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '戦闘報酬のゴールドが25%増える。',
+		image: 'images/artifact/Amber.png',
+		amount: {},
+	},
+	roomBlood: {
+		name: '血塗られた偶像',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: 'ゴールドを得るたびHPを5回復。',
+		image: 'images/artifact/Drop.png',
+		amount: {},
+	},
+	roomMask: {
+		name: 'レッドマスク',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: `戦闘開始時、敵全体に${buffStatus.weak.name}1を付与。`,
+		image: 'images/artifact/EmblemOfDevilry.png',
+		amount: {},
+	},
+	roomMushroom: {
+		name: 'おかしなマッシュルーム',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: `${buffStatus.defenseDown.name}による被ダメージ増加を25%に抑える。`,
+		image: 'images/artifact/FanTail.png',
+		amount: {},
+	},
+	roomMuscle: {
+		name: '突然変異性筋肥大',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: `戦闘開始時、そのターンだけ${buffStatus.attackUp.name}3を得る。`,
+		image: 'images/artifact/Crystal.png',
+		amount: {},
+	},
+	roomTongs: {
+		name: '捻じれたトング',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: 'ターン開始時、手札の1枚を戦闘中強化。',
+		image: 'images/artifact/Arrowhead.png',
+		amount: {},
+	},
+	roomPower: {
+		name: '教えの書',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '戦闘開始時、ランダムなパワー1枚を手札に加える。そのターンはコスト0。',
+		image: 'images/artifact/Dawn.png',
+		amount: {},
+	},
+	roomGift: {
+		name: 'ヌロスの贈り物',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '戦闘報酬のSSレアカードの抽選重みが3倍。',
+		image: 'images/artifact/CoronationRing.png',
+		amount: {},
+	},
+	roomNecro: {
+		name: 'ネクロノミコン',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '各ターン最初にエナジー2以上を消費したアタックを2回発動。獲得時に呪われる。',
+		image: 'images/artifact/CurseAmulet.png',
+		amount: {Count: 0},
+	},
+	roomCodex: {
+		name: 'ニルリーのコーデックス',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: 'ターン終了時、3枚から1枚選び山札に加えられる。',
+		image: 'images/artifact/Codex.png',
+		amount: {},
+	},
+	roomBloom: {
+		name: '花の印',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: 'HPを回復できない。復活も無効。',
+		image: 'images/artifact/Annihilation.png',
+		amount: {},
+	},
+	roomCleric: {
+		name: '聖職者の顔',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '戦闘終了時、最大HPが1増える。',
+		image: 'images/artifact/EmblemOfDivinity.png',
+		amount: {},
+	},
+	roomSerpent: {
+		name: 'サーペントの頭',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '？マスに入るたび50ゴールドを得る。',
+		image: 'images/artifact/Eye.png',
+		amount: {},
+	},
+	roomHungry: {
+		name: 'ヌロスの飢えた顔',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '次の宝箱が空になる。',
+		image: 'images/artifact/Apple.png',
+		amount: {Count: 1},
+	},
+	roomGremlin: {
+		name: 'グレムリンの顔',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: `戦闘開始時、${buffStatus.weak.name}1を受ける。`,
+		image: 'images/artifact/EmblemOfHumanity.png',
+		amount: {},
+	},
+	roomCult: {
+		name: '狂信者の仮面',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '戦闘開始時に雄叫びを上げる。',
+		image: 'images/artifact/Cloth.png',
+		amount: {},
+	},
+	roomPoop: {
+		name: '精霊のふん',
+		rarity: artifactRarity.event,
+		dedicated: artifactdedicated.common,
+		effect: '精霊が残したお礼の品。',
+		image: 'images/artifact/Camp.png',
+		amount: {},
+	},
 	deathCard: {
 		name: 'デスが描かれたカード',
 		rarity: artifactRarity.event,
@@ -1434,7 +1570,7 @@ function setupArtifact(){
 /*******************************************************/
 function getArtifact(artifact, applyGetEffect = true){
 	// 所持品の残り回数を抽選元の定義と共有しない。
-	if(artifact.amount?.Count != null){
+	if(artifact.amount?.Count != null || artifact === normalArtifact.roomCodex){
 		artifact = {...artifact, amount: {...artifact.amount}};
 	}
 	if('replace' in artifact){
@@ -2294,7 +2430,7 @@ function effectRandomUpgrade(amount){
 				} else if(card.class === cardClass.djeeta){
 					enhancedCard.push(deepCopyCard(djeetaEnhancedCardList[card.key]));
 				} else if(card.class === cardClass.common){
-					enhancedCard.push(deepCopyCard(commonEnhancedCardList[card.key]));
+					enhancedCard.push(deepCopyCard(getReadyUpgrade(card)));
 				}
 				myOriginalDeck = myOriginalDeck.filter((deckCard) => {
 					return deckCard.id !== card.id;

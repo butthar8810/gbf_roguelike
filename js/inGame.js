@@ -125,6 +125,7 @@ function startBattle(){
 	// 自分・敵のUIをセットアップする
 	updatePlayerAreaDom(playerStatus);
 	setupEnemy();
+	applyRoomEquipment(true);
 
 	setupBtn();
 	// 開始時効果を発揮する
@@ -147,6 +148,10 @@ function endBattle(){
 		return;
 	}
 	// アーティファクトの効果を発動
+	if(ownedArtifact('roomCleric')){
+		playerStatus.maxHP++;
+		recoveryHP(1);
+	}
 	triggerArtifactEffects('endFunc');
 	initialize();
 	// 戦闘終了時の回復をマップの表示と再開データに反映する
@@ -164,6 +169,7 @@ function endBattle(){
 	removeLocalStorage(keyContinueEnemy);
 	currentEnemies = [];
 	// ボス報酬を受け取ってから、戦闘情報だけを初期化して次の塔へ進む。
+	const encounter = getLocalStorage(keyContinueEvent);
 	const clearedTower = currentLevel === stageLevel.boss;
 	removeLocalStorage(keyContinueLevel);
 	currentLevel = -1;
@@ -179,6 +185,10 @@ function endBattle(){
 
 	hiddenBattleArea();
 
+	if(encounter?.fight){
+		finishRoomFight(encounter);
+		return;
+	}
 	if(clearedTower){
 		// ボス報酬を受け取ったときだけ階層を進め、マップの再表示では加算しない。
 		const clearedTowers = (getLocalStorage(keyContinueClearedTowers) ?? 0) + 1;
@@ -1166,6 +1176,7 @@ function startTurnProcess(){
 	drawCardFromDeck(initialHandNum - (reduced ? 1 : 0)).forEach((drawCard) => {
 		drawCardQueue.push(drawCard);
 	});
+	applyRoomEquipment(false);
 	// フェイズを決定
 	if(caitSea){
 		changePhase(phase.caitSea);
@@ -1175,6 +1186,77 @@ function startTurnProcess(){
 	// ターンを進める
 	currentTurn++;
 
+}
+
+/*******************************************************/
+/* applyRoomEquipment：イベントで入手した装備の初手効果と毎ターンの手札強化を適用する
+/*******************************************************/
+function applyRoomEquipment(firstTurn){
+	if(firstTurn){
+		if(ownedArtifact('roomMask')){
+			actionStatusAllDebuffForAnimate(currentEnemies, buffStatus.weak, 1, false);
+		}
+		if(ownedArtifact('roomGremlin')){
+			actionStatusBufForAnimate(playerStatus, buffStatus.weak, 1, false);
+		}
+		if(ownedArtifact('roomMuscle')){
+			actionStatusBufForAnimate(playerStatus, buffStatus.attackUp, 3, false);
+			actionStatusBufForAnimate(playerStatus, buffStatus.invalidAttackUp, 3, false);
+		}
+		if(ownedArtifact('roomPower') && myHand.length < maxHandCardNum){
+			const power = deepCopyCard(shuffleArray(roomCardPool().filter(item => item.type === type.power))[0]);
+			power.amount.tmpCost = 0;
+			pushHand(power);
+			drawCardQueue.push(power);
+		}
+		if(ownedArtifact('roomCult')){
+			showRoomCryDom();
+		}
+		updatePlayerAreaDom(playerStatus);
+	}
+	const book = ownedArtifact('roomNecro');
+	if(book){
+		book.amount.Count = 0;
+		setLocalStorage(keyContinueArtifact, myArtifacts);
+	}
+	if(ownedArtifact('roomTongs')){
+		const item = shuffleArray(myHand.filter(card => getReadyUpgrade(card)))[0];
+		if(item){
+			// 手札とドロー演出で共有する一時コストを強化後も引き継ぐ。
+			const upgraded = deepCopyCard(getReadyUpgrade(item));
+			for(const prop of ['changedCost', 'tmpCost', 'untilPlayCost']){
+				if(prop in item.amount){
+					upgraded.amount[prop] = item.amount[prop];
+				}
+			}
+			myHand[myHand.indexOf(item)] = {...upgraded, id: item.id};
+			const index = drawCardQueue.findIndex(card => card.amount === item.amount);
+			if(index >= 0){
+				drawCardQueue[index] = upgraded;
+			}
+		}
+	}
+	setLocalStorage(keyContinueHand, myHand);
+}
+
+/*******************************************************/
+/* applyRoomCurses：ターン終了時点の手札を参照し、ブロック可能な腐敗とHPを直接失う後悔を区別する
+/*******************************************************/
+function applyRoomCurses(cards){
+	for(const card of cards){
+		if(card.No === curseCardList.Decay.No){
+			takeBlockableDamage(2);
+		} else if(card.No === curseCardList.Regret.No){
+			battleDamageHP(cards.length);
+		} else if(card.No === curseCardList.Shame.No || card.No === curseCardList.Doubt.No){
+			const debuff = card.No === curseCardList.Shame.No ? buffStatus.frail : buffStatus.weak;
+			const active = playerStatus.statuses.some(item => item.id === debuff.id);
+			actionStatusBufForAnimate(playerStatus, debuff, active ? 1 : 2, false);
+		}
+		if(isDefeated){
+			return;
+		}
+	}
 }
 
 /*******************************************************/
@@ -1219,7 +1301,20 @@ function takeBlockableDamage(damage){
 /*******************************************************/
 function requestEndTurn(){
 	const repair = playerStatus.statuses.some(status => status.id === buffStatus.repair.id);
-	startPhase(repair ? phase.repair : phase.enemy);
+	const resume = () => startPhase(repair ? phase.repair : phase.enemy);
+	const codex = ownedArtifact('roomCodex');
+	if(codex){
+		// 選択途中で再開しても同じ候補を表示する。
+		codex.amount = {...codex.amount, cards: codex.amount.cards ?? shuffleArray(roomCardPool()).slice(0, 3)};
+		setLocalStorage(keyContinueArtifact, myArtifacts);
+		showRoomCodexDom(codex.amount.cards, () => {
+			delete codex.amount.cards;
+			setLocalStorage(keyContinueArtifact, myArtifacts);
+			resume();
+		});
+		return;
+	}
+	resume();
 }
 
 /*******************************************************/
@@ -1233,6 +1328,7 @@ function endTurn(){
 	// カードに触れれなくする
 	disabledMyHand(true);
 	// 手札と保留札の火傷だけを取り出す。手札を維持する効果があっても火傷は捨て札に移す。
+	const closingHand = [...myHand, ...holdCard];
 	const burns = [];
 	for(const pile of [myHand, holdCard]){
 		for(let i = pile.length - 1; i >= 0; i--){
@@ -1353,6 +1449,10 @@ function endTurn(){
 	playerStatus.statuses = playerStatus.statuses.filter((status) => {
 		return status.amount !== 0;
 	});
+	if(isDefeated){
+		return;
+	}
+	applyRoomCurses(closingHand);
 	if(isDefeated){
 		return;
 	}
@@ -1639,6 +1739,7 @@ function countCardPlay(){
 /* playEffectCard：カードをプレイする
 /*******************************************************/
 function playEffectCard(card, useCost = true){
+	const energyBefore = playerStatus.remainEnergy;
 
 	// 禁聖はプレイ時に判定し、自動プレイでも効果解決後に一度だけ廃棄する。
 	const sacredSkill = isSacredSkill(card);
@@ -1691,6 +1792,15 @@ function playEffectCard(card, useCost = true){
 	} else {
 		if(card.amount.cost === 'X'){
 			card.amount.variable = playerStatus.remainEnergy;
+		}
+	}
+	// 使用確定後だけ手札に残った痛みが発動する。
+	for(const item of myHand){
+		if(item.No === curseCardList.Pain.No){
+			battleDamageHP(1);
+			if(isDefeated){
+				return false;
+			}
 		}
 	}
 	// 支払いに成功した非アタックだけが対象。ドロー効果で直ちに引く可能性があるため先に挿入する。
@@ -1782,6 +1892,13 @@ function playEffectCard(card, useCost = true){
 		return status.amount > 0;
 	});
 
+	// 無料化やXコストを考慮し、実際の消費量で判定する。
+	const book = ownedArtifact('roomNecro');
+	if(book && !book.amount.Count && card.type === type.attack && energyBefore - playerStatus.remainEnergy >= 2){
+		book.amount.Count = 1;
+		setLocalStorage(keyContinueArtifact, myArtifacts);
+		queueCardPlay(card, {...card.amount});
+	}
 	// 複製は全カード種別で効果のみを追加し、カード移動とコスト消費は1回に限る。
 	const duplicate = playerStatus.statuses.find(status => status.id === buffStatus.duplicate.id);
 	if(duplicate && duplicate.amount > 0){
@@ -1986,6 +2103,10 @@ function clickHandProcess(handCardDiv, hand){
 						console.log('発動可能');
 					}
 				}
+			}
+			if(playerStatus.Count.playCardPerTurn >= 3 && myHand.some(item => item.No === curseCardList.Normality.No)){
+				alert('凡庸により、これ以上カードをプレイできません。');
+				return;
 			}
 			const energySixPlay = ownedArtifact('energySixPlay');
 			if(energySixPlay && playerStatus.Count.playCardPerTurn >= 6){
@@ -2312,6 +2433,7 @@ function releaseSpireSurround(enemies, player){
 /* setupEnemy：出現した敵をレベルごとに決める
 /*******************************************************/
 function setupEnemy(){
+	const encounter = getLocalStorage(keyContinueEvent);
 	const mt = new MersenneTwister();
 	const continued = getLocalStorage(keyContinueFlag);
 	const lastEnemyGroup = getLocalStorage(keyContinueEnemy);
@@ -2334,7 +2456,8 @@ function setupEnemy(){
 			case stageLevel.special: {
 				const isElite = currentLevel === stageLevel.special;
 				const towerBattles = battleCount - getLocalStorage(keyContinueTowerStartCount);
-				const pool = getTowerEnemyPool(isElite, towerBattles);
+				const pool = encounter?.fight ?
+					[{weight: 1, enemiesFunc: () => getRoomEnemies(encounter)}] : getTowerEnemyPool(isElite, towerBattles);
 				const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
 				let enemyGroupWeight = mt.nextInt(0, totalWeight);
 				for(const enemy of pool){
@@ -2362,7 +2485,7 @@ function setupEnemy(){
 			}
 			case stageLevel.boss: {
 				const bossKey = getLocalStorage(keyContinueTowerBoss);
-				currentEnemies = createBossParty(bossKey);
+				currentEnemies = createBossParty(encounter?.fight === 'bloom' ? encounter.boss : bossKey);
 				break;
 			}
 			default:
@@ -2724,47 +2847,54 @@ function allEnemiesDefeated(){
 		if(currentEnemies.some(enemy => enemy.currentStatus.actionCount.implanted)){
 			getCurseToOriginalDeck('Parasite');
 		}
-		decidePotionReward();
-		// コイン報酬
-		const decidedMoneyReward = decideMoneyReward();
-		rewards.push(decidedMoneyReward);
+		// 固定報酬のイベントでは通常のポーション抽選やボス報酬を消費しない。
+		const encounter = getLocalStorage(keyContinueEvent);
+		if(!['arena', 'finals', 'sphere', 'bloom'].includes(encounter?.fight)){
+			decidePotionReward();
+			// コイン報酬
+			const decidedMoneyReward = decideMoneyReward();
+			rewards.push(decidedMoneyReward);
 
-		// 武器報酬
-		const selectCards = decideCardReward(currentLevel);
-		rewards.push(selectCards);
-
-		// 通常の敵が追加でカードをドロップするようになる。
-		const additionalRemuneration = ownedArtifact('AdditionalRemuneration');
-		if(additionalRemuneration && currentLevel === stageLevel.normal){
+			// 武器報酬
 			const selectCards = decideCardReward(currentLevel);
 			rewards.push(selectCards);
-		}
 
-		// アーティファクト報酬
-		switch(currentLevel){
-			case stageLevel.normal:
-				// アーティファクト報酬なし
-				break;
-			case stageLevel.special:
-				const selectArtifacts = decideArtifactsReward();
-				selectArtifacts.forEach((selectArtifact) => {
+			// 通常の敵が追加でカードをドロップするようになる。
+			const additionalRemuneration = ownedArtifact('AdditionalRemuneration');
+			if(additionalRemuneration && currentLevel === stageLevel.normal){
+				const selectCards = decideCardReward(currentLevel);
+				rewards.push(selectCards);
+			}
+
+			// アーティファクト報酬
+			switch(currentLevel){
+				case stageLevel.normal:
+					// アーティファクト報酬なし
+					break;
+				case stageLevel.special:
+					const selectArtifacts = decideArtifactsReward();
+					selectArtifacts.forEach((selectArtifact) => {
+						rewards.push(selectArtifact);
+					});
+					break;
+				case stageLevel.boss:
+					const selectArtifact = decideBossArtifactReward();
 					rewards.push(selectArtifact);
-				});
-				break;
-			case stageLevel.boss:
-				const selectArtifact = decideBossArtifactReward();
-				rewards.push(selectArtifact);
-				break;
-			case stageLevel.test:
-				const testArtifact = {
-					type: rewardType.artifact,
-					getFlag: true,
-					amount: normalArtifact.insertDeck
-				};
-				rewards.push(testArtifact);
-				break;
-			default:
-				break;
+					break;
+				case stageLevel.test:
+					const testArtifact = {
+						type: rewardType.artifact,
+						getFlag: true,
+						amount: normalArtifact.insertDeck
+					};
+					rewards.push(testArtifact);
+					break;
+				default:
+					break;
+			}
+		}
+		if(encounter?.fight){
+			prepareRoomRewards(encounter);
 		}
 		setLocalStorage(keyContinueReward, rewards);
 	}
@@ -2799,6 +2929,9 @@ function decideMoneyReward(){
 			break;
 		default:
 			break;
+	}
+	if(ownedArtifact('roomIdol')){
+		money = Math.floor(money * 1.25);
 	}
 	return {type: rewardType.money, getFlag: true, amount: money};
 }

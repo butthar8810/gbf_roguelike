@@ -513,6 +513,34 @@ const enemyList = {
 		actionCount: {step: 0},
 	}),
 
+	BanditBear: createEnemy({
+		name: 'ベア',
+		size: 'middle',
+		minHP: 38,
+		maxHP: 41,
+		image: 'images/enemy/middle/GoblinGuardian.png',
+		actionAlgorithm: 'actionBandit',
+		actionCount: {step: 0, role: 'Bear'},
+	}),
+	BanditPoint: createEnemy({
+		name: 'ポインティ',
+		size: 'small',
+		minHP: 27,
+		maxHP: 30,
+		image: 'images/enemy/small/GoblinStranger.png',
+		actionAlgorithm: 'actionBandit',
+		actionCount: {step: 0, role: 'Point'},
+	}),
+	BanditRomeo: createEnemy({
+		name: 'ロメオ',
+		size: 'middle',
+		minHP: 37,
+		maxHP: 38,
+		image: 'images/enemy/middle/GoblinMonk.png',
+		actionAlgorithm: 'actionBandit',
+		actionCount: {step: 0, role: 'Romeo'},
+	}),
+
 	// テスト用
 	Test: createEnemy({
 		name: 'ういなす',
@@ -1421,6 +1449,34 @@ const enemyMoves = {
 	},
 
 	// テスト用
+	banditSnare: {
+		name: '足止め', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Weakness1',
+		damage: 0,
+	},
+	banditGuard: {
+		name: '盾打ち', func: 'executeEnemyMove', type: enemyActionType.blockAndAttack, icon: 'PowerAttack',
+		damage: 9, block: 9,
+	},
+	banditSmash: {
+		name: '粉砕', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 18,
+	},
+	banditDouble: {
+		name: '二連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 5, count: 2,
+	},
+	banditTaunt: {
+		name: '挑発', func: 'executeEnemyMove', type: enemyActionType.none, icon: 'Power2',
+		damage: 0,
+	},
+	banditCut: {
+		name: '斬り崩し', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 10, debuffType: 'weak', debuff: 2,
+	},
+	banditSlash: {
+		name: '斬撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 15,
+	},
 	testPoison: {
 		name: 'Test1', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'poison',
 		damage: 6, debuff: 2, debuffType: 'poison',
@@ -1875,6 +1931,9 @@ function executeEnemyMove(enemy, player, animate, enemies){
 	// セレストの負傷はHP被害の有無にかかわらず、技ごとに指定枚数を加える。
 	if(move.abnormal){
 		enemyActionAbnormal(animate, Array.from({length: move.abnormal}, () => deepCopyCard(abnormalCardList[move.abnormalType])));
+	}
+	if(move.key === 'banditSnare'){
+		enemyActionStatusDebuff(enemy, player, animate, buffStatus.dexterityDown, 2);
 	}
 	if(move.key === 'fly'){
 		enemyActionStatusBuf(enemy, animate, buffStatus.flight, 3);
@@ -3122,6 +3181,20 @@ function actionSpireSpear(status){
 // テスト用
 
 /*******************************************************/
+/* actionBandit：盗賊の役割ごとに初手と以降の繰り返しを選ぶ
+/*******************************************************/
+function actionBandit(status){
+	const {step, role} = status.actionCount;
+	if(role === 'Point'){
+		return createEnemyMove('banditDouble');
+	}
+	if(role === 'Bear'){
+		return createEnemyMove(!step ? 'banditSnare' : step % 2 ? 'banditGuard' : 'banditSmash');
+	}
+	return createEnemyMove(!step ? 'banditTaunt' : step % 2 ? 'banditCut' : 'banditSlash');
+}
+
+/*******************************************************/
 /* actionTEST：テスト用の敵の行動を決定する
 /*******************************************************/
 function actionTEST(status){
@@ -3533,7 +3606,7 @@ function calcEnemyDamage(attackCount, enemyInfo, playerInfo){
 	const defenseDown = playerInfo.statuses
 		.find((status) => status.id === buffStatus.defenseDown.id);
 	if(defenseDown){
-		magnification += 0.5;
+		magnification += ownedArtifact('roomMushroom') ? 0.25 : 0.5;
 	}
 	totalAttack = Math.floor(totalAttack * magnification);
 

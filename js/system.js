@@ -17,6 +17,10 @@ function getMoney(money){
 	let ret = false;
 	const energyNoGold = ownedArtifact('energyNoGold');
 	if(!energyNoGold){
+		if(money > 0 && ownedArtifact('roomBlood')){
+			recoveryHP(5);
+			updateHPDom();
+		}
 		playerStatus.money += money;
 		ret = true;
 	}
@@ -38,7 +42,7 @@ function payMoney(money){
 /* recoveryHP：HPを回復する
 /*******************************************************/
 function recoveryHP(recovery){
-	if(isDefeated){
+	if(isDefeated || ownedArtifact('roomBloom')){
 		return;
 	}
 	if(playerStatus.remainHP + recovery > playerStatus.maxHP){
@@ -72,13 +76,13 @@ function damageHP(damage, playerInfo = playerStatus, deferDefeat = false){
 		const reraise = ownedArtifact('Reraise');
 		const canRevive = isActualPlayer ? reraise?.amount.Count > 0 : playerInfo.canRevive;
 		// 自動復活ポーションを先に消費し、同じ致死ダメージで復活AFまで失わないようにする。
-		if(reviveWithPotion(playerInfo)){
+		if(!ownedArtifact('roomBloom') && reviveWithPotion(playerInfo)){
 			if(isActualPlayer){
 				setLocalStorage(keyContinuePlayerStatus, playerStatus);
 			}
 			return totalDamage;
 		}
-		if(canRevive){
+		if(canRevive && !ownedArtifact('roomBloom')){
 			playerInfo.remainHP = Math.max(1, Math.floor(playerInfo.maxHP / 2));
 			if(isActualPlayer){
 				reraise.amount.Count--;
@@ -238,7 +242,7 @@ function shiftOriginalDeck(){
 /* canRemoveDeckCard：福音の黒翼は所有デッキからの削除対象に含めない
 /*******************************************************/
 function canRemoveDeckCard(card){
-	return !!card && card.No !== curseCardList.Wings.No;
+	return !!card && card.No !== curseCardList.Wings.No && card.No !== curseCardList.Necro.No;
 }
 
 /*******************************************************/
@@ -428,6 +432,10 @@ function deleteAllPlayArea(){
 /* pushDiscard：廃棄キューの末尾にカードを追加する
 /*******************************************************/
 function pushDiscard(card){
+	if(card.No === curseCardList.Necro.No){
+		pushHand(card);
+		return;
+	}
 	discard = renumberCards(discard);
 	discard.push(createZoneCard(card, discard.length + 1));
 }

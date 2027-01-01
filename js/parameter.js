@@ -206,6 +206,9 @@ const keyContinueTowerBoss = 'Babu.Continue.Tower.Boss';
 const keyContinueBattleCount = 'Babu.Continue.Battle.Count';
 const keyContinueOriginalDeck = 'Babu.Continue.Original.Deck';
 const keyContinueShopLineup = 'Babu.Continue.Shop.Lineup';
+const keyRoomHistory = 'Babu.Continue.RoomHistory';
+const keyContinueEvent = 'Babu.Continue.Event';
+const keyRoomNote = 'Babu.RoomNote';
 const keyContinueTreasure = 'Babu.Continue.Treasure';
 const keyContinueTemporary = 'Babu.Continue.Temporary';
 const keyContinueArtifactPhase = 'Babu.Continue.Artifact.Phase';
@@ -234,6 +237,7 @@ const continueFlag = {
 	inGame: 'バトル中',
 	clear: 'クリア',
 	defeat: '敗北',
+	eventArea: 'イベントエリア',
 	restArea: '休憩エリア',
 	shopArea: 'ショップエリア',
 	giftArea: '宝箱エリア',

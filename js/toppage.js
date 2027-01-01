@@ -45,6 +45,8 @@ function loadTopPage(){
 			removeLocalStorage(keyContinueCurrentMap);
 			removeLocalStorage(keyContinueOriginalDeck);
 			removeLocalStorage(keyContinueShopLineup);
+			removeLocalStorage(keyContinueEvent);
+			setLocalStorage(keyRoomHistory, {seen: [], started: Date.now()});
 			removeLocalStorage(keyContinueTreasure);
 			removeLocalStorage(keyContinueTemporary);
 			removeLocalStorage(keyContinueArtifactPhase);

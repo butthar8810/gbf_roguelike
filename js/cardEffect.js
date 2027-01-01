@@ -5779,6 +5779,17 @@ const commonCardList = {
 /* 無色カードリスト(強化後)
 /********************************************************************************************************/
 const commonEnhancedCardList = {
+	RitualDagger: {
+		No: 611999,
+		name: '<span class="upgrade">儀式の短剣+</span>',
+		class: cardClass.common,
+		rarity: rarity.rare,
+		type: type.attack,
+		func: 'effectRoomDagger',
+		image: 'images/card/gran_Wide.jpg',
+		effect: '{A}ダメージ。ミニオン以外を倒すと永続的に威力＋5。廃棄。',
+		amount: {cost: 1, attack: 15, growth: 5, discard: true},
+	},
 	Knife: {
 		No: 611001,
 		name: '<span class="upgrade">投げナイフ+</span>',
@@ -6464,10 +6475,124 @@ const commonEnhancedCardList = {
 		}
 	},
 };
+
+// イベント専用。通常の無色カード報酬には含めない。
+const roomDagger = {
+	No: 511999,
+	key: 'RitualDagger',
+	name: '儀式の短剣',
+	class: cardClass.common,
+	rarity: rarity.rare,
+	type: type.attack,
+	func: 'effectRoomDagger',
+	image: 'images/card/gran_Wide.jpg',
+	effect: '{A}ダメージ。ミニオン以外を倒すと永続的に威力＋3。廃棄。',
+	amount: {cost: 1, attack: 15, growth: 3, discard: true},
+};
+
 /********************************************************************************************************/
 /* 呪いカードリスト
 /********************************************************************************************************/
 const curseCardList = {
+	Injury: {
+		No: 814003,
+		name: '怪我',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true},
+	},
+	Writhe: {
+		No: 814004,
+		name: '苦悩',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。天賦。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true, gift: true},
+	},
+	Doubt: {
+		No: 814005,
+		name: '疑念',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。ターン終了時、手札にあると${buffStatus.weak.name}1を受ける。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true},
+	},
+	Shame: {
+		No: 814006,
+		name: '羞恥',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。ターン終了時、手札にあると${buffStatus.frail.name}1を受ける。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true},
+	},
+	Regret: {
+		No: 814007,
+		name: '後悔',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。ターン終了時、手札にあると手札枚数分のHPを失う。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true},
+	},
+	Decay: {
+		No: 814008,
+		name: '腐敗',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。ターン終了時、手札にあると2ダメージ。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true},
+	},
+	Pain: {
+		No: 814009,
+		name: '痛み',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。手札にある間、カードを使うたびHPを1失う。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true},
+	},
+	Normality: {
+		No: 814010,
+		name: '凡庸',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。手札にある間、1ターンに3枚までしかプレイできない。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true},
+	},
+	Necro: {
+		No: 814011,
+		name: 'ネクロノミカース',
+		class: cardClass.curse,
+		rarity: rarity.common,
+		type: type.curse,
+		func: 'effectPlayCurse',
+		image: 'images/card/curse_Wings.jpg',
+		effect: `使用不可。削除不可。廃棄すると手札に戻る。`,
+		amount: {conditions: 'conditionsCurse', cost: 0, discard: true},
+	},
 	Parasite: {
 		No: 814002,
 		name: '寄生',
@@ -6686,6 +6811,10 @@ function addCardToOriginalDeck(card, count = 1){
 			}
 		}
 		const originalCard = deepCopyCard(getCard);
+		if(originalCard.func === 'effectRoomDagger'){
+			originalCard.amount.ritualId = Date.now() + '-' + Math.random();
+			originalCard.amount.attack = card.amount.attack;
+		}
 		pushOriginalDeck(originalCard);
 	}
 	updateMoneyDom();
@@ -6773,6 +6902,9 @@ function decideCardReward(lotteryLevel){
 			break;
 		default:
 			break;
+	}
+	if(ownedArtifact('roomGift') && level.rare){
+		level.rare.weight *= 3;
 	}
 	const totalWeight = Object.values(level).reduce((sum, item) => sum + item.weight, 0);
 
@@ -7036,6 +7168,25 @@ function getCurseToOriginalDeck(curseName){
 /* effectDammy：効果を発動しないカード用の空処理
 /*******************************************************/
 function effectDammy(){}
+/*******************************************************/
+/* effectRoomDagger：同名の短剣が複数ある場合でも、倒した短剣だけを永続強化する
+/*******************************************************/
+function effectRoomDagger(amount){
+	const target = currentTarget;
+	const alive = target.currentStatus.remainHP > 0;
+	actionAttack(amount);
+	if(alive && target.currentStatus.remainHP <= 0 && !isMinion(target)){
+		const original = myOriginalDeck.find(item => item.amount.ritualId === amount.ritualId && amount.ritualId);
+		if(original){
+			original.amount.attack += amount.growth;
+			setLocalStorage(keyContinueOriginalDeck, myOriginalDeck);
+			setupOriginalDeckBtnDom();
+		}
+	}
+	endAction();
+	return true;
+}
+
 /*******************************************************/
 /* effectAttack：対象の敵を攻撃する
 /*******************************************************/
@@ -8698,7 +8849,7 @@ function effectAddRandomCommonEnhanceCard(amount){
 	if('variable' in amount){
 		const displayCard = [];
 		for(let i = 0; i < amount.variable; i++){
-			let selectCard = shuffleArray(Object.values(commonEnhancedCardList))
+			let selectCard = shuffleArray(Object.values(commonEnhancedCardList).filter(item => item.func !== 'effectRoomDagger'))
 				.filter((card) =>
 					card.rarity === rarity.uncommon ||
 					card.rarity === rarity.rare
@@ -8732,7 +8883,7 @@ function effectAllCardsUpgrade(amount){
 			} else if(card.class === cardClass.djeeta){
 				enhancedCard = deepCopyCard(djeetaEnhancedCardList[card.key]);
 			} else if(card.class === cardClass.common){
-				enhancedCard = deepCopyCard(commonEnhancedCardList[card.key]);
+				enhancedCard = deepCopyCard(getReadyUpgrade(card));
 			}
 			pushDeck(enhancedCard);
 		} else {
@@ -8750,7 +8901,7 @@ function effectAllCardsUpgrade(amount){
 			} else if(card.class === cardClass.djeeta){
 				enhancedCard = deepCopyCard(djeetaEnhancedCardList[card.key]);
 			} else if(card.class === cardClass.common){
-				enhancedCard = deepCopyCard(commonEnhancedCardList[card.key]);
+				enhancedCard = deepCopyCard(getReadyUpgrade(card));
 			}
 			pushHand(enhancedCard);
 		} else {
@@ -8768,7 +8919,7 @@ function effectAllCardsUpgrade(amount){
 			} else if(card.class === cardClass.djeeta){
 				enhancedCard = deepCopyCard(djeetaEnhancedCardList[card.key]);
 			} else if(card.class === cardClass.common){
-				enhancedCard = deepCopyCard(commonEnhancedCardList[card.key]);
+				enhancedCard = deepCopyCard(getReadyUpgrade(card));
 			}
 			pushTrash(enhancedCard);
 		} else {
@@ -8786,7 +8937,7 @@ function effectAllCardsUpgrade(amount){
 			} else if(card.class === cardClass.djeeta){
 				enhancedCard = deepCopyCard(djeetaEnhancedCardList[card.key]);
 			} else if(card.class === cardClass.common){
-				enhancedCard = deepCopyCard(commonEnhancedCardList[card.key]);
+				enhancedCard = deepCopyCard(getReadyUpgrade(card));
 			}
 			pushDiscard(enhancedCard);
 		} else {
@@ -10033,7 +10184,7 @@ function upGradeCard(){
 			} else if(card.class === cardClass.djeeta){
 				pushHand(djeetaEnhancedCardList[card.key]);
 			} else if(card.class === cardClass.common){
-				pushHand(commonEnhancedCardList[card.key]);
+				pushHand(getReadyUpgrade(card));
 			}
 			animateCards.push(card);
 		} else {

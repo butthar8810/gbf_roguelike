@@ -130,6 +130,12 @@ function getReadyUpgrade(card){
 	if(card.class === cardClass.djeeta){
 		return djeetaEnhancedCardList[card.key];
 	}
+	if(card.key === 'RitualDagger'){
+		const upgraded = deepCopyCard(commonEnhancedCardList.RitualDagger);
+		upgraded.amount.attack = card.amount.attack;
+		upgraded.amount.ritualId = card.amount.ritualId;
+		return upgraded;
+	}
 	return commonEnhancedCardList[card.key];
 }
 

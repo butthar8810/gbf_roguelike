@@ -171,7 +171,7 @@ function createArtifactDom(artifact){
 function createTopPageCardListDom(){
 	renderCardPanel('#panel1', granCardList);
 	renderCardPanel('#panel2', djeetaCardList);
-	renderCardPanel('#panel3', commonCardList);
+	renderCardPanel('#panel3', {...commonCardList, RitualDagger: roomDagger});
 }
 
 /*******************************************************/
@@ -1454,7 +1454,7 @@ function decideEnhanceCardDom(card){
 	} else if(card.class === cardClass.djeeta){
 		enhancedCard = djeetaEnhancedCardList[card.key];
 	} else if(card.class === cardClass.common){
-		enhancedCard = commonEnhancedCardList[card.key];
+		enhancedCard = getReadyUpgrade(card);
 	}
 	console.log(enhancedCard);
 	const enhancedCardDiv = createCardDom(enhancedCard);
@@ -1587,7 +1587,7 @@ function moneyRewardDom(money){
 		.append(rewardImage)
 		.append(rewardParagraph)
 		.click(() => {
-			playerStatus.money += money.amount;
+			getMoney(money.amount);
 			rewardDiv.remove();
 			money.getFlag = false;
 			updateMoneyDom();
@@ -1971,6 +1971,7 @@ function showPotionDom(i){
 		} else {
 			closePotionDom();
 			usePotion(i, key);
+			$('.room-event').trigger('potionchange');
 		}
 	});
 	if(!canUsePotion(key)){
@@ -1983,6 +1984,7 @@ function showPotionDom(i){
 				delete potionChoices[i];
 				savePotions();
 				closePotionDom();
+				$('.room-event').trigger('potionchange');
 			}), potionButton('戻る', () => showPotionDom(i))
 		);
 	}), potionButton('閉じる', closePotionDom));
@@ -2212,4 +2214,114 @@ function createCollectionItemDom(item){
 		$('<h4>').text(item.name)
 	);
 	return $('<article>').append(icon, heading, $('<p>').text(item.effect));
+}
+
+/*******************************************************/
+/* showRoomCryDom：狂信者の仮面の雄叫びを戦闘開始時だけ表示する
+/*******************************************************/
+function showRoomCryDom(){
+	const cry = $('<strong class="room-cry">カァー！</strong>').appendTo('.stage-area');
+	cry.delay(1300).fadeOut(300, () => cry.remove());
+}
+
+/*******************************************************/
+/* showRoomCodexDom：コーデックスの選択中はターンを止め、決定かスキップで一度だけ進める
+/*******************************************************/
+function showRoomCodexDom(cards, resume){
+	if($('.room-codex').length){
+		return;
+	}
+	const overlay = $('<div class="room-codex">').appendTo('body');
+	const panel = $('<div class="room-panel">').appendTo(overlay);
+	const finish = () => {
+		overlay.remove();
+		resume();
+	};
+	selectRoomCardsDom(panel, cards, 1, selected => {
+		insertAbnormalCard(deepCopyCard(selected[0]));
+		setLocalStorage(keyContinueDeck, myDeck);
+		finish();
+	}, finish, 'スキップ');
+}
+
+/*******************************************************/
+/* renderRoomEventDom：イベントの状況と選択肢を表示し、再描画時は古いボタンごと破棄する
+/*******************************************************/
+function renderRoomEventDom(event, options){
+	hiddenStageArea();
+	$('.room-event').remove();
+	const area = $('<section class="room-event">').appendTo('.stage-area');
+	// 所持品や最大HPが変わったら、保存済みの抽選結果を使って選択肢を更新する。
+	// カードを選択中の場合は選択を維持し、戻る時に再計算する。
+	area.on('potionchange', () => {
+		if(!event.done && !panel.hasClass('room-picker')){
+			showRoomEvent(event);
+		}
+	});
+	const scene = roomEvents[event.key];
+	const landscape = new URL(battleArea['stage' + event.tower] ?? battleArea.stage1, document.baseURI);
+	area.css('--room-landscape', 'url("' + landscape.href + '")');
+	const panel = $('<div class="room-panel">').appendTo(area);
+	const art = $('<div class="room-art">').appendTo(panel);
+	$('<h2>').text(scene.name).appendTo(art);
+	$('<div class="room-portrait">').append($('<img alt="">').attr('src', scene.image)).appendTo(art);
+	const story = $('<div class="room-story">').appendTo(panel);
+	$('<small>').text('第' + event.tower + '階層　／　' + event.floor + '階').appendTo(story);
+	if(!event.done && !event.step){
+		$('<p>').text(scene.text).appendTo(story);
+	}
+	if(event.log.length && (event.done || event.key !== 'match')){
+		$('<p>').text(event.log.slice(-3).join('　›　')).appendTo(story);
+	}
+	if(event.done){
+		$('<button>').text('塔へ上る').one('click', leaveRoomEvent).appendTo(story);
+		return;
+	}
+	const match = event.key === 'match';
+	if(match){
+		$('<p>').text('同じ2枚を揃えると入手　残り' + (5 - event.step) + '回').appendTo(story);
+	}
+	const list = $('<div class="room-actions">').toggleClass('room-board', match).appendTo(story);
+	for(const choice of options){
+		const button = $('<button>').prop('disabled', !choice.enabled);
+		// 全角空白で区切られた行動名と効果を読み分けやすくする。
+		const [action, ...details] = choice.label.split('　');
+		if(!match && details.length){
+			$('<strong>').text('［' + action + '］').appendTo(button);
+			$('<span>').text(details.join('　')).appendTo(button);
+		} else {
+			button.text(choice.label);
+		}
+		button.one('click', () => {
+			if(choice.cards){
+				selectRoomCardsDom(panel, choice.cards, choice.count, selected => resolveRoomChoice(event, choice, selected),
+					() => showRoomEvent(event));
+			} else {
+				resolveRoomChoice(event, choice);
+			}
+		}).appendTo(list);
+	}
+}
+
+/*******************************************************/
+/* selectRoomCardsDom：既存のカード表示を使い、必要枚数が揃うまでは確定させない
+/*******************************************************/
+function selectRoomCardsDom(panel, cards, count, confirm, cancel, back = '戻る'){
+	const selected = new Set();
+	panel.empty().addClass('room-picker');
+	const accept = $('<button>').text(count + '枚選んで決定').prop('disabled', true).one('click', () => confirm([...selected]));
+	$('<div>').append($('<button>').text(back).one('click', cancel), accept).appendTo(panel);
+	const list = $('<div class="room-cards">').appendTo(panel);
+	for(const item of cards){
+		const button = $('<button>').append(createCardDom(item).addClass('show-card')).appendTo(list);
+		button.on('click', () => {
+			if(selected.has(item)){
+				selected.delete(item);
+			} else if(selected.size < count){
+				selected.add(item);
+			}
+			button.toggleClass('selected', selected.has(item));
+			accept.prop('disabled', selected.size !== count);
+		});
+	}
 }
