@@ -7445,6 +7445,7 @@ function effectDoubleDebuff(amount){
 /* effectTimesDebuff：弱体効果の累積量を増やす
 /*******************************************************/
 function effectTimesDebuff(amount){
+	faceSpireEnemy(currentTarget);
 	// 敵の毒を2倍にする。廃棄。
 	console.log('effectDefenseDouble');
 	if('debuffType' in amount && 'times' in amount){
@@ -9348,9 +9349,14 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 			totalAttack = Math.min(1, totalAttack);
 		}
 		// ダメージ発生
+		// 無敵の残量を超えた分はHP吸収や命中時効果に含めない。
+		const limit = target.currentStatus.status.find(item => item.id === buffStatus.invincible.id);
+		if(limit){
+			totalAttack = Math.min(totalAttack, limit.amount);
+		}
 		applyEnemyHPDamage(target, totalAttack);
 
-		if(attackCardFlag && target.currentStatus.remainHP > 0){
+		if(totalAttack > 0 && attackCardFlag && target.currentStatus.remainHP > 0){
 			applyEnemyHitEffects(target);
 		}
 		const sleep = target.currentStatus.status
@@ -9370,7 +9376,7 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 		// リッチはブロックを超えたアタックのダメージにだけ毒を追加する。
 		const lich = playerStatus.statuses
 			.find((status) => status.id === buffStatus.lich.id);
-		if(lich && attackCardFlag){
+		if(lich && attackCardFlag && totalAttack > 0){
 			actionStatusDebufToTarget(buffStatus.poison, lich.amount, target);
 		}
 	}
@@ -9378,7 +9384,7 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 		return status.amount !== 0;
 	});
 	target.currentStatus.status = target.currentStatus.status.filter((status) => {
-		return status.amount !== 0;
+		return status.amount !== 0 || status.id === buffStatus.invincible.id;
 	});
 
 	// HP吸収には補正後のダメージを使い、全て防がれた場合は回復量を0にする。
@@ -9389,6 +9395,7 @@ function calcAttackDamageToTarget(attackDamage, target, attackCardFlag){
 /* actionAttack：与ダメージ関数
 /*******************************************************/
 function actionAttack(amount, attackCardFlag = true){
+	faceSpireEnemy(currentTarget);
 	const totalAttack = calcDamage(amount, currentTarget);
 	// ブロック計算
 	calcAttackDamageToTarget(totalAttack, currentTarget, attackCardFlag);
@@ -9400,6 +9407,7 @@ function actionAttack(amount, attackCardFlag = true){
 /* actionAttackAndAbsorb：与ダメージ&吸収関数
 /*******************************************************/
 function actionAttackAndAbsorb(amount){
+	faceSpireEnemy(currentTarget);
 	const totalAttack = calcDamage(amount, currentTarget);
 	// ブロック計算
 	const actualDamage = calcAttackDamageToTarget(totalAttack, currentTarget, true);
@@ -9639,7 +9647,7 @@ function actionStatusDebufToTarget(debuf, amountCount, target, animateFlag = tru
 	if(mount && mount.amount > 0){
 		mount.amount--;
 		target.currentStatus.status = target.currentStatus.status.filter((status) => {
-			return status.amount !== 0;
+			return status.amount !== 0 || status.id === buffStatus.invincible.id;
 		});
 		return;
 	}
@@ -9688,6 +9696,7 @@ function actionStatusDebufToTarget(debuf, amountCount, target, animateFlag = tru
 /* actionStatusDebuf：状態異常を与える関数(単体デバフ)
 /*******************************************************/
 function actionStatusDebuf(debuf, amountCount){
+	faceSpireEnemy(currentTarget);
 	return actionStatusDebufToTarget(debuf, amountCount, currentTarget, true);
 }
 

@@ -518,7 +518,9 @@ function animateEnemyAttack(animateEnemy){
 		sprite.attr('src', animateEnemy.image.replace('.gif', '_attack.gif'));
 	}
 	// 復路の完了を待たず、前進が終わった時点で呼び出し元に着弾を知らせる。
-	sprite.animate({left: '50px'}, enemyAttackGoWaitTime, 'easeInQuart');
+	// プレイヤーを挟む編成では、右側にいる塔の矛だけ左へ踏み込む。
+	const attackOffset = animateEnemy.actionAlgorithm === 'actionSpireSpear' ? -50 : 50;
+	sprite.animate({left: attackOffset}, enemyAttackGoWaitTime, 'easeInQuart');
 	enemyAttackPromise = sprite.promise().then(() => {
 		sprite.animate({left: '0px'}, enemyAttackReturnWaitTime, 'easeOutQuart');
 	});

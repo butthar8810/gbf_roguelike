@@ -29,6 +29,17 @@ function selectRestAction(){
 	let selectFlag = true;
 	// アーティファクトの効果を発動
 	triggerArtifactEffects('restFunc');
+	const keys = getLocalStorage(keyContinueKeys) ?? {};
+	if(!keys.ruby && (getLocalStorage(keyContinueClearedTowers) ?? 0) < 3){
+		appendTalkingBtn('回想する（ルビーの鍵を入手）').one('click', () => {
+			deleteTalkingBtn();
+			setLocalStorage(keyContinueKeys, {...keys, ruby: true});
+			setLocalStorage(keyContinuePlayerStatus, playerStatus);
+			setLocalStorage(keyContinueArtifact, myArtifacts);
+			climbTowerContinue();
+		});
+		selectFlag = false;
+	}
 	const energyNoBreak = ownedArtifact('energyNoBreak');
 	if(!energyNoBreak){
 		const recoveryCount = Math.floor(playerStatus.maxHP * 0.3);
@@ -693,7 +704,7 @@ function knockDownMimicEvent(){
 			moneyGetFlag = true;
 		}
 		rewards.push({type: rewardType.money, getFlag: moneyGetFlag, amount: moneyAmount});
-		rewards.push({type: rewardType.artifact, getFlag: true, amount: treasureArtifact});
+		rewards.push({type: rewardType.artifact, getFlag: true, amount: treasureArtifact, keyChoice: true});
 		// アーティファクトによる追加報酬
 		const bonusRelic = ownedArtifact('bonusRelic');
 		if(bonusRelic && bonusRelic.amount.Count > 0){

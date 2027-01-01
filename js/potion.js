@@ -209,7 +209,7 @@ function canUsePotion(key){
 	if(mode === 'target' && !currentEnemies.some(enemy => enemy.currentStatus.remainHP > 0)){
 		return false;
 	}
-	if(key === 'smoke' && currentLevel === stageLevel.boss){
+	if(key === 'smoke' && (currentLevel === stageLevel.boss || isSurrounded())){
 		return false;
 	}
 	if(key === 'memory'){
@@ -233,6 +233,9 @@ function usePotion(slot, key, choice){
 		return;
 	}
 	const battle = getLocalStorage(keyContinueFlag) === continueFlag.inGame && !allDefeatedFlag;
+	if(item.mode === 'target'){
+		faceSpireEnemy(choice);
+	}
 	potionSlots[slot] = null;
 	delete potionChoices[slot];
 	const amount = getPotionAmount(key);

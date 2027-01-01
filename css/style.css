@@ -951,6 +951,26 @@ header{
 	transition: opacity all 1.0s;
 	opacity: 1;
 }
+/* 矛と盾はプレイヤーを挟み、中央の空き領域は操作を遮らない。 */
+.battle-area.spire-battle .enemies-area{
+	width: 100%;
+	justify-content: space-between;
+	pointer-events: none;
+}
+.battle-area.spire-battle .enemy-area{
+	pointer-events: auto;
+}
+.battle-area.spire-battle .player-area{
+	right: calc(50% - 158.335px);
+}
+.battle-area.spire-battle.face-right .player-picture,
+.battle-area.spire-battle .enemy-area:last-child > img{
+	scale: -1 1;
+}
+.battle-area.spire-battle .enemy-area:last-child .enemy-modals{
+	right: auto;
+	left: -305px;
+}
 .enemy-area.small{
 	height: 222px;
 	width: 180px;
@@ -1070,15 +1090,15 @@ header{
 	object-fit: contain;
 	object-position: center bottom;
 }
-/* 2体のボスと仮画像を各自のクリック範囲に収める */
-.enemies-area:has(.boss + .boss) > .enemy-area > img,
+/* tallサイズのボスは縦横比を保ち、HPバーの中央に立ち絵を合わせる */
+.enemy-area.tall:has(> .boss-name) > img,
 .enemy-area.boss > img[src$="/uinasu_dark.png"]{
 	width: 100%;
 	object-fit: contain;
 	object-position: center bottom;
 }
 /* 召喚後もボスと両脇のお供をそれぞれのクリック範囲に収める */
-.enemies-area:has(.boss):has(.small) > .enemy-area > img{
+.enemies-area:has(.boss-name):has(.small) > .enemy-area > img{
 	width: 100%;
 	object-fit: contain;
 	object-position: bottom;
@@ -1238,6 +1258,10 @@ header{
 	top: -50px;
 	left: 50%;
 	transform: translateX(-50%);
+}
+/* 立ち絵の上部の透明な余白に合わせ、予兆を本体の近くに表示する */
+.enemy-area.tower-slime.boss > img[src$="/kinggold.gif"] ~ .omen{
+	top: 54px;
 }
 .omen-inner{
 	width: 100%;
@@ -2168,7 +2192,10 @@ header{
 	filter: drop-shadow(0 3px 3px #402f1f70);
 }
 .map-legend{
-	width: 164px;
+	flex-shrink: 0;
+	width: 206px;
+	max-height: 100%;
+	overflow-y: auto;
 	margin-left: 16px;
 	padding: 18px;
 	border: 3px double #806442;

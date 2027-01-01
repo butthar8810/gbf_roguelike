@@ -123,11 +123,11 @@ function climbTowerStart(){
 	savePotions();
 	setLocalStorage(keyContinueTowerStartCount, battleCount);
 	const clearedTowers = getLocalStorage(keyContinueClearedTowers) ?? 0;
-	const bossKeys = [defaultBossKeys, secondBossKeys, thirdBossKeys][clearedTowers] ?? defaultBossKeys;
+	const bossKeys = [defaultBossKeys, secondBossKeys, thirdBossKeys, fourthBossKeys][clearedTowers] ?? defaultBossKeys;
 	setLocalStorage(keyContinueTowerBoss, shuffleArray(bossKeys)[0]);
 	mapHistory.length = 0;
-	currentMap = {...initialMap};
 	map = createTowerMap();
+	currentMap = {...initialMap, row: map.length};
 	setLocalStorage(keyContinueMap, map);
 	setLocalStorage(keyContinueCurrentMap, currentMap);
 	showTowerMapDom();
@@ -137,6 +137,20 @@ function climbTowerStart(){
 /* createTowerMap：下から6本の道を伸ばし、分岐と合流のある塔を生成する
 /*******************************************************/
 function createTowerMap(){
+	// 最終階層は下から休憩、ショップ、エリート、ボスへ続く一本道。行番号は最上段が0。
+	if(getLocalStorage(keyContinueClearedTowers) === 3){
+		const center = Math.floor(mapColumns / 2);
+		return [stages.boss, stages.special, stages.shop, stages.rest].map((stage, row) => {
+			const floor = Array(mapColumns).fill(null);
+			floor[center] = {
+				...stage,
+				x: 50,
+				y: mapTopMargin + row * mapRowHeight,
+				next: row === 0 ? [] : [center],
+			};
+			return floor;
+		});
+	}
 	const tower = Array.from({length: mapRows}, () => Array(mapColumns).fill(null));
 	const columns = Array.from({length: mapColumns}, (_, index) => index);
 	const starts = shuffleArray(columns).slice(0, 3 + Math.floor(Math.random() * 3));
@@ -242,7 +256,7 @@ function climbTowerContinue(){
 		return;
 	}
 	mapHistory.length = 0;
-	if(currentMap.row < mapRows){
+	if(currentMap.row < map.length){
 		mapHistory.push(...currentMap.history);
 	}
 	showTowerMapDom();
@@ -262,7 +276,7 @@ function bindStageChoice(mapDiv, row, column){
 		return;
 	}
 	// 最初は全入口を選べる。途中から経路を外れる場合だけ金華羽飾を使う。
-	const useFlight = currentMap.row < mapRows && !map[currentMap.row][currentMap.column].next.includes(column);
+	const useFlight = currentMap.row < map.length && !map[currentMap.row][currentMap.column].next.includes(column);
 	const flying = ownedArtifact('flying');
 	if(useFlight){
 		if(!flying || flying.amount.Count <= 0){

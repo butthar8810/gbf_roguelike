@@ -34,6 +34,7 @@ function loadTopPage(){
 			removeLocalStorage(keyContinueFlag);
 			removeLocalStorage(keyContinueBattleCount);
 			removeLocalStorage(keyContinuePotions);
+			removeLocalStorage(keyContinueKeys);
 			removeLocalStorage(keyContinueClearedTowers);
 			removeLocalStorage(keyContinueTowerStartCount);
 			removeLocalStorage(keyContinueTowerBoss);

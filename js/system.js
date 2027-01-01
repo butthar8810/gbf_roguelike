@@ -188,6 +188,7 @@ function deepCopyEnemies(arrayEnemies){
 		const cloneOjt = {};
 		cloneOjt.name = enemyOjt.name;
 		cloneOjt.size = enemyOjt.size;
+		cloneOjt.isBoss = enemyOjt.isBoss;
 		cloneOjt.image = enemyOjt.image;
 		cloneOjt.minHP = enemyOjt.minHP;
 		cloneOjt.maxHP = enemyOjt.maxHP;

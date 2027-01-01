@@ -491,7 +491,29 @@ const enemyList = {
 		actionCount: {step: 0, last: ''},
 	}),
 
-	// テスト用（第4階層の仮編成にも使用）
+	// 第4階層・エリート
+	SpireShield: createEnemy({
+		name: '塔の盾',
+		size: 'tall',
+		minHP: 110,
+		maxHP: 110,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionSpireShield',
+		initialStatus: [{...buffStatus.mount, amount: 1}, {...buffStatus.backAttack}],
+		actionCount: {step: 0},
+	}),
+	SpireSpear: createEnemy({
+		name: '塔の矛',
+		size: 'tall',
+		minHP: 160,
+		maxHP: 160,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionSpireSpear',
+		initialStatus: [{...buffStatus.mount, amount: 1}],
+		actionCount: {step: 0},
+	}),
+
+	// テスト用
 	Test: createEnemy({
 		name: 'ういなす',
 		size: 'small',
@@ -502,10 +524,12 @@ const enemyList = {
 	}),
 };
 
+const heartDamageLimit = 300;
 const bossEnemyList = {
 	// 第1階層・ボス
 	GoldSlime: createEnemy({
 		name: 'ゴールドスライム',
+		isBoss: true,
 		size: 'boss',
 		minHP: 140,
 		maxHP: 140,
@@ -516,6 +540,7 @@ const bossEnemyList = {
 	}),
 	Dogu: createEnemy({
 		name: 'ドグー',
+		isBoss: true,
 		size: 'boss',
 		minHP: 240,
 		maxHP: 240,
@@ -526,6 +551,7 @@ const bossEnemyList = {
 	}),
 	Diablo: createEnemy({
 		name: 'ディアボロス',
+		isBoss: true,
 		size: 'boss',
 		minHP: 250,
 		maxHP: 250,
@@ -537,7 +563,8 @@ const bossEnemyList = {
 	// 第2階層・ボス
 	Mahus: createEnemy({
 		name: 'マギ',
-		size: 'boss',
+		isBoss: true,
+		size: 'tall',
 		minHP: 300,
 		maxHP: 300,
 		image: 'images/enemy/boss/Mahus.png',
@@ -547,6 +574,7 @@ const bossEnemyList = {
 	}),
 	Hekatonkheir: createEnemy({
 		name: 'ヘカトンケイル',
+		isBoss: true,
 		size: 'boss',
 		minHP: 420,
 		maxHP: 420,
@@ -556,7 +584,8 @@ const bossEnemyList = {
 	}),
 	QueenBee: createEnemy({
 		name: 'クイーンビー',
-		size: 'boss',
+		isBoss: true,
+		size: 'tall',
 		minHP: 282,
 		maxHP: 282,
 		image: 'images/enemy/tall/QueenBee.png',
@@ -565,52 +594,70 @@ const bossEnemyList = {
 	}),
 
 	// 第3階層のボス
-	AwakenedOne: createEnemy({
-		name: '目覚めし者',
-		size: 'boss',
+	Mammoth: createEnemy({
+		name: 'マンモス',
+		isBoss: true,
+		size: 'tall',
 		minHP: 300,
 		maxHP: 300,
-		image: 'images/enemy/small/uinasu_dark.png',
-		actionAlgorithm: 'actionAwakenedOne',
+		image: 'images/enemy/boss/Mammoth.png',
+		actionAlgorithm: 'actionMammoth',
 		initialStatus: [buffStatus.sleepingBoss, {...buffStatus.curiosity, amount: 1}, {...buffStatus.bossRegen, amount: 10}],
 		actionCount: {step: 0, last: '', awakened: false},
 	}),
-	Deca: createEnemy({
-		name: 'デカ',
-		size: 'boss',
+	Qilin: createEnemy({
+		name: '黒麒麟',
+		isBoss: true,
+		size: 'tall',
 		minHP: 250,
 		maxHP: 250,
-		image: 'images/enemy/small/uinasu_dark.png',
-		actionAlgorithm: 'actionDeca',
+		image: 'images/enemy/boss/Qilin.png',
+		actionAlgorithm: 'actionQilin',
 		initialStatus: [{...buffStatus.mount, amount: 2}],
 		actionCount: {step: 0},
 	}),
-	Donu: createEnemy({
-		name: 'ドヌー',
-		size: 'boss',
+	Huanglong: createEnemy({
+		name: '黄龍',
+		isBoss: true,
+		size: 'tall',
 		minHP: 250,
 		maxHP: 250,
-		image: 'images/enemy/small/uinasu_dark.png',
-		actionAlgorithm: 'actionDonu',
+		image: 'images/enemy/boss/Huanglong.png',
+		actionAlgorithm: 'actionHuanglong',
 		initialStatus: [{...buffStatus.mount, amount: 2}],
 		actionCount: {step: 0},
 	}),
-	TimeEater: createEnemy({
-		name: 'タイムイーター',
+	Mithra: createEnemy({
+		name: 'ミスラ',
+		isBoss: true,
 		size: 'boss',
 		minHP: 456,
 		maxHP: 456,
-		image: 'images/enemy/small/uinasu_dark.png',
-		actionAlgorithm: 'actionTimeEater',
+		image: 'images/enemy/boss/Mithra.png',
+		actionAlgorithm: 'actionMithra',
 		initialStatus: [buffStatus.timeWarp],
 		actionCount: {step: 0, last: '', healed: false},
 	}),
+
+	// 第4階層・ボス
+	CorruptHeart: createEnemy({
+		name: '堕落の心臓',
+		isBoss: true,
+		size: 'boss',
+		minHP: 750,
+		maxHP: 750,
+		image: 'images/enemy/small/uinasu_dark.png',
+		actionAlgorithm: 'actionCorruptHeart',
+		initialStatus: [{...buffStatus.beatOfDeath, amount: 1}, {...buffStatus.invincible, amount: heartDamageLimit}],
+		actionCount: {step: 0, boosts: 0},
+	}),
 };
 
-// デカとドヌーはデカを代表キーとして1組で抽選する。
+// 黒麒麟と黄龍は黒麒麟を代表キーとして1組で抽選する。
 const defaultBossKeys = ['GoldSlime', 'Dogu', 'Diablo'];
 const secondBossKeys = ['Mahus', 'Hekatonkheir', 'QueenBee'];
-const thirdBossKeys = ['AwakenedOne', 'Deca', 'TimeEater'];
+const thirdBossKeys = ['Mammoth', 'Qilin', 'Mithra'];
+const fourthBossKeys = ['CorruptHeart'];
 
 const testEnemies = [
 	{weight: 100, enemiesFunc(){
@@ -795,7 +842,7 @@ const third_eliteEnemiesPool = [
 	}},
 ];
 
-// 4階層目の敵プール（テスト用：正式な編成が決まるまでういなす1体を配置する）
+// 第4階層に通常戦はないため、通常戦のテスト用編成は維持する。
 const fourth_easyEnemiesPool = [
 	{weight: 100, enemiesFunc(){
 		return [enemyList.Test];
@@ -808,7 +855,7 @@ const fourth_strongEnemiesPool = [
 ];
 const fourth_eliteEnemiesPool = [
 	{weight: 100, enemiesFunc(){
-		return [enemyList.Test];
+		return [enemyList.SpireShield, enemyList.SpireSpear];
 	}},
 ];
 
@@ -1347,6 +1394,32 @@ const enemyMoves = {
 		abnormal: 3, abnormalType: 'Burn',
 	},
 
+	// 第4階層・塔の盾と塔の矛
+	shieldBash: {
+		name: '盾打ち', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 12, strengthLoss: 1,
+	},
+	shieldFortify: {
+		name: '全体防御', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
+		partyBlock: 30,
+	},
+	shieldSmash: {
+		name: '強打', func: 'executeEnemyMove', type: enemyActionType.blockAndAttack, icon: 'PowerAttack',
+		damage: 34,
+	},
+	spearBurn: {
+		name: '炎の連突', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
+		damage: 5, count: 2, abnormal: 2, abnormalType: 'Burn',
+	},
+	spearVolley: {
+		name: '連続突き', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 10, count: 3,
+	},
+	spearPower: {
+		name: '鼓舞', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		partyPower: 2,
+	},
+
 	// テスト用
 	testPoison: {
 		name: 'Test1', func: 'enemyAttackAndDebuf', type: enemyActionType.debuffAndAttack, icon: 'poison',
@@ -1503,8 +1576,8 @@ const enemyMoves = {
 		debuffType: 'weak', secondDebuffType: 'defenseDown', thirdDebuff: 'frail', debuff: 3,
 	},
 
-	// 目覚めし者
-	awakenedStrike: {
+	// マンモス
+	mammothStrike: {
 		name: '攻撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
 		damage: 20,
 	},
@@ -1520,17 +1593,17 @@ const enemyMoves = {
 		name: '汚泥', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
 		damage: 18, deckCard: 'Void',
 	},
-	awakenedTriple: {
+	mammothTriple: {
 		name: '連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
 		damage: 10, count: 3,
 	},
 
-	// デカとドヌー
-	decaBeam: {
+	// 黒麒麟と黄龍
+	qilinBeam: {
 		name: '光線', func: 'executeEnemyMove', type: enemyActionType.debuffAndAttack, icon: 'Break',
 		damage: 10, count: 2, abnormal: 2, abnormalType: 'Dizziness',
 	},
-	decaGuard: {
+	qilinGuard: {
 		name: '全体防御', func: 'executeEnemyMove', type: enemyActionType.block, icon: 'Defense1',
 		partyBlock: 16,
 	},
@@ -1538,12 +1611,12 @@ const enemyMoves = {
 		name: 'パワーサークル', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
 		partyPower: 3,
 	},
-	donuBeam: {
+	huanglongBeam: {
 		name: '光線', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
 		damage: 10, count: 2,
 	},
 
-	// タイムイーター
+	// ミスラ
 	timeTriple: {
 		name: '連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
 		damage: 7, count: 3,
@@ -1558,6 +1631,25 @@ const enemyMoves = {
 	},
 	timeHaste: {
 		name: 'ヘイスト', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+	},
+
+	// 第4階層・堕落の心臓
+	heartDebilitate: {
+		name: '衰弱', func: 'executeEnemyMove', type: enemyActionType.debuff, icon: 'Break',
+		debuffType: 'defenseDown', secondDebuffType: 'weak', thirdDebuff: 'frail', debuff: 2,
+		deckCards: ['Injury', 'Mucus', 'Void', 'Burn', 'Dizziness'],
+	},
+	heartBlood: {
+		name: '血の連撃', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 2, count: 12,
+	},
+	heartEcho: {
+		name: '心震', func: 'executeEnemyMove', type: enemyActionType.attack, icon: 'Attack',
+		damage: 40,
+	},
+	heartBoost: {
+		name: '脈動', func: 'executeEnemyMove', type: enemyActionType.buff, icon: 'Power2',
+		power: 2,
 	},
 
 	// 気絶（ホーンバード・シルフィードベル・マフス）
@@ -1580,15 +1672,15 @@ const emotionsActions = ['emotionStrike', 'emotionDaze'];
 /* createEnemy：通常敵・スライム・ボスに共通する初期状態を作る
 /*******************************************************/
 function createEnemy({
-	name, size, minHP, maxHP, image,
+	name, size, minHP, maxHP, image, isBoss = false,
 	actionAlgorithm, actionFirst = '', initialStatus = [], actionCount = {},
 }){
-	// ボスは単体でHP確定済み。通常敵のHPと表示IDは編成抽選後に設定する。
-	const isBoss = size === 'boss';
+	// 立ち絵のサイズに関係なくボスのHPは固定し、通常敵のHPは編成抽選後に設定する。
 	const hp = isBoss ? maxHP : 0;
 	return {
 		name,
 		size,
+		isBoss,
 		minHP,
 		maxHP,
 		image,
@@ -1699,8 +1791,12 @@ function executeEnemyMove(enemy, player, animate, enemies){
 	if(move.constrict){
 		enemyActionStatusDebuff(enemy, player, animate, buffStatus.constricted, move.constrict);
 	}
-	if(move.deckCard){
-		const cards = Array.from({length: move.deckCount ?? 1}, () => deepCopyCard(abnormalCardList[move.deckCard]));
+	if(move.key === 'heartBoost'){
+		strengthenHeart(enemy, animate);
+	}
+	if(move.deckCard || move.deckCards){
+		const keys = move.deckCards ?? Array(move.deckCount ?? 1).fill(move.deckCard);
+		const cards = keys.map(key => deepCopyCard(abnormalCardList[key]));
 		if(animate){
 			animatePlayerAddDeck(cards);
 		} else {
@@ -1730,7 +1826,7 @@ function executeEnemyMove(enemy, player, animate, enemies){
 		stealOrbCard(status);
 	}
 	if(move.guardBoss){
-		const boss = enemies.find(ally => ally.size === 'boss' && ally.currentStatus.remainHP > 0);
+		const boss = enemies.find(ally => ally.isBoss && ally.currentStatus.remainHP > 0);
 		if(boss){
 			enemyActionBlock(boss, animate, move.guardBoss);
 		}
@@ -1755,12 +1851,19 @@ function executeEnemyMove(enemy, player, animate, enemies){
 	if(move.damage){
 		const before = player.remainHP;
 		executeEnemyHits(enemy, player, animate, move);
+		releaseSpireSurround(enemies, player);
 		if(move.key === 'daggerBurst'){
 			status.remainHP = 0;
 		}
 		// 反射やカウンターで倒された場合は吸収で復活させない。
 		if(status.remainHP <= 0){
 			return;
+		}
+		if(move.key === 'shieldSmash' && before > player.remainHP){
+			enemyActionBlock(enemy, animate, before - player.remainHP);
+		}
+		if(move.strengthLoss){
+			enemyActionStatusDebuff(enemy, player, animate, buffStatus.attackDown, move.strengthLoss);
 		}
 		if(move.key === 'siphon'){
 			status.remainHP = Math.min(status.maxHP, status.remainHP + Math.max(0, before - player.remainHP));
@@ -1815,6 +1918,28 @@ function executeEnemyMove(enemy, player, animate, enemies){
 				enemyActionStatusBuf(ally, animate, buffStatus.attackUp, move.partyPower);
 			}
 		}
+	}
+}
+
+/*******************************************************/
+/* strengthenHeart：脈動の共通強化に先立ち、攻撃力の負の部分を戻して回数別の効果を加える
+/*******************************************************/
+function strengthenHeart(enemy, animate){
+	const status = enemy.currentStatus;
+	const up = status.status.find(item => item.id === buffStatus.attackUp.id);
+	const down = status.status.find(item => item.id === buffStatus.attackDown.id);
+	if(down && down.amount > (up?.amount ?? 0)){
+		down.amount = up?.amount ?? 0;
+	}
+	const count = ++status.actionCount.boosts;
+	if(count === 1){
+		enemyActionStatusBuf(enemy, animate, buffStatus.mount, 2);
+	} else if(count === 2){
+		enemyActionStatusBuf(enemy, animate, buffStatus.beatOfDeath, 1);
+	} else if(count === 3){
+		enemyActionStatusBuf(enemy, animate, buffStatus.painfulStab, 1);
+	} else {
+		enemyActionStatusBuf(enemy, animate, buffStatus.attackUp, count === 4 ? 10 : 50);
 	}
 }
 
@@ -2763,7 +2888,7 @@ function actionBlackMist(status){
 }
 
 /*******************************************************/
-/* resolveEnemyRevivals：黒霧は2ターン後、目覚めし者は次の敵ターン終了時に復活する
+/* resolveEnemyRevivals：黒霧は2ターン後、マンモスは次の敵ターン終了時に復活する
 /*******************************************************/
 function resolveEnemyRevivals(){
 	for(const enemy of currentEnemies){
@@ -2772,7 +2897,7 @@ function resolveEnemyRevivals(){
 		if(!state.revive || --state.revive > 0){
 			continue;
 		}
-		if(enemy.actionAlgorithm === 'actionAwakenedOne'){
+		if(enemy.actionAlgorithm === 'actionMammoth'){
 			status.remainHP = status.maxHP;
 			status.actionCount = {awakened: true, step: 0, last: ''};
 			status.status = [{...buffStatus.bossRegen, amount: 10}];
@@ -2959,6 +3084,39 @@ function actionNemesis(status){
 		scythe: state.step && state.last !== 'scythe' ? 30 : 0,
 		nemesisBurn: state.last === 'nemesisBurn' ? 0 : 35,
 	});
+}
+
+// 第4階層・エリート
+
+/*******************************************************/
+/* actionSpireShield：3ターンごとに強打し、残りの2手は盾打ちと全体防御を順不同で使う
+/*******************************************************/
+function actionSpireShield(status){
+	const {step, last} = status.actionCount;
+	if(step % 3 === 2){
+		return createEnemyMove('shieldSmash');
+	}
+	if(step % 3 === 0){
+		return selectEnemyMove({shieldBash: 1, shieldFortify: 1});
+	}
+	return createEnemyMove(last === 'shieldBash' ? 'shieldFortify' : 'shieldBash');
+}
+
+/*******************************************************/
+/* actionSpireSpear：初手は炎の連突、2ターン目以降は連続突きを起点に3手で一巡する
+/*******************************************************/
+function actionSpireSpear(status){
+	const {step, last} = status.actionCount;
+	if(step === 0){
+		return createEnemyMove('spearBurn');
+	}
+	if(step % 3 === 1){
+		return createEnemyMove('spearVolley');
+	}
+	if(step % 3 === 2){
+		return selectEnemyMove({spearBurn: 1, spearPower: 1});
+	}
+	return createEnemyMove(last === 'spearPower' ? 'spearBurn' : 'spearPower');
 }
 
 // テスト用
@@ -3151,37 +3309,37 @@ function applySlowDamage(damage, enemy){
 // 第3階層・ボス
 
 /*******************************************************/
-/* actionAwakenedOne：形態ごとの初手と連続使用制限から攻撃を決める
+/* actionMammoth：形態ごとの初手と連続使用制限から攻撃を決める
 /*******************************************************/
-function actionAwakenedOne(status){
+function actionMammoth(status){
 	const state = status.actionCount;
 	if(state.awakened){
-		return state.step === 0 ? createEnemyMove('darkEcho') : selectEnemyMove({sludge: 1, awakenedTriple: 1});
+		return state.step === 0 ? createEnemyMove('darkEcho') : selectEnemyMove({sludge: 1, mammothTriple: 1});
 	}
 	if(!state.step || state.last === 'soulStrike'){
-		return createEnemyMove('awakenedStrike');
+		return createEnemyMove('mammothStrike');
 	}
-	return selectEnemyMove({awakenedStrike: state.repeats >= 2 ? 0 : 75, soulStrike: 25});
+	return selectEnemyMove({mammothStrike: state.repeats >= 2 ? 0 : 75, soulStrike: 25});
 }
 
 /*******************************************************/
-/* actionDeca：初手の連撃と全体防御を交互に使用する
+/* actionQilin：初手の連撃と全体防御を交互に使用する
 /*******************************************************/
-function actionDeca(status){
-	return createEnemyMove(status.actionCount.step % 2 === 0 ? 'decaBeam' : 'decaGuard');
+function actionQilin(status){
+	return createEnemyMove(status.actionCount.step % 2 === 0 ? 'qilinBeam' : 'qilinGuard');
 }
 
 /*******************************************************/
-/* actionDonu：初手の全体強化と連撃を交互に使用する
+/* actionHuanglong：初手の全体強化と連撃を交互に使用する
 /*******************************************************/
-function actionDonu(status){
-	return createEnemyMove(status.actionCount.step % 2 === 0 ? 'powerCircle' : 'donuBeam');
+function actionHuanglong(status){
+	return createEnemyMove(status.actionCount.step % 2 === 0 ? 'powerCircle' : 'huanglongBeam');
 }
 
 /*******************************************************/
-/* actionTimeEater：HPが半分を下回った次の予兆を一度だけ回復に固定する
+/* actionMithra：HPが半分を下回った次の予兆を一度だけ回復に固定する
 /*******************************************************/
-function actionTimeEater(status){
+function actionMithra(status){
 	const state = status.actionCount;
 	if(!state.healed && status.remainHP < status.maxHP / 2){
 		return createEnemyMove('timeHaste');
@@ -3193,20 +3351,39 @@ function actionTimeEater(status){
 	});
 }
 
+// 第4階層・ボス
+
+/*******************************************************/
+/* actionCorruptHeart：初手の衰弱後、単発と連撃を1回ずつ行い、3手目に強化する
+/*******************************************************/
+function actionCorruptHeart(status){
+	const {step, last} = status.actionCount;
+	if(step === 0){
+		return createEnemyMove('heartDebilitate');
+	}
+	if(step % 3 === 0){
+		return createEnemyMove('heartBoost');
+	}
+	if(step % 3 === 1){
+		return selectEnemyMove({heartBlood: 1, heartEcho: 1});
+	}
+	return createEnemyMove(last === 'heartBlood' ? 'heartEcho' : 'heartBlood');
+}
+
 /*******************************************************/
 /* createBossParty：マップで固定したボスと開幕のお供を戦闘用に複製する
 /*******************************************************/
 function createBossParty(key){
 	const party = deepCopyEnemies([bossEnemyList[key]]);
-	if(key === 'Deca'){
-		party.push(...deepCopyEnemies([bossEnemyList.Donu]));
-	} else if(key === 'AwakenedOne'){
+	if(key === 'Qilin'){
+		party.push(...deepCopyEnemies([bossEnemyList.Huanglong]));
+	} else if(key === 'Mammoth'){
 		// 狂信者はミノタウロスのHPと行動を共有し、本体の最終撃破時だけ撤退する。
 		const allies = deepCopyEnemies([enemyList.Minotaur, enemyList.Minotaur]);
 		for(const ally of allies){
 			ally.name = '狂信者';
 			ally.size = 'small';
-			ally.image = party[0].image;
+			ally.image = 'images/enemy/small/uinasu_dark.png';
 			const hp = ally.minHP + Math.floor(Math.random() * (ally.maxHP - ally.minHP + 1));
 			ally.currentStatus.maxHP = hp;
 			ally.currentStatus.remainHP = hp;
@@ -3281,7 +3458,7 @@ function isMinion(enemy){
 /*******************************************************/
 function isSummonerDefeated(enemies){
 	return enemies.some(enemy => enemy.currentStatus.remainHP <= 0 &&
-		((enemy.actionAlgorithm === 'actionAwakenedOne' && enemy.currentStatus.actionCount.awakened) ||
+		((enemy.actionAlgorithm === 'actionMammoth' && enemy.currentStatus.actionCount.awakened) ||
 			['actionGoblinKing', 'actionMahus', 'actionQueenBeeBoss', 'actionReptomancer'].includes(enemy.actionAlgorithm)));
 }
 
@@ -3297,6 +3474,12 @@ function applyEnemyHPDamage(enemy, damage){
 	if(damage > 0 && status.status.some(item => item.id === buffStatus.shifting.id)){
 		enemyActionStatusBuf(enemy, false, buffStatus.attackDown, damage);
 		enemyActionStatusBuf(enemy, false, buffStatus.invalidAttackDown, damage);
+	}
+	// 反射・毒を含め、実際に減るHPだけをそのターンの上限から差し引く。
+	const limit = status.status.find(item => item.id === buffStatus.invincible.id);
+	if(limit){
+		damage = Math.min(damage, limit.amount);
+		limit.amount -= damage;
 	}
 	status.remainHP -= damage;
 	// 反撃で攻撃中に半減した場合も、その場では分裂せず次の予兆だけを変更する。
@@ -3371,6 +3554,10 @@ function calcEnemyDamage(attackCount, enemyInfo, playerInfo){
 				break;
 		}
 	});
+	// 予兆と実際の攻撃に同じ背面補正を適用し、ダメージカットは最後に処理する。
+	if(enemyInfo.currentStatus.status.some(item => item.id === buffStatus.backAttack.id)){
+		totalAttack = Math.floor(totalAttack * 1.5);
+	}
 	// プレイヤーの状態異常を確認
 	playerInfo.statuses.forEach((status) => {
 		switch(status.id){

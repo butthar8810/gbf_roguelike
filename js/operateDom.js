@@ -318,14 +318,14 @@ function updateArtifactDom(){
 function showTowerMapDom(){
 	const body = $('.map-modal-body').empty();
 	const canvas = $('<div>').addClass('tower-map').appendTo(body);
-	const height = mapTopMargin + mapRows * mapRowHeight;
+	const height = mapTopMargin + map.length * mapRowHeight;
 	canvas.height(height);
 	drawTowerPathsDom(canvas, height);
 	const boss = bossEnemyList[getLocalStorage(keyContinueTowerBoss)];
-	const bossName = boss === bossEnemyList.Deca ? 'デカ＆ドヌー' : boss?.name;
+	const bossName = boss === bossEnemyList.Qilin ? `${boss.name}＆${bossEnemyList.Huanglong.name}` : boss?.name;
 	map.forEach((floor, row) => {
 		$('<span>').addClass('map-floor').css('top', mapTopMargin + row * mapRowHeight)
-			.text(`${mapRows - row}F`).appendTo(canvas);
+			.text(`${map.length - row}F`).appendTo(canvas);
 		floor.forEach((node, column) => {
 			if(!node?.name){
 				return;
@@ -333,7 +333,7 @@ function showTowerMapDom(){
 			const isBoss = row === fixedStageBoss && boss;
 			const label = isBoss ? bossName : node.name;
 			const button = $('<button>').addClass('stage')
-				.attr({type: 'button', title: label, 'aria-label': `${mapRows - row}階 ${label}`})
+				.attr({type: 'button', title: label, 'aria-label': `${map.length - row}階 ${label}`})
 				.prop('disabled', true)
 				.append($('<img>').attr({src: isBoss ? boss.image : node.image, alt: label}));
 			button.css({left: `${node.x}%`, top: node.y});
@@ -388,8 +388,15 @@ function drawTowerPathsDom(canvas, height){
 /*******************************************************/
 function showMapLegendDom(){
 	const legend = $('.map-legend').empty();
-	$('<h2>').text('マップ').appendTo(legend);
-	for(const stage of [stages.event, stages.shop, stages.gift, stages.rest, stages.normal, stages.special]){
+	const finalTower = getLocalStorage(keyContinueClearedTowers) === 3;
+	$('<h2>').text(finalTower ? '第4階層・終点' : 'マップ').appendTo(legend);
+	const keys = getLocalStorage(keyContinueKeys) ?? {};
+	$('<p>').text(`ルビーの鍵　${keys.ruby ? '取得済' : '回想'}`).appendTo(legend);
+	$('<p>').text(`サファイアの鍵　${keys.sapphire ? '取得済' : '宝箱'}`).appendTo(legend);
+	const legendStages = finalTower
+		? [stages.rest, stages.shop, stages.special, stages.boss]
+		: [stages.event, stages.shop, stages.gift, stages.rest, stages.normal, stages.special];
+	for(const stage of legendStages){
 		$('<div>').append($('<img>').attr({src: stage.image, alt: ''}), stage.name).appendTo(legend);
 	}
 	$('<p>').text('◯ 通過済み').appendTo(legend);
@@ -517,6 +524,7 @@ function displayShopEventArea(){
 /* displayGiftEventArea：宝箱イベントエリアの表示
 /*******************************************************/
 function displayGiftEventArea(){
+	updateSpireFacingDom([]);
 	const selectChara = getLocalStorage(keySelectChara);
 	hiddenStageArea();
 	changeBattleArea();
@@ -860,9 +868,20 @@ function getOmenDamage(enemy){
 }
 
 /*******************************************************/
+/* updateSpireFacingDom：矛と盾の戦闘では中央のプレイヤーを正面の敵に向ける
+/*******************************************************/
+function updateSpireFacingDom(enemies){
+	const spear = enemies.find(enemy => enemy.actionAlgorithm === 'actionSpireSpear');
+	const right = spear && spear.currentStatus.remainHP > 0 &&
+		!spear.currentStatus.status.some(item => item.id === buffStatus.backAttack.id);
+	$('.battle-area').toggleClass('spire-battle', Boolean(spear)).toggleClass('face-right', Boolean(right));
+}
+
+/*******************************************************/
 /* updateEnemyAreaDom：エネミーエリアを生成
 /*******************************************************/
 function updateEnemyAreaDom(argEnemies, omenFlag = false){
+	updateSpireFacingDom(argEnemies);
 	console.log('updateEnemyAreaDom');
 	$('.enemies-area').html('');
 	argEnemies.forEach((enemy) => {
@@ -983,7 +1002,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 				enemyAreaDiv.css('visibility', 'hidden');
 			}
 		}
-		if(enemy.size === 'boss' || (enemy.actionAlgorithm === 'actionMinotaur' && isMinion(enemy))){
+		if(enemy.isBoss || ['actionSpireShield', 'actionSpireSpear'].includes(enemy.actionAlgorithm) || (enemy.actionAlgorithm === 'actionMinotaur' && isMinion(enemy))){
 			enemyImage.attr('alt', enemy.name);
 			enemyAreaDiv.append($('<div>').addClass('boss-name').text(enemy.name));
 		}
@@ -1006,6 +1025,7 @@ function updateEnemyAreaDom(argEnemies, omenFlag = false){
 /* updateEnemyStatusDom：エネミーのステータス部を生成
 /*******************************************************/
 function updateEnemyStatusDom(argEnemies){
+	updateSpireFacingDom(argEnemies);
 	console.log('updateEnemyStatusDom');
 	argEnemies.forEach((enemy) => {
 		// 残りHP[enemy-hp-container]要素
@@ -1050,6 +1070,9 @@ function updateEnemyStatusDom(argEnemies){
 		modalsDiv.html('');
 		const action = ownedArtifact('energyNotOmen') ? null : enemy.currentStatus.nextAction;
 		const totalAttack = action ? getOmenDamage(enemy) : '';
+		if(action?.damage && $('.battle-area').hasClass('spire-battle')){
+			$(`#${enemy.currentStatus.divId} .omen .damage`).text(totalAttack);
+		}
 		modalsDiv.append(createOmenModalDom(action, totalAttack));
 		enemy.currentStatus.status.forEach((status) => {
 			// ステータス[status]の要素
@@ -1489,9 +1512,11 @@ function selectEnhanceCardDom(card){
 /* showGameClearDom：全階層の攻略後に戦闘結果の画面からタイトルへ案内する
 /*******************************************************/
 function showGameClearDom(){
+	const cleared = getLocalStorage(keyContinueClearedTowers) ?? towerEnemyPools.length;
+	const message = cleared === 3 ? '第3階層クリア！ 第4階層に進むにはルビーとサファイアの鍵が必要です。' : `全${cleared}階層をクリアしました！`;
 	$('.result-title').text('GAME CLEAR');
 	$('.result-content').empty().append(
-		$('<h2>').text(`全${towerEnemyPools.length}階層をクリアしました！`),
+		$('<h2>').text(message),
 		$('<p>').text(`戦闘回数　${battleCount}回`)
 	);
 	$('.skip-btn').off('click').one('click', () => {
@@ -1520,6 +1545,17 @@ function updateResultContentDom(){
 					break;
 				case rewardType.artifact:
 					artifactRewardDom(reward);
+					// 宝箱の通常枠と鍵で同じ取得フラグを使い、追加報酬には影響させない。
+					if(reward.keyChoice && !getLocalStorage(keyContinueKeys)?.sapphire){
+						$('<div>').addClass('reward').append($('<p>').text('サファイアの鍵（上の品との二択）'))
+							.one('click', () => {
+								const keys = getLocalStorage(keyContinueKeys) ?? {};
+								reward.getFlag = false;
+								setLocalStorage(keyContinueKeys, {...keys, sapphire: true});
+								setLocalStorage(keyContinueReward, rewards);
+								updateResultContentDom();
+							}).appendTo('.result-content');
+					}
 					break;
 				case rewardType.boss:
 					artifactRewardForBossDom(reward);
@@ -1814,7 +1850,7 @@ function showDefeatDom(){
 	$('body').addClass('battle-lost');
 	updateHPDom();
 	showFallenPlayerDom(character);
-	$('.defeat-floor').text(Number.isInteger(locationOnMap.row) ? `${initialMap.row - locationOnMap.row}階` : '―');
+	$('.defeat-floor').text(Number.isInteger(locationOnMap.row) ? `${(getLocalStorage(keyContinueMap)?.length ?? initialMap.row) - locationOnMap.row}階` : '―');
 	$('.defeat-battles').text(`${battleCount}回`);
 	$('.defeat-cards').text(`${myOriginalDeck.length}枚`);
 	$('.defeat-artifacts').text(`${myArtifacts.length}個`);

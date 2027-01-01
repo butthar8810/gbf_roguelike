@@ -183,8 +183,9 @@ function endBattle(){
 		// ボス報酬を受け取ったときだけ階層を進め、マップの再表示では加算しない。
 		const clearedTowers = (getLocalStorage(keyContinueClearedTowers) ?? 0) + 1;
 		setLocalStorage(keyContinueClearedTowers, clearedTowers);
-		// 最終階層では次のマップを作らず、再読み込み後もクリア画面を表示する。
-		if(clearedTowers >= towerEnemyPools.length){
+		// 第3階層で鍵が不足した場合も冒険を終了し、再開時には結果を表示する。
+		const keys = getLocalStorage(keyContinueKeys) ?? {};
+		if(clearedTowers >= towerEnemyPools.length || (clearedTowers === 3 && !(keys.ruby && keys.sapphire))){
 			setLocalStorage(keyContinueFlag, continueFlag.clear);
 			showGameClearDom();
 			return;
@@ -1003,6 +1004,9 @@ function startTurnStatuses(playerInfo, enemiesInfo, animateFlag){
 				case buffStatus.training.id:
 					status.amount = 3;
 					break;
+				case buffStatus.invincible.id:
+					status.amount = heartDamageLimit;
+					break;
 				case buffStatus.slow.id:
 					status.amount = '';
 					break;
@@ -1381,9 +1385,9 @@ function endTurn(){
 			applyEnemyHPDamage(enemy, poison.amount);
 			poison.amount--;
 		}
-		// 効果が切れた状態変化を削除する
+		// 無敵は残量0でもターン開始時に再設定するため残す。
 		enemy.currentStatus.status = enemy.currentStatus.status.filter((status) => {
-			return status.amount !== 0;
+			return status.amount !== 0 || status.id === buffStatus.invincible.id;
 		});
 	});
 	checkEnemyDefeated(currentEnemies, playerStatus);
@@ -1559,17 +1563,25 @@ function isTimeWarpPending(){
 }
 
 /*******************************************************/
-/* queueCardPlay：複製を含む各プレイを登録し、好奇心とタイムワープの回数を進める
+/* queueCardPlay：複製を含む各プレイを登録し、死の鼓動・好奇心・タイムワープを処理する
 /*******************************************************/
 function queueCardPlay(card, amount = card.amount){
-	if(isTimeWarpPending()){
+	if(isTimeWarpPending() || isDefeated){
 		return;
 	}
-	pushStackCards({func: card.func, amount});
 	for(const enemy of currentEnemies){
 		const status = enemy.currentStatus;
 		if(status.remainHP <= 0){
 			continue;
+		}
+		// 複製も1プレイずつ数え、カード自身がブロックを得る前に処理する。
+		const beat = status.status.find(item => item.id === buffStatus.beatOfDeath.id);
+		if(beat){
+			takeBlockableDamage(beat.amount);
+			updatePlayerStatusDom(playerStatus);
+			if(isDefeated){
+				return;
+			}
 		}
 		const curiosity = status.status.find(item => item.id === buffStatus.curiosity.id);
 		if(curiosity && card.type === type.power){
@@ -1583,6 +1595,7 @@ function queueCardPlay(card, amount = card.amount){
 			}
 		}
 	}
+	pushStackCards({func: card.func, amount});
 	countCardPlay();
 }
 
@@ -1779,6 +1792,9 @@ function playEffectCard(card, useCost = true){
 		}
 	}
 	queueCardPlay(card);
+	if(isDefeated){
+		return;
+	}
 	pushPlayArea(card);
 	setLocalStorage(keyContinueHand, myHand);
 	setLocalStorage(keyContinueStack, stackCards);
@@ -1887,8 +1903,8 @@ function endAction(){
 	){
 		// 連鎖効果や再読み込みで同じターンに再発動しないよう、使用済みの状態を保存する。
 		clear.amount.flag = false;
-		// 弱体無効と同じ判定で、攻撃力ダウンや鈍化も解除し、バフだけを残す。
-		playerStatus.statuses = playerStatus.statuses.filter(status => status.type === statusType.buff);
+		// 包囲は矛か盾を撃破するまで解除できない。
+		playerStatus.statuses = playerStatus.statuses.filter(status => status.type === statusType.buff || status.id === buffStatus.surrounded.id);
 		setLocalStorage(keyContinueArtifact, myArtifacts);
 	}
 
@@ -2255,6 +2271,44 @@ function clickDeckCardProcess(deckCardDiv, card){
 /* エネミー関連
 /*************************************************************************************/
 /*******************************************************/
+/* isSurrounded：矛と盾の両方に包囲されているかを判定する
+/*******************************************************/
+function isSurrounded(){
+	return playerStatus.statuses.some(item => item.id === buffStatus.surrounded.id);
+}
+
+/*******************************************************/
+/* faceSpireEnemy：単体対象の行動で正面を変更し、背後の敵の予兆を更新する
+/*******************************************************/
+function faceSpireEnemy(target){
+	if(!isSurrounded() || !currentEnemies.includes(target) || target.currentStatus.remainHP <= 0 ||
+		!target.currentStatus.status.some(item => item.id === buffStatus.backAttack.id)){
+		return;
+	}
+	for(const enemy of currentEnemies){
+		const status = enemy.currentStatus;
+		status.status = status.status.filter(item => item.id !== buffStatus.backAttack.id);
+		if(enemy !== target && status.remainHP > 0){
+			status.status.push({...buffStatus.backAttack});
+		}
+	}
+	updateEnemyStatusDom(currentEnemies);
+}
+
+/*******************************************************/
+/* releaseSpireSurround：片方の撃破時に包囲を解除し、残った敵の背面補正を消す
+/*******************************************************/
+function releaseSpireSurround(enemies, player){
+	if(!player.statuses.some(item => item.id === buffStatus.surrounded.id) || !enemies.some(enemy => enemy.currentStatus.remainHP <= 0)){
+		return;
+	}
+	player.statuses = player.statuses.filter(item => item.id !== buffStatus.surrounded.id);
+	for(const enemy of enemies){
+		enemy.currentStatus.status = enemy.currentStatus.status.filter(item => item.id !== buffStatus.backAttack.id);
+	}
+}
+
+/*******************************************************/
 /* setupEnemy：出現した敵をレベルごとに決める
 /*******************************************************/
 function setupEnemy(){
@@ -2263,6 +2317,17 @@ function setupEnemy(){
 	const lastEnemyGroup = getLocalStorage(keyContinueEnemy);
 	if(lastEnemyGroup && continued === continueFlag.inGame){
 		currentEnemies = lastEnemyGroup;
+		// 戦闘途中でも残りHPや行動は維持し、ボスの種別と表示サイズを現在の定義に合わせる。
+		if(currentLevel === stageLevel.boss){
+			const bosses = Object.values(bossEnemyList);
+			for(const enemy of currentEnemies){
+				const boss = bosses.find(item => item.name === enemy.name);
+				if(boss){
+					enemy.isBoss = boss.isBoss;
+					enemy.size = boss.size;
+				}
+			}
+		}
 	} else {
 		switch(currentLevel){
 			case stageLevel.normal:
@@ -2324,10 +2389,17 @@ function setupEnemy(){
 		}
 		// 初回表示前に敵HPを確定する。戦闘再開時は保存済みの編成を使い、回数を消費しない。
 		triggerArtifactEffects('enemySetupFunc');
+		if(currentEnemies.some(enemy => enemy.actionAlgorithm === 'actionSpireShield')){
+			playerStatus.statuses.push({...buffStatus.surrounded, amount: 1});
+			updatePlayerStatusDom(playerStatus);
+		}
 		setLocalStorage(keyContinueLevel, currentLevel);
 		setLocalStorage(keyContinueEnemy, currentEnemies);
 	}
 	targetingEnemy();
+	if(isSurrounded()){
+		currentTarget = currentEnemies.find(enemy => !enemy.currentStatus.status.some(item => item.id === buffStatus.backAttack.id)) ?? currentTarget;
+	}
 	updateEnemyAreaDom(currentEnemies, false);
 	console.log(currentEnemies);
 }
@@ -2477,6 +2549,7 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 	if(isDefeated){
 		return;
 	}
+	releaseSpireSurround(enemies, playerInfo);
 	// 召喚元の撃破で逃走するお供は討伐報酬や撃破時の効果を発生させない。
 	if(isSummonerDefeated(enemies)){
 		for(const enemy of enemies){
@@ -2563,7 +2636,7 @@ function checkEnemyDefeated(enemies, playerInfo, animationFlag = true){
 		}
 	});
 	// お供が全滅していても、第一形態の撃破では報酬を出さない。
-	if(enemies.some(enemy => enemy.actionAlgorithm === 'actionAwakenedOne' && enemy.currentStatus.actionCount.revive)){
+	if(enemies.some(enemy => enemy.actionAlgorithm === 'actionMammoth' && enemy.currentStatus.actionCount.revive)){
 		allDefeatedFlag = false;
 	}
 	// 撃破時のドローで弾幕が発動すると、判定済みの敵が新たに倒れることがある。

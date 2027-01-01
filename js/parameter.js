@@ -85,6 +85,8 @@ const buffStatus = {
 	sleepingBoss: {id: '0051', type: statusType.buff, name: '眠り', amount: '', effect: 'HPが0になると一度だけ全回復して復活する。', image: 'images/status/status_1263.png'},
 	curiosity: {id: '0052', type: statusType.buff, name: '好奇心', amount: '', get effect(){ return `パワーをプレイするたび、${buffStatus.attackUp.name}{X}を得る。`; }, image: 'images/status/status_9999_2.png'},
 	bossRegen: {id: '0053', type: statusType.buff, name: '再生', amount: '', effect: '毎ターン終了時にHPを{X}回復する。', image: 'images/status/status_2.png'},
+	backAttack: {id: '0055', type: statusType.buff, name: 'バックアタック', amount: '', effect: '背後からの攻撃ダメージが1.5倍になる。', image: 'images/status/status_1001.png'},
+	beatOfDeath: {id: '0056', type: statusType.buff, name: '死の鼓動', amount: '', effect: 'カードをプレイするたび、プレイヤーに{X}ダメージを与える。ブロック可能。', image: 'images/status/status_83.png'},
 	timeWarp: {id: '0054', type: statusType.buff, name: 'タイムワープ', amount: '', get effect(){ return `累計12枚プレイするたび、${buffStatus.attackUp.name}2を得てプレイヤーのターンを終了する。`; }, image: 'images/status/status_5017.png'},
 
 	// バフ：ターン制（01xx）
@@ -127,6 +129,7 @@ const buffStatus = {
 	// 未実装：期間未設定のため永続に仮分類
 	petrification: {id: '1008', type: statusType.debuff, name: '石化', amount: '', effect: '', image: 'images/status/status_1241.png'},
 	constricted: {id: '1009', type: statusType.debuff, name: '締め付け', amount: '', effect: 'ターン終了時に{X}ダメージを受ける。', image: 'images/status/status_1103.png'},
+	surrounded: {id: '1011', type: statusType.debuff, name: '包囲', amount: '', effect: '対象を指定してカードやポーションを使うと相手の方を向く。片方を倒すまで白煙弾を使用できない。', image: 'images/status/status_12.png'},
 	slow: {id: '1010', type: statusType.debuff, name: 'スロー', amount: '', effect: 'このターンにプレイされたカード1枚につき、次のアタックで受けるダメージが10%ずつ増加する。', image: 'images/status/status_3270.png'},
 
 	// デバフ：ターン制（11xx）
@@ -196,6 +199,7 @@ const keyContinuePlayerStatus = 'Babu.Continue.Player.Status';
 const keyContinueMap = 'Babu.Continue.Map';
 const keyContinueCurrentMap = 'Babu.Continue.Current.Map';
 const keyContinuePotions = 'Babu.Continue.Potions';
+const keyContinueKeys = 'Babu.Continue.Tower.Keys';
 const keyContinueClearedTowers = 'Babu.Continue.Tower.Cleared';
 const keyContinueTowerStartCount = 'Babu.Continue.Tower.Start.Count';
 const keyContinueTowerBoss = 'Babu.Continue.Tower.Boss';
